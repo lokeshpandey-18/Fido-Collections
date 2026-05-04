@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | FIDO COLLECTIONS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #fdfdfd; }
+        .login-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid #f0f0f0; }
+        .loader { border-top-color: transparent; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .disabled-btn { opacity: 0.6; cursor: not-allowed !important; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full login-card p-10 rounded-[2.5rem] shadow-2xl text-center">
+        <h1 class="text-4xl font-black italic uppercase tracking-tighter mb-2">Fido</h1>
+        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-[0.3em] mb-10">Secure Access</p>
+
+        <!-- Step 1: Email -->
+        <div id="email-step">
+            <div class="text-left mb-6">
+                <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Email Address</label>
+                <input type="email" id="user-email" placeholder="name@example.com" 
+                    class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+            </div>
+            <button onclick="sendOTP()" id="send-btn" 
+                class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl flex items-center justify-center gap-3">
+                <span>Get OTP</span>
+                <i class="fas fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+
+        <!-- Step 2: OTP (Initially Hidden) -->
+        <div id="otp-step" class="hidden">
+            <div class="bg-green-50 text-green-700 text-[10px] font-bold py-2 px-4 rounded-full mb-6 inline-block uppercase tracking-wider">
+                Code sent to email!
+            </div>
+            <div class="text-left mb-6">
+                <label class="text-[10px] font-black uppercase text-gray-500 ml-1 text-center block w-full">Verification Code</label>
+                <input type="text" id="otp-input" placeholder="······" maxlength="6"
+                    class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none text-center font-black text-2xl tracking-[0.5em] bg-gray-50/50">
+            </div>
+            
+            <button onclick="verifyOTP()" id="verify-btn" 
+                class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl mb-4">
+                Verify & Login
+            </button>
+
+            <!-- Resend Container -->
+            <div class="flex flex-col gap-2">
+                <button id="resend-btn" onclick="sendOTP(true)" disabled
+                    class="text-[10px] font-bold text-gray-400 uppercase disabled-btn">
+                    Resend OTP <span id="timer"></span>
+                </button>
+                <button onclick="location.reload()" class="text-[10px] font-bold text-black uppercase underline decoration-gray-300 underline-offset-4">Change Email</button>
+            </div>
+        </div>
+
+        <p class="mt-12 text-[9px] text-gray-400 font-medium leading-relaxed uppercase tracking-tighter">
+            By continuing, you agree to our terms <i class="fas fa-shield-alt ml-1"></i>
+        </p>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let countdown;
+
+        function startTimer() {
+            let seconds = 30;
+            const timerDisplay = document.getElementById('timer');
+            const resendBtn = document.getElementById('resend-btn');
+            
+            resendBtn.disabled = true;
+            resendBtn.classList.add('disabled-btn');
+            
+            clearInterval(countdown);
+            countdown = setInterval(() => {
+                seconds--;
+                timerDisplay.innerText = `in ${seconds}s`;
+                
+                if (seconds <= 0) {
+                    clearInterval(countdown);
+                    timerDisplay.innerText = "";
+                    resendBtn.disabled = false;
+                    resendBtn.classList.remove('disabled-btn');
+                    resendBtn.classList.add('text-black', 'hover:underline');
+                }
+            }, 1000);
+        }
+
+        async function sendOTP(isResend = false) {
+            const emailInput = document.getElementById('user-email');
+            const email = emailInput.value.trim();
+            const btn = isResend ? document.getElementById('resend-btn') : document.getElementById('send-btn');
+
+            // Email Regex Validation
+            const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailPattern.test(email)) {
+                showToast("Please enter a valid email address!");
+                return;
+            }
+
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<div class="w-4 h-4 border-2 loader rounded-full border-white mx-auto"></div>`;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_URL}/auth/send-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById('email-step').classList.add('hidden');
+                    document.getElementById('otp-step').classList.remove('hidden');
+                    startTimer(); // 30 sec timer starts here
+                } else {
+                    showToast(data.message || "Failed to send OTP");
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                showToast("Server Error! Is your backend running?");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function verifyOTP() {
+            const email = document.getElementById('user-email').value;
+            const otp = document.getElementById('otp-input').value;
+            const btn = document.getElementById('verify-btn');
+
+            if (otp.length !== 6) {
+                showToast("Please enter 6-digit OTP");
+                return;
+            }
+
+            btn.innerText = "VERIFYING...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_URL}/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, otp })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('currentUserEmail', email);
+                    localStorage.setItem('userRole', 'user');
+                    showToast("Login Successful! ✅");
+                    window.location.href = 'index.html';
+                } else {
+                    showToast(data.message || "Invalid OTP");
+                    btn.innerText = "Verify & Login";
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                showToast("Verification failed!");
+                btn.innerText = "Verify & Login";
+                btn.disabled = false;
+            }
+        }
+    </script>
+    <script src="toast.js"></script>
+</body>
+</html>

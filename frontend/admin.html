@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | FIDO Collections</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .dispatch-active { background-color: #fff9db !important; border-left: 5px solid #d4af37 !important; }
+        .table-container { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #f1f1f1; }
+        .upload-box { border: 2px dashed #ddd; border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: 0.3s; height: 160px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .upload-box:hover { border-color: #000; background: #fdfdfd; }
+        .img-preview { max-height: 120px; border-radius: 6px; display: none; margin-top: 10px; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #000; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <header class="bg-black text-white py-4 px-8 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <img id="nav-logo-img" src="" class="w-14 h-14 object-contain hidden border border-white/20 rounded-full shadow-md">
+            <h1 class="text-xl font-bold italic tracking-tighter uppercase">FIDO Collections Admin</h1>
+        </div>
+        <div class="space-x-4">
+            <a href="index.html" class="text-xs uppercase font-bold border border-white/30 px-4 py-2 rounded-full hover:bg-white hover:text-black transition">View Site</a>
+            <button onclick="refreshAll()" class="bg-white text-black text-xs font-bold px-4 py-2 rounded-full shadow-lg">Refresh Data</button>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto py-12 px-6">
+        
+        <section class="mb-12">
+            <h3 class="text-lg font-bold uppercase tracking-widest mb-6 flex items-center">
+                <i class="fas fa-fingerprint mr-3"></i> Website Logo
+            </h3>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-wrap items-center gap-6">
+                <div class="flex flex-col gap-2">
+                    <input type="file" id="logo-upload" accept="image/*" class="text-xs border p-2 rounded" onchange="previewLogo(event)">
+                </div>
+                <img id="logo-preview-img" src="" class="w-20 h-20 object-contain rounded bg-gray-50 border hidden shadow-sm">
+                <div class="flex gap-2">
+                    <button onclick="updateLogo()" class="bg-black text-white px-6 py-3 rounded-lg font-bold uppercase text-[10px]">Update Logo</button>
+                    <button onclick="removeLogo()" class="bg-red-500 text-white px-4 py-3 rounded-lg font-bold uppercase text-[10px]">Remove</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h3 class="text-lg font-bold uppercase tracking-widest mb-6 flex items-center">
+                <i class="fas fa-image mr-3"></i> Home Page Banner
+            </h3>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-wrap items-center gap-6">
+                <div class="flex flex-col gap-2">
+                    <input type="file" id="hero-upload" accept="image/*" class="text-xs border p-2 rounded" onchange="previewHero(event)">
+                </div>
+                <img id="hero-preview-img" src="" class="w-32 h-20 object-cover rounded bg-gray-50 border hidden shadow-sm">
+                <div class="flex gap-2">
+                    <button onclick="updateHeroBanner()" class="bg-black text-white px-6 py-3 rounded-lg font-bold uppercase text-[10px]">Update Banner</button>
+                    <button onclick="removeHeroBanner()" class="bg-red-500 text-white px-4 py-3 rounded-lg font-bold uppercase text-[10px]">Remove</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h3 class="text-lg font-bold uppercase tracking-widest mb-6 flex items-center text-black">
+                <i class="fas fa-plus-circle mr-3"></i> Add New Product
+            </h3>
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="upload-box" onclick="document.getElementById('p-image-1').click()">
+                            <i class="fas fa-camera text-2xl mb-2 text-gray-400"></i>
+                            <p class="text-[9px] font-bold text-gray-500 uppercase">Front Photo</p>
+                            <input type="file" id="p-image-1" class="hidden" accept="image/*" onchange="previewImage(event, 'preview-1', 1)">
+                            <img id="preview-1" class="img-preview" src="">
+                        </div>
+                        <div class="upload-box" onclick="document.getElementById('p-image-2').click()">
+                            <i class="fas fa-camera text-2xl mb-2 text-gray-400"></i>
+                            <p class="text-[9px] font-bold text-gray-500 uppercase">Side Photo</p>
+                            <input type="file" id="p-image-2" class="hidden" accept="image/*" onchange="previewImage(event, 'preview-2', 2)">
+                            <img id="preview-2" class="img-preview" src="">
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <input type="text" id="p-name-input" placeholder="PRODUCT NAME" class="w-full border p-3 rounded-lg text-sm font-bold uppercase">
+                        <textarea id="p-desc-input" placeholder="DESCRIPTION" rows="2" class="w-full border p-3 rounded-lg text-sm uppercase"></textarea>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="number" id="p-price-input" placeholder="PRICE" class="border p-3 rounded-lg text-sm font-black">
+                            <input type="number" id="p-qty-input" placeholder="QTY" class="border p-3 rounded-lg text-sm font-black">
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                            <input type="checkbox" id="p-exclusive" class="w-4 h-4 accent-black cursor-pointer">
+                            <label for="p-exclusive" class="text-[10px] font-black uppercase tracking-widest cursor-pointer">✨ Best Seller (Home Page)</label>
+                        </div>
+                        <button onclick="publishProduct()" class="w-full bg-black text-white py-4 rounded-lg font-black uppercase tracking-widest">Publish Product</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h3 class="text-lg font-bold uppercase tracking-widest mb-6 flex items-center">
+                <i class="fas fa-truck mr-3"></i> Delivery Manager
+            </h3>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <input type="text" id="pin-input" placeholder="PINCODE" maxlength="6" class="border p-3 rounded-lg text-sm font-bold outline-none">
+                    <input type="number" id="charge-input" placeholder="CHARGE (RS)" class="border p-3 rounded-lg text-sm font-bold outline-none">
+                    <button onclick="addPincode()" class="bg-black text-white rounded-lg font-bold uppercase text-xs p-3">Add Pincode</button>
+                </div>
+                <div class="table-container overflow-hidden">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-gray-50 uppercase font-bold text-gray-500 border-b">
+                            <tr>
+                                <th class="p-4">Pincode</th>
+                                <th class="p-4 text-center">Charge</th>
+                                <th class="p-4 text-center">Block Pin</th>
+                                <th class="p-4 text-center">Block COD</th>
+                                <th class="p-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pincode-list" class="divide-y divide-gray-100 font-bold"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h3 class="text-lg font-bold uppercase tracking-widest mb-6 flex items-center">
+                <i class="fas fa-boxes mr-3"></i> Stock & Price Manager
+            </h3>
+            <div class="table-container overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 border-b text-[10px] uppercase font-bold text-gray-500">
+                            <tr>
+                                <th class="px-6 py-4">Product</th>
+                                <th class="px-6 py-4 text-center">Price</th>
+                                <th class="px-6 py-4 text-center">In Stock</th>
+                                <th class="px-6 py-4 text-center">Best Seller</th>
+                                <th class="px-6 py-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stock-table-body" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h3 class="text-lg font-bold uppercase tracking-widest mb-6 flex items-center text-red-600">
+                <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse mr-3"></span> Active Orders
+            </h3>
+            <div id="pending-orders-list" class="space-y-6"></div>
+        </section>
+
+        <section>
+            <h3 class="text-lg font-bold uppercase tracking-widest mb-6 text-gray-400">Order History</h3>
+            <div id="delivered-orders-list" class="space-y-4 opacity-80"></div>
+        </section>
+    </main>
+
+        <script>
+        let photo1 = ""; let photo2 = ""; let heroPhoto = ""; let logoPhoto = "";
+        const API_URL = 'http://localhost:5000/api';
+        let globalData = { products: [], orders: [], pincodes: {}, settings: {} };
+
+        // --- IMAGE CONVERTER (PNG TO JPG) ---
+        async function processImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = "#ffffff";
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                        resolve(dataUrl);
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function fetchGlobalData() {
+            try {
+                const res = await fetch(`${API_URL}/data`);
+                globalData = await res.json();
+            } catch (err) { console.error(err); }
+        }
+
+        // --- LOGO FUNCTIONS ---
+        async function previewLogo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                logoPhoto = await processImage(file);
+                const img = document.getElementById('logo-preview-img');
+                img.src = logoPhoto; img.classList.remove('hidden');
+            }
+        }
+
+        async function updateLogo() {
+            if(!logoPhoto) return showToast("Please select a logo!");
+            await fetch(`${API_URL}/settings`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ logo: logoPhoto }) });
+            showToast("Logo updated! ✅"); refreshAll();
+        }
+
+        async function removeLogo() {
+            if(confirm("Remove logo?")) {
+                await fetch(`${API_URL}/settings`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ logo: null }) });
+                document.getElementById('logo-preview-img').classList.add('hidden');
+                document.getElementById('nav-logo-img').classList.add('hidden');
+                showToast("Logo removed!"); refreshAll();
+            }
+        }
+
+        // --- HERO BANNER FUNCTIONS ---
+        async function previewHero(event) {
+            const file = event.target.files[0];
+            if (file) {
+                heroPhoto = await processImage(file);
+                const img = document.getElementById('hero-preview-img');
+                img.src = heroPhoto; img.classList.remove('hidden');
+            }
+        }
+
+        async function updateHeroBanner() {
+            if(!heroPhoto) return showToast("Please select a photo!");
+            await fetch(`${API_URL}/settings`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ heroBanner: heroPhoto }) });
+            showToast("Banner updated! ✅"); refreshAll();
+        }
+
+        async function removeHeroBanner() {
+            if(confirm("Remove banner?")) {
+                await fetch(`${API_URL}/settings`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ heroBanner: null }) });
+                document.getElementById('hero-preview-img').classList.add('hidden');
+                showToast("Banner removed!"); refreshAll();
+            }
+        }
+
+        // --- PINCODE FUNCTIONS ---
+        async function addPincode() {
+            const pin = document.getElementById('pin-input').value;
+            const charge = document.getElementById('charge-input').value;
+            if(pin.length !== 6 || charge === "") return showToast("Please enter a valid 6-digit pincode!");
+            await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: { charge: parseInt(charge), blocked: false, codBlocked: false } }) });
+            refreshAll();
+        }
+
+        function renderPincodes() {
+            const data = globalData.pincodes || {};
+            const list = document.getElementById('pincode-list');
+            list.innerHTML = Object.keys(data).map(pin => `
+                <tr class="hover:bg-gray-50 border-b">
+                    <td class="p-4 font-bold uppercase tracking-tighter">${pin}</td>
+                    <td class="p-4 text-center">
+                        <input type="number" id="pin-charge-${pin}" value="${data[pin].charge}" class="w-16 border rounded text-center p-1 text-[10px] font-bold">
+                    </td>
+                    <td class="p-4 text-center">
+                        <input type="checkbox" onchange="togglePinBlock('${pin}', this.checked)" ${data[pin].blocked ? 'checked' : ''}>
+                    </td>
+                    <td class="p-4 text-center">
+                        <input type="checkbox" onchange="toggleCodBlock('${pin}', this.checked)" ${data[pin].codBlocked ? 'checked' : ''}>
+                    </td>
+                    <td class="p-4 text-right space-x-2">
+                        <button onclick="updatePinPrice('${pin}')" class="bg-black text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase">Update</button>
+                        <button onclick="deletePincode('${pin}')" class="bg-red-500 text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase">Remove</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function updatePinPrice(pin) {
+            const newCharge = document.getElementById(`pin-charge-${pin}`).value;
+            const data = globalData.pincodes[pin];
+            data.charge = parseInt(newCharge);
+            await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: data }) });
+            showToast("Charge Updated! ✅"); refreshAll();
+        }
+
+        async function deletePincode(pin) {
+            if(confirm("Remove pincode?")) {
+                await fetch(`${API_URL}/pincodes/${pin}`, { method: 'DELETE' });
+                refreshAll();
+            }
+        }
+
+        async function togglePinBlock(pin, isBlocked) {
+            const data = globalData.pincodes[pin];
+            data.blocked = isBlocked;
+            await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: data }) });
+            refreshAll();
+        }
+
+        async function toggleCodBlock(pin, isCodBlocked) {
+            const data = globalData.pincodes[pin];
+            data.codBlocked = isCodBlocked;
+            await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: data }) });
+            refreshAll();
+        }
+
+        // --- PRODUCT FUNCTIONS ---
+        async function previewImage(event, previewId, num) {
+            const file = event.target.files[0];
+            if (file) {
+                const convertedJpg = await processImage(file);
+                const output = document.getElementById(previewId);
+                output.src = convertedJpg; output.style.display = "block";
+                if(num === 1) photo1 = convertedJpg; if(num === 2) photo2 = convertedJpg;
+            }
+        }
+
+        async function publishProduct() {
+            const name = document.getElementById('p-name-input').value;
+            const price = document.getElementById('p-price-input').value;
+            const qty = document.getElementById('p-qty-input').value;
+            if(!name || !price || !photo1 || !qty) return showToast("Please fill in all details!");
+
+            const product = {
+                name, description: document.getElementById('p-desc-input').value,
+                price: parseInt(price), oldPrice: parseInt(price) + 500, qty: parseInt(qty),
+                image: photo1, imageSide: photo2, isExclusive: document.getElementById('p-exclusive').checked
+            };
+            
+            await fetch(`${API_URL}/products`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(product) });
+            showToast("Product Published! ✅"); refreshAll();
+        }
+
+        function loadInventory() {
+            const products = globalData.products || [];
+            const body = document.getElementById('stock-table-body');
+            body.innerHTML = products.map(p => `
+                <tr class="hover:bg-gray-50 border-b text-xs font-bold uppercase">
+                    <td class="px-6 py-4 flex items-center space-x-3">
+                        <img src="${p.image}" class="w-10 h-12 object-cover rounded">
+                        <span>${p.name}</span>
+                    </td>
+                    <td class="px-6 py-4 text-center"><input type="number" id="price-${p.id}" value="${p.price}" class="w-16 border rounded text-center p-1 font-bold"></td>
+                    <td class="px-6 py-4 text-center"><input type="number" id="qty-${p.id}" value="${p.qty}" class="w-12 border rounded text-center p-1 font-bold"></td>
+                    <td class="px-6 py-4 text-center"><input type="checkbox" onchange="toggleExclusive(${p.id}, this.checked)" ${p.isExclusive ? 'checked' : ''}></td>
+                    <td class="px-6 py-4 text-right space-x-2">
+                        <button onclick="updateStock(${p.id})" class="bg-black text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase">Update</button>
+                        <button onclick="deleteProduct(${p.id})" class="bg-red-500 text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase">Remove</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function updateStock(id) {
+            const newPrice = document.getElementById(`price-${id}`).value;
+            const newQty = document.getElementById(`qty-${id}`).value;
+            await fetch(`${API_URL}/products/${id}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ price: parseInt(newPrice), qty: parseInt(newQty) }) });
+            showToast("Stock Updated! ✅"); refreshAll();
+        }
+
+        async function deleteProduct(id) {
+            if(confirm("Remove product?")) {
+                await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
+                refreshAll();
+            }
+        }
+
+        async function toggleExclusive(id, isChecked) {
+            await fetch(`${API_URL}/products/${id}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ isExclusive: isChecked }) });
+            refreshAll();
+        }
+
+        function loadAdminOrders() {
+            const orders = globalData.orders || [];
+            const pendingList = document.getElementById('pending-orders-list');
+            const deliveredList = document.getElementById('delivered-orders-list');
+            pendingList.innerHTML = ''; deliveredList.innerHTML = '';
+
+            [...orders].reverse().forEach((order) => {
+                const status = order.status || 'Pending';
+                const isDispatched = status === 'Out for Delivery';
+                const isDelivered = status === 'Delivered';
+                const isCancelled = status === 'Cancelled';
+                const paymentMethod = order.paymentMethod || 'Not Specified';
+
+                const orderHTML = `
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm ${isDispatched ? 'dispatch-active' : ''} ${isCancelled ? 'opacity-50 grayscale' : ''}">
+                        <div class="bg-gray-50 px-6 py-2 border-b flex justify-between items-center">
+                            <span class="text-[9px] font-black bg-black text-white px-2 py-0.5 rounded">${order.orderId}</span>
+                            <div class="flex gap-4">
+                                <span class="text-[9px] font-black text-black uppercase">Payment: ${paymentMethod}</span>
+                                <span class="text-[9px] font-bold text-gray-400 uppercase">${order.date}</span>
+                            </div>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8 text-left text-[11px] font-bold uppercase">
+                            <div class="space-y-1 border-r pr-4">
+                                <h4 class="text-[9px] text-gray-400 border-b pb-1 font-black">Customer Details</h4>
+                                <p class="text-black text-sm">${order.customerName}</p>
+                                <p>Phone: ${order.phone}</p>
+                                <p>PIN: ${order.pincode}</p>
+                                <p class="text-[10px] text-gray-500 normal-case">${order.address}</p>
+                            </div>
+                            <div class="space-y-3">
+                                <h4 class="text-[9px] text-gray-400 border-b pb-1 font-black">Ordered Items</h4>
+                                ${order.items.map(item => `
+                                    <div class="flex items-center gap-3 border-b border-gray-50 pb-2">
+                                        <img src="${item.image}" class="w-10 h-12 object-cover rounded bg-gray-100">
+                                        <div class="flex-1">
+                                            <p class="text-[10px] leading-tight">${item.name}</p>
+                                            <p class="text-[9px] text-gray-400">Qty: ${item.qty}</p>
+                                        </div>
+                                        <p class="text-xs">Rs.${item.price * item.qty}</p>
+                                    </div>
+                                `).join('')}
+                                <div class="pt-1 flex justify-between items-center">
+                                    <span class="text-gray-400">Total:</span>
+                                    <span class="text-sm font-black text-black">Rs. ${order.total}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-6 py-3 bg-gray-50 border-t flex justify-between items-center">
+                            <span class="text-[9px] font-black uppercase tracking-widest text-yellow-600">${status}</span>
+                            <div class="flex items-center gap-2">
+                                ${(!isDelivered && !isCancelled) ? `
+                                    <button onclick="updateStatus('${order.orderId}', 'Out for Delivery')" class="bg-yellow-500 text-white text-[9px] font-black px-3 py-1.5 rounded-full uppercase">Dispatch</button>
+                                    <input type="text" id="verify-code-${order.orderId}" placeholder="OTP" class="w-12 border rounded-full px-2 py-1 text-xs text-center outline-none">
+                                    <button onclick="deliverOrder('${order.orderId}')" class="bg-green-500 text-white px-3 py-1 text-[9px] font-bold uppercase rounded-full">OK</button>
+                                    <button onclick="cancelOrder('${order.orderId}')" class="text-red-500 text-[9px] font-bold uppercase ml-2">Cancel</button>
+                                ` : `<div class="text-[9px] font-bold text-gray-400 border px-3 py-1 rounded-full uppercase">Locked</div>`}
+                            </div>
+                        </div>
+                    </div>`;
+                if (isDelivered || isCancelled) deliveredList.insertAdjacentHTML('beforeend', orderHTML);
+                else pendingList.insertAdjacentHTML('beforeend', orderHTML);
+            });
+        }
+
+        async function updateStatus(orderId, status) {
+            const order = globalData.orders.find(o => o.orderId === orderId);
+            if (order) {
+                let code = order.deliveryCode;
+                if (!code) code = Math.floor(1000 + Math.random() * 9000).toString();
+                await fetch(`${API_URL}/orders/${orderId}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ status, deliveryCode: code }) });
+                showToast("Order Dispatched! ✅"); refreshAll();
+            }
+        }
+
+        async function deliverOrder(orderId) {
+            const order = globalData.orders.find(o => o.orderId === orderId);
+            const code = document.getElementById(`verify-code-${orderId}`).value;
+            if (order && code === order.deliveryCode) {
+                await fetch(`${API_URL}/orders/${orderId}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ status: 'Delivered' }) });
+                showToast("Order Verified! ✅"); refreshAll();
+            } else { showToast("Invalid OTP!"); }
+        }
+
+        async function cancelOrder(orderId) {
+            if(confirm("Cancel?")) {
+                await fetch(`${API_URL}/orders/${orderId}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ status: 'Cancelled' }) });
+                refreshAll();
+            }
+        }
+
+        // --- NAV LOGO LOADER ---
+        function loadNavLogo() {
+            const savedLogo = globalData.settings.logo;
+            if(savedLogo) {
+                document.getElementById('nav-logo-img').src = savedLogo;
+                document.getElementById('nav-logo-img').classList.remove('hidden');
+                document.getElementById('logo-preview-img').src = savedLogo;
+                document.getElementById('logo-preview-img').classList.remove('hidden');
+            }
+        }
+
+        async function refreshAll() { 
+            await fetchGlobalData();
+            loadInventory(); 
+            renderPincodes(); 
+            loadAdminOrders(); 
+            loadNavLogo();
+            const savedHero = globalData.settings.heroBanner;
+            if(savedHero) {
+                document.getElementById('hero-preview-img').src = savedHero;
+                document.getElementById('hero-preview-img').classList.remove('hidden');
+            }
+        }
+        
+        window.onload = refreshAll;
+    </script>
+    <script src="toast.js"></script>
+</body>
+</html>

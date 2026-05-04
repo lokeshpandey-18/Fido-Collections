@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | FIDO COLLECTIONS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+            background-color: #fcfcfc;
+            transition: background 0.5s ease;
+        }
+
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #000; border-radius: 10px; }
+
+        .payment-option { transition: all 0.3s ease; border: 2px solid #e5e7eb; cursor: pointer; }
+        .payment-radio:checked + .payment-option { border-color: black; background-color: #f9f9f9; }
+
+        /* Fake Gateway Styles */
+        #fake-gateway { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 999; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .gateway-box { background: white; width: 100%; max-width: 350px; border-radius: 24px; overflow: hidden; animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .pay-btn { display: flex; items-center: center; gap: 12px; width: 100%; padding: 16px; border-bottom: 1px solid #eee; transition: 0.2s; text-align: left; }
+        .pay-btn:hover { background: #f9f9f9; }
+        .loader-circle { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #000; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Fake Gateway UI -->
+    <div id="fake-gateway">
+        <div class="gateway-box" id="gateway-content">
+            <div id="step-select">
+                <div class="bg-gray-100 p-4 text-center font-black text-[10px] uppercase tracking-widest text-gray-500">Secure Payment Gateway</div>
+                <div class="p-6">
+                    <p class="text-center font-bold text-lg mb-4 text-black" id="gw-amt">Rs. 0</p>
+                    <div class="space-y-2">
+                        <button onclick="startFakePay('Google Pay')" class="pay-btn flex items-center bg-transparent border-0 w-full cursor-pointer">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Google_Pay_Logo_%282020%29.svg/512px-Google_Pay_Logo_%282020%29.svg.png" class="h-4">
+                            <span class="text-xs font-bold uppercase ml-3">Google Pay</span>
+                        </button>
+                        <button onclick="startFakePay('PhonePe')" class="pay-btn flex items-center bg-transparent border-0 w-full cursor-pointer">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/PhonePe_Logo.svg/512px-PhonePe_Logo.svg.png" class="h-4">
+                            <span class="text-xs font-bold uppercase ml-3">PhonePe</span>
+                        </button>
+                        <button onclick="startFakePay('Paytm')" class="pay-btn flex items-center bg-transparent border-0 w-full cursor-pointer">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Paytm_Logo_%28standalone%29.svg/512px-Paytm_Logo_%28standalone%29.svg.png" class="h-4">
+                            <span class="text-xs font-bold uppercase ml-3">Paytm</span>
+                        </button>
+                    </div>
+                    <button onclick="closeGateway()" class="w-full mt-4 text-[10px] font-bold text-gray-400 uppercase bg-transparent border-0 cursor-pointer">Cancel Payment</button>
+                </div>
+            </div>
+            <div id="step-process" class="hidden p-12 flex flex-col items-center gap-4">
+                <div class="loader-circle"></div>
+                <p class="text-xs font-black uppercase tracking-widest animate-pulse">Connecting to Bank...</p>
+            </div>
+            <div id="step-success" class="hidden p-12 flex flex-col items-center gap-4 text-green-600">
+                <i class="fas fa-check-circle text-5xl"></i>
+                <p class="text-xs font-black uppercase tracking-widest text-center">Payment Successful!<br><span class="text-[8px] text-gray-400">Redirecting to Order Confirmation...</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="py-6 border-b bg-white/60 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-6 flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold italic tracking-tighter text-black no-underline uppercase">Fido Collections</a>
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="text-[10px] font-black uppercase tracking-widest text-gray-500 no-underline">HOME/</a>
+                <span class="text-[10px] font-black uppercase tracking-widest text-gray-500">Secure Checkout</span>
+                <i class="fas fa-lock text-gray-400 text-xs"></i>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto py-12 px-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            
+            <div class="space-y-8 text-left">
+                <h2 class="text-xl font-black uppercase tracking-widest border-b-2 border-black pb-4 text-black">Shipping Details</h2>
+                
+                <form id="checkout-form" class="space-y-4 bg-white/40 backdrop-blur-md p-6 rounded-2xl border border-white/20 shadow-sm">
+                    <div>
+                        <label class="text-[10px] font-bold uppercase text-gray-500 ml-1">Full Name</label>
+                        <input type="text" id="cust-name" placeholder="Enter your name" required class="w-full border border-gray-200 p-3 rounded-lg text-sm outline-none focus:border-black uppercase font-bold bg-white/50">
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] font-bold uppercase text-gray-500 ml-1">Pincode</label>
+                        <input type="text" id="cust-pincode" placeholder="6 Digit Pincode" maxlength="6" 
+                            oninput="validatePincode(this.value)" required 
+                            class="w-full border border-gray-200 p-3 rounded-lg text-sm outline-none focus:border-black font-bold bg-white/50">
+                        <p id="pincode-msg" class="text-[9px] mt-1 font-bold uppercase tracking-wider"></p>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-bold uppercase text-gray-500 ml-1">Phone Number</label>
+                        <input type="text" id="cust-phone" placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');" required class="w-full border border-gray-200 p-3 rounded-lg text-sm outline-none focus:border-black font-bold bg-white/50">
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] font-bold uppercase text-gray-500 ml-1">Address</label>
+                        <textarea id="cust-address" placeholder="House No, Street, Area..." rows="3" required class="w-full border border-gray-200 p-3 rounded-lg text-sm outline-none focus:border-black uppercase font-bold bg-white/50"></textarea>
+                    </div>
+
+                    <div id="payment-section" class="space-y-3 pt-4">
+                        <label class="text-[10px] font-bold uppercase text-gray-500 ml-1">Select Payment Method</label>
+                        
+                        <div id="cod-container">
+                            <input type="radio" name="payMethod" id="pay-cod" value="COD" class="hidden payment-radio" checked>
+                            <label for="pay-cod" class="payment-option flex items-center justify-between p-4 rounded-xl bg-white/80">
+                                <span class="text-[11px] font-black uppercase tracking-widest text-black">Cash on Delivery</span>
+                                <i class="fas fa-truck text-xs text-black"></i>
+                            </label>
+                        </div>
+
+                        <div id="online-container">
+                            <input type="radio" name="payMethod" id="pay-online" value="Online" class="hidden payment-radio">
+                            <label for="pay-online" class="payment-option flex items-center justify-between p-4 rounded-xl bg-white/80">
+                                <span class="text-[11px] font-black uppercase tracking-widest text-black">Online Payment</span>
+                                <i class="fas fa-credit-card text-xs text-black"></i>
+                            </label>
+                        </div>
+                        <p id="cod-block-msg" class="text-[9px] font-bold text-red-600 uppercase hidden">COD is not available for this pincode. Please pay online.</p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Summary -->
+            <div class="bg-white/70 backdrop-blur-xl p-8 rounded-3xl shadow-2xl border border-white/30 h-fit sticky top-32 text-left">
+                <h2 class="text-lg font-black uppercase tracking-widest mb-6 text-black border-b pb-2">Order Summary</h2>
+                <div id="summary-items" class="space-y-4 mb-6 max-h-60 overflow-y-auto pr-2"></div>
+                
+                <div class="border-t border-black/5 pt-6 space-y-3 font-bold uppercase text-[11px]">
+                    <div class="flex justify-between text-gray-500">
+                        <span>Items Subtotal</span>
+                        <span id="subtotal">Rs. 0</span>
+                    </div>
+                    <div class="flex justify-between text-gray-500">
+                        <span>Delivery Charges</span>
+                        <span id="delivery-charge">Rs. 0</span>
+                    </div>
+                    <div class="flex justify-between text-lg font-black border-t-2 border-black pt-4 mt-4 tracking-tighter text-black">
+                        <span>Total Payable</span>
+                        <span id="grand-total">Rs. 0</span>
+                    </div>
+                </div>
+
+                <button id="place-order-btn" onclick="placeOrder()" disabled 
+                    class="w-full bg-black text-white py-5 mt-8 rounded-full font-black uppercase tracking-[0.2em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed border-0 cursor-pointer">
+                    Complete Purchase
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let cart = [];
+        let subtotal = 0;
+        let deliveryCost = 0;
+        let currentOrderData = null;
+        let globalPincodes = {};
+
+        function getUserId() {
+            let id = localStorage.getItem('currentUserEmail');
+            if (!id) {
+                id = localStorage.getItem('guestId');
+                if (!id) {
+                    id = 'guest_' + Date.now();
+                    localStorage.setItem('guestId', id);
+                }
+            }
+            return id;
+        }
+
+        async function fetchCart() {
+            try {
+                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
+                cart = await res.json() || [];
+
+                let updated = false;
+                cart = cart.filter(item => {
+                    const realProduct = globalProducts.find(p => p.id === item.id);
+                    if (!realProduct || realProduct.qty <= 0) {
+                        updated = true;
+                        return false;
+                    }
+                    if (item.price !== realProduct.price) {
+                        item.price = realProduct.price;
+                        updated = true;
+                    }
+                    if (item.qty > realProduct.qty) {
+                        item.qty = realProduct.qty;
+                        updated = true;
+                    }
+                    return true;
+                });
+
+                if (updated) {
+                    await fetch(`${API_URL}/carts/${getUserId()}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(cart)
+                    });
+                    showToast("Your cart was updated based on current stock and prices.");
+                }
+
+                renderSummary();
+            } catch (err) {
+                console.error("Failed to load cart", err);
+            }
+        }
+
+        let globalProducts = [];
+        async function fetchGlobalData() {
+            try {
+                const res = await fetch(`${API_URL}/data`);
+                const data = await res.json();
+                globalPincodes = data.pincodes || {};
+                globalProducts = data.products || [];
+            } catch (err) {
+                console.error("Failed to fetch data:", err);
+            }
+        }
+
+        function validatePincode(val) {
+            val = val.replace(/[^0-9]/g, ''); 
+            document.getElementById('cust-pincode').value = val;
+            const msg = document.getElementById('pincode-msg');
+            const btn = document.getElementById('place-order-btn');
+            const codContainer = document.getElementById('cod-container');
+            const codBlockMsg = document.getElementById('cod-block-msg');
+            
+            if(val.length === 6) {
+                const pinInfo = globalPincodes[val];
+                if(pinInfo) {
+                    if(pinInfo.blocked) {
+                        msg.innerText = "❌ Not Deliverable in your area.";
+                        msg.className = "text-[9px] mt-1 font-bold uppercase text-red-600";
+                        btn.disabled = true;
+                    } else {
+                        deliveryCost = parseInt(pinInfo.charge) || 0;
+                        msg.innerText = `✅ Deliverable! Shipping: Rs. ${deliveryCost}`;
+                        msg.className = "text-[9px] mt-1 font-bold uppercase text-green-600";
+                        btn.disabled = false;
+                        
+                        if(pinInfo.codBlocked) {
+                            codContainer.classList.add('hidden');
+                            codBlockMsg.classList.remove('hidden');
+                            document.getElementById('pay-online').checked = true;
+                        } else {
+                            codContainer.classList.remove('hidden');
+                            codBlockMsg.classList.add('hidden');
+                        }
+                    }
+                } else {
+                    msg.innerText = "❌ We don't ship to this pincode yet.";
+                    msg.className = "text-[9px] mt-1 font-bold uppercase text-red-600";
+                    btn.disabled = true;
+                }
+            } else {
+                btn.disabled = true;
+                msg.innerText = "";
+            }
+            updateTotals();
+        }
+
+        function renderSummary() {
+            const container = document.getElementById('summary-items');
+            if(!cart || cart.length === 0) { 
+                showToast("Your cart is empty!");
+                window.location.href = 'shop.html'; 
+                return; 
+            }
+            container.innerHTML = cart.map(item => `
+                <div class="flex justify-between items-center text-[10px] mb-4 bg-white/30 p-2 rounded-lg border border-white/50">
+                    <div class="flex items-center gap-3">
+                        <img src="${item.image}" class="w-10 h-12 object-cover rounded shadow-sm">
+                        <div class="text-left">
+                            <p class="font-black uppercase text-black leading-tight">${item.name}</p>
+                            <p class="text-gray-500 font-bold">QTY: ${item.qty || 1}</p>
+                        </div>
+                    </div>
+                    <span class="font-black text-black">Rs. ${item.price * (item.qty || 1)}</span>
+                </div>
+            `).join('');
+            subtotal = cart.reduce((sum, item) => sum + (item.price * (item.qty || 1)), 0);
+            updateTotals();
+        }
+
+        function updateTotals() {
+            document.getElementById('subtotal').innerText = 'Rs. ' + subtotal;
+            document.getElementById('delivery-charge').innerText = 'Rs. ' + deliveryCost;
+            document.getElementById('grand-total').innerText = 'Rs. ' + (subtotal + deliveryCost);
+        }
+
+        function placeOrder() {
+            const name = document.getElementById('cust-name').value;
+            const pincode = document.getElementById('cust-pincode').value;
+            const phone = document.getElementById('cust-phone').value;
+            const address = document.getElementById('cust-address').value;
+            const paymentMethod = document.querySelector('input[name="payMethod"]:checked').value;
+
+            if(!name || !pincode || !phone || !address) { showToast("Fill all details!"); return; }
+            
+            currentOrderData = { name, pincode, phone, address, total: subtotal + deliveryCost };
+
+            if(paymentMethod === "Online") {
+                document.getElementById('fake-gateway').style.display = 'flex';
+                document.getElementById('gw-amt').innerText = "Rs. " + currentOrderData.total;
+            } else {
+                processFinalOrder("COD");
+            }
+        }
+
+        function startFakePay(app) {
+            document.getElementById('step-select').classList.add('hidden');
+            document.getElementById('step-process').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('step-process').classList.add('hidden');
+                document.getElementById('step-success').classList.remove('hidden');
+                setTimeout(() => {
+                    closeGateway();
+                    processFinalOrder("Online (" + app + ")");
+                }, 2000);
+            }, 3000);
+        }
+
+        function closeGateway() { document.getElementById('fake-gateway').style.display = 'none'; }
+
+        async function processFinalOrder(method) {
+            const userEmail = localStorage.getItem('currentUserEmail');
+            if (!userEmail) {
+                showToast("Please login to place an order.");
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const orderPayload = {
+                userEmail: userEmail,
+                customerName: currentOrderData.name,
+                pincode: currentOrderData.pincode,
+                phone: currentOrderData.phone,
+                address: currentOrderData.address,
+                paymentMethod: method,
+                items: cart,
+                total: currentOrderData.total,
+                status: "Pending",
+                date: new Date().toISOString()
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderPayload)
+                });
+
+                if (res.ok) {
+                    localStorage.removeItem('walusha_cart');
+                    try {
+                        await fetch(`${API_URL}/carts/${getUserId()}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify([])
+                        });
+                    } catch(e) {}
+                    showToast("Order Placed! ✅");
+                    window.location.href = 'orders.html';
+                } else {
+                    showToast("Failed to place order.");
+                }
+            } catch (err) {
+                console.error("Order error:", err);
+                showToast("Error placing order.");
+            }
+        }
+
+        window.onload = async () => {
+            await fetchGlobalData();
+            await fetchCart();
+        };
+    </script>
+    <script src="toast.js"></script>
+</body>
+</html>
