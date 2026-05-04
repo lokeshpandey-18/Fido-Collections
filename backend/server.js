@@ -254,8 +254,8 @@ app.post('/api/auth/send-otp', async (req, res) => {
         console.log(`[DEVELOPMENT MODE] Email failed.`);
         console.log(`YOUR OTP FOR ${email} IS: ${otp}`);
         console.log("=========================================\n");
-        // Fallback: send success so the user can test the app without real email credentials
-        res.json({ success: true, message: 'Mail Error - Check Server Console for OTP' });
+        // Fallback: send the exact error to the client so we can see why Render is failing
+        res.json({ success: true, message: `Mail Error: ${err.message}` });
     }
 });
 
