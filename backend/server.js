@@ -2,12 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
-const nodemailer = require('nodemailer'); // Naya added
-const dns = require('dns');
 require('dotenv').config();
-
-// Force IPv4 to fix Render ENETUNREACH error for Nodemailer
-dns.setDefaultResultOrder('ipv4first');
 
 const app = express();
 
@@ -217,19 +212,6 @@ app.post('/api/carts/:userId', async (req, res) => {
 // =========================
 let otpStorage = {};
 
-const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 465,
-    secure: true,
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    },
-    connectionTimeout: 10000, // 10 seconds to fail fast
-    greetingTimeout: 10000,
-    socketTimeout: 10000
-});
-
 app.post('/api/auth/send-otp', async (req, res) => {
     const { email } = req.body;
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -241,24 +223,37 @@ app.post('/api/auth/send-otp', async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000);
     otpStorage[email] = { otp, expires: Date.now() + 300000 };
 
-    const mailOptions = {
-        from: `"FIDO Collections" <${process.env.EMAIL_USER}>`,
-        to: email,
-        subject: `${otp} is your FIDO Code`,
-        html: `<div style="text-align:center;font-family:sans-serif;"><h2>FIDO COLLECTIONS</h2><p>Your OTP is:</p><h1 style="letter-spacing:10px;">${otp}</h1></div>`
-    };
-
     try {
-        const info = await transporter.sendMail(mailOptions);
-        console.log("Email successfully sent to:", email, "| Response:", info.response);
-        res.json({ success: true, message: 'OTP Sent' });
+        const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'accept': 'application/json',
+                'api-key': process.env.BREVO_API_KEY,
+                'content-type': 'application/json'
+            },
+            body: JSON.stringify({
+                sender: { name: "FIDO Collections", email: process.env.EMAIL_USER },
+                to: [{ email: email }],
+                subject: `${otp} is your FIDO Code`,
+                htmlContent: `<div style="text-align:center;font-family:sans-serif;"><h2>FIDO COLLECTIONS</h2><p>Your OTP is:</p><h1 style="letter-spacing:10px;">${otp}</h1></div>`
+            })
+        });
+
+        const data = await brevoRes.json();
+        
+        if (brevoRes.ok) {
+            console.log("Brevo API successfully sent email to:", email, "| MessageId:", data.messageId);
+            res.json({ success: true, message: 'OTP Sent' });
+        } else {
+            console.error("Brevo API Error:", data);
+            throw new Error(data.message || 'Brevo API rejected the request');
+        }
     } catch (err) {
-        console.error("Nodemailer Error sending to:", email, err.message);
+        console.error("Error sending OTP via Brevo to:", email, err.message);
         console.log("\n=========================================");
         console.log(`[DEVELOPMENT MODE] Email failed.`);
         console.log(`YOUR OTP FOR ${email} IS: ${otp}`);
         console.log("=========================================\n");
-        // Fallback: send the exact error to the client so we can see why Render is failing
         res.json({ success: true, message: `Mail Error: ${err.message}` });
     }
 });
