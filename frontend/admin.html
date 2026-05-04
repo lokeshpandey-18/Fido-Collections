@@ -17,6 +17,7 @@
         ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-thumb { background: #000; border-radius: 10px; }
     </style>
+    <link rel="manifest" href="manifest.json">
 </head>
 <body>
 
@@ -254,6 +255,7 @@
             const pin = document.getElementById('pin-input').value;
             const charge = document.getElementById('charge-input').value;
             if(pin.length !== 6 || charge === "") return showToast("Please enter a valid 6-digit pincode!");
+            showToast("Updating...");
             await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: { charge: parseInt(charge), blocked: false, codBlocked: false, onlineBlocked: false } }) });
             refreshAll();
         }
@@ -284,6 +286,7 @@
         }
 
         async function updatePinPrice(pin) {
+            showToast("Updating...");
             const newCharge = document.getElementById(`pin-charge-${pin}`).value;
             const data = globalData.pincodes[pin];
             data.charge = parseInt(newCharge);
@@ -293,12 +296,14 @@
 
         async function deletePincode(pin) {
             if(confirm("Remove pincode?")) {
+                showToast("Updating...");
                 await fetch(`${API_URL}/pincodes/${pin}`, { method: 'DELETE' });
                 refreshAll();
             }
         }
 
         async function togglePinBlock(pin, isBlocked) {
+            showToast("Updating...");
             const data = globalData.pincodes[pin];
             data.blocked = isBlocked;
             await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: data }) });
@@ -306,6 +311,7 @@
         }
 
         async function toggleCodBlock(pin, isCodBlocked) {
+            showToast("Updating...");
             const data = globalData.pincodes[pin];
             data.codBlocked = isCodBlocked;
             await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: data }) });
@@ -313,6 +319,7 @@
         }
 
         async function toggleOnlineBlock(pin, isOnlineBlocked) {
+            showToast("Updating...");
             const data = globalData.pincodes[pin];
             data.onlineBlocked = isOnlineBlocked;
             await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: data }) });
@@ -423,6 +430,7 @@
         }
 
         async function updateStock(id) {
+            showToast("Updating...");
             const newPrice = document.getElementById(`price-${id}`).value;
             const newQty = document.getElementById(`qty-${id}`).value;
             await fetch(`${API_URL}/products/${id}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ price: parseInt(newPrice), qty: parseInt(newQty) }) });
@@ -431,12 +439,14 @@
 
         async function deleteProduct(id) {
             if(confirm("Remove product?")) {
+                showToast("Updating...");
                 await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
                 refreshAll();
             }
         }
 
         async function toggleExclusive(id, isChecked) {
+            showToast("Updating...");
             await fetch(`${API_URL}/products/${id}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ isExclusive: isChecked }) });
             refreshAll();
         }

@@ -51,6 +51,16 @@ window.showToast = function(message) {
     popup.hideTimeout = setTimeout(() => {
         popup.style.opacity = '0';
         popup.style.transform = 'translate(-50%, 0px)';
-        // We don't remove the DOM element so it can be reused.
     }, 3000);
 };
+
+// PWA Service Worker Registration
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(registration => {
+            console.log('ServiceWorker registration successful with scope: ', registration.scope);
+        }).catch(err => {
+            console.error('ServiceWorker registration failed: ', err);
+        });
+    });
+}
