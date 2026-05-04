@@ -43,7 +43,10 @@
     <!-- Navigation -->
     <header class="sticky top-0 z-[60] transition-all duration-300">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <a href="index.html" class="text-2xl font-bold tracking-tighter italic text-black no-underline uppercase">Fido Collections</a>
+            <div class="flex items-center gap-4">
+                <img id="main-logo-img" src="" class="w-16 h-16 object-cover rounded-full border-2 border-gray-100 shadow-md hidden">
+                <a href="index.html" class="text-2xl font-bold tracking-tighter italic text-black no-underline uppercase">Fido Collections</a>
+            </div>
             <nav class="hidden md:flex space-x-8 text-[11px] font-bold uppercase tracking-widest">
                 <a href="index.html" class="hover:text-gray-500 transition no-underline text-black">Home</a>
                 <a href="shop.html" class="hover:text-gray-500 transition no-underline text-black">Short Kurtis</a>
@@ -282,6 +285,13 @@
                     // Hero settings handle
                     if (data.settings && data.settings.heroBanner) {
                         document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(${data.settings.heroBanner})`;
+                    }
+                    if (data.settings && data.settings.logo) {
+                        const logoImg = document.getElementById('main-logo-img');
+                        if(logoImg) {
+                            logoImg.src = data.settings.logo;
+                            logoImg.classList.remove('hidden');
+                        }
                     }
                 }
             } catch (err) {

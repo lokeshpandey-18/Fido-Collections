@@ -75,7 +75,10 @@
     <!-- Header -->
     <header class="py-6 border-b bg-white/60 backdrop-blur-md sticky top-0 z-50">
         <div class="max-w-4xl mx-auto px-6 flex justify-between items-center">
-            <a href="index.html" class="text-2xl font-bold italic tracking-tighter text-black no-underline uppercase">Fido Collections</a>
+            <div class="flex items-center gap-4">
+                <img id="main-logo-img" src="" class="w-12 h-12 object-cover rounded-full border-2 border-gray-100 shadow-md hidden">
+                <a href="index.html" class="text-2xl font-bold italic tracking-tighter text-black no-underline uppercase">Fido Collections</a>
+            </div>
             <div class="flex items-center gap-2">
                 <a href="index.html" class="text-[10px] font-black uppercase tracking-widest text-gray-500 no-underline">HOME/</a>
                 <span class="text-[10px] font-black uppercase tracking-widest text-gray-500">Secure Checkout</span>
@@ -231,6 +234,14 @@
                 const data = await res.json();
                 globalPincodes = data.pincodes || {};
                 globalProducts = data.products || [];
+                
+                if (data.settings && data.settings.logo) {
+                    const logoImg = document.getElementById('main-logo-img');
+                    if(logoImg) {
+                        logoImg.src = data.settings.logo;
+                        logoImg.classList.remove('hidden');
+                    }
+                }
             } catch (err) {
                 console.error("Failed to fetch data:", err);
             }

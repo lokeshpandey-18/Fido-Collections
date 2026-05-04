@@ -40,7 +40,7 @@
     </div>
 
     <!-- Navigation -->
-    <header class="sticky top-0 z-[60] transition-all duration-300">
+   <header class="sticky top-0 z-[60] transition-all duration-300">
         <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center gap-4">
                 <img id="main-logo-img"  src="" 
@@ -368,6 +368,15 @@
                 if (globalSettings.heroBanner) {
                     document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(${globalSettings.heroBanner})`;
                 }
+                
+                if (globalSettings.logo) {
+                    const logoImg = document.getElementById('main-logo-img');
+                    if(logoImg) {
+                        logoImg.src = globalSettings.logo;
+                        logoImg.classList.remove('hidden');
+                    }
+                }
+                
                 renderShop();
             } catch (err) {
                 console.error("Failed to load data", err);
