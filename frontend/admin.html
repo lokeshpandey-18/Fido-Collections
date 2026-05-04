@@ -331,19 +331,76 @@
         }
 
         async function publishProduct() {
-            const name = document.getElementById('p-name-input').value;
-            const price = document.getElementById('p-price-input').value;
-            const qty = document.getElementById('p-qty-input').value;
-            if(!name || !price || !photo1 || !qty) return showToast("Please fill in all details!");
+            const btn = document.querySelector('button[onclick="publishProduct()"]');
+            if (btn && btn.disabled) return;
+
+            const nameInput = document.getElementById('p-name-input');
+            const priceInput = document.getElementById('p-price-input');
+            const qtyInput = document.getElementById('p-qty-input');
+            const descInput = document.getElementById('p-desc-input');
+            const exclusiveInput = document.getElementById('p-exclusive');
+
+            if(!nameInput.value || !priceInput.value || !photo1 || !qtyInput.value) return showToast("Please fill in all details!");
 
             const product = {
-                name, description: document.getElementById('p-desc-input').value,
-                price: parseInt(price), oldPrice: parseInt(price) + 500, qty: parseInt(qty),
-                image: photo1, imageSide: photo2, isExclusive: document.getElementById('p-exclusive').checked
+                name: nameInput.value, description: descInput.value,
+                price: parseInt(priceInput.value), oldPrice: parseInt(priceInput.value) + 500, qty: parseInt(qtyInput.value),
+                image: photo1, imageSide: photo2, isExclusive: exclusiveInput.checked
             };
             
-            await fetch(`${API_URL}/products`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(product) });
-            showToast("Product Published! ✅"); refreshAll();
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "PUBLISHING...";
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+
+            try {
+                await fetch(`${API_URL}/products`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(product) });
+                showToast("Product Published! ✅"); 
+                
+                // Clear inputs
+                nameInput.value = '';
+                priceInput.value = '';
+                qtyInput.value = '';
+                descInput.value = '';
+                exclusiveInput.checked = false;
+                
+                // Clear previews
+                photo1 = "";
+                photo2 = "";
+                document.getElementById('preview-1').style.display = 'none';
+                document.getElementById('preview-1').src = '';
+                document.getElementById('preview-2').style.display = 'none';
+                document.getElementById('preview-2').src = '';
+
+                refreshAll();
+
+                // 30 seconds cooldown
+                if (btn) {
+                    let timeLeft = 30;
+                    btn.innerText = `WAIT ${timeLeft}S...`;
+                    
+                    const interval = setInterval(() => {
+                        timeLeft--;
+                        if (timeLeft <= 0) {
+                            clearInterval(interval);
+                            btn.disabled = false;
+                            btn.innerText = "PUBLISH PRODUCT";
+                            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        } else {
+                            btn.innerText = `WAIT ${timeLeft}S...`;
+                        }
+                    }, 1000);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to publish");
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = "PUBLISH PRODUCT";
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
         }
 
         function loadInventory() {

@@ -129,6 +129,7 @@
                     resendBtn.disabled = false;
                     resendBtn.classList.remove('disabled-btn');
                     resendBtn.classList.add('text-black', 'hover:underline');
+                    resendBtn.innerHTML = 'RESEND OTP <span id="timer"></span>';
                 }
             }, 1000);
         }
@@ -155,8 +156,10 @@
                 });
                 const data = await res.json();
                 if (data.success) {
+                    if (data.message) showToast(data.message);
                     document.getElementById('email-step').classList.add('hidden');
                     document.getElementById('otp-step').classList.remove('hidden');
+                    btn.innerHTML = originalContent; // Restore button content
                     startTimer();
                 } else {
                     showToast(data.message || "Error sending OTP");
@@ -194,6 +197,7 @@
                 if (data.success) {
                     localStorage.setItem('isLoggedIn', 'true');
                     localStorage.setItem('userRole', 'customer');
+                    localStorage.setItem('currentUserEmail', email);
                     showToast("Welcome! ✅");
                     window.location.href = 'index.html';
                 } else {
@@ -232,6 +236,7 @@
                 if (data.success) {
                     localStorage.setItem('isLoggedIn', 'true');
                     localStorage.setItem('userRole', 'admin');
+                    localStorage.setItem('currentUserEmail', email);
                     showToast("Admin access granted! ✅");
                     window.location.href = 'admin.html';
                 } else {
