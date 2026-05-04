@@ -3,7 +3,11 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const nodemailer = require('nodemailer'); // Naya added
+const dns = require('dns');
 require('dotenv').config();
+
+// Force IPv4 to fix Render ENETUNREACH error for Nodemailer
+dns.setDefaultResultOrder('ipv4first');
 
 const app = express();
 
