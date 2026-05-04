@@ -34,21 +34,21 @@
         <!-- Section 1: Customer OTP Flow -->
         <div id="customer-flow">
             <!-- Step 1: Email -->
-            <div id="email-step">
+            <form id="email-step" onsubmit="event.preventDefault(); sendOTP();">
                 <div class="text-left mb-6">
                     <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Email Address</label>
                     <input type="email" id="user-email" placeholder="name@example.com" 
                         class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
                 </div>
-                <button onclick="sendOTP()" id="send-btn" 
+                <button type="submit" id="send-btn" 
                     class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl flex items-center justify-center gap-3">
                     <span>Get OTP</span>
                     <i class="fas fa-arrow-right text-xs"></i>
                 </button>
-            </div>
+            </form>
 
             <!-- Step 2: OTP Entry -->
-            <div id="otp-step" class="hidden">
+            <form id="otp-step" class="hidden" onsubmit="event.preventDefault(); verifyOTP();">
                 <div class="bg-green-50 text-green-700 text-[10px] font-bold py-2 px-4 rounded-full mb-6 inline-block uppercase tracking-wider">
                     Code sent to email!
                 </div>
@@ -57,21 +57,21 @@
                     <input type="text" id="otp-input" placeholder="······" maxlength="6"
                         class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none text-center font-black text-2xl tracking-[0.5em] bg-gray-50/50">
                 </div>
-                <button onclick="verifyOTP()" id="verify-btn" 
+                <button type="submit" id="verify-btn" 
                     class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl mb-4">
                     Verify & Login
                 </button>
                 <div class="flex flex-col gap-2">
-                    <button id="resend-btn" onclick="sendOTP(true)" disabled class="text-[10px] font-bold text-gray-400 uppercase disabled-btn">
+                    <button type="button" id="resend-btn" onclick="sendOTP(true)" disabled class="text-[10px] font-bold text-gray-400 uppercase disabled-btn">
                         Resend OTP <span id="timer"></span>
                     </button>
-                    <button onclick="location.reload()" class="text-[10px] font-bold text-black uppercase underline decoration-gray-300 underline-offset-4">Change Email</button>
+                    <button type="button" onclick="location.reload()" class="text-[10px] font-bold text-black uppercase underline decoration-gray-300 underline-offset-4">Change Email</button>
                 </div>
-            </div>
+            </form>
         </div>
 
         <!-- Section 2: Admin Password Flow -->
-        <div id="admin-flow" class="hidden">
+        <form id="admin-flow" class="hidden" onsubmit="event.preventDefault(); handleAdminLogin();">
             <div class="text-left mb-4">
                 <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Admin Email</label>
                 <input type="email" id="admin-email" placeholder="admin@fidocollections.com" 
@@ -82,11 +82,11 @@
                 <input type="password" id="admin-password" placeholder="••••••••" 
                     class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
             </div>
-            <button onclick="handleAdminLogin()" id="admin-btn" 
+            <button type="submit" id="admin-btn" 
                 class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl">
                 Login as Admin
             </button>
-        </div>
+        </form>
 
         <p class="mt-12 text-[9px] text-gray-400 font-medium leading-relaxed uppercase tracking-tighter">
             By continuing, you agree to our terms <i class="fas fa-shield-alt ml-1"></i>
