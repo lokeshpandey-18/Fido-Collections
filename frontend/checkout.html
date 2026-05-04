@@ -133,6 +133,7 @@
                             </label>
                         </div>
                         <p id="cod-block-msg" class="text-[9px] font-bold text-red-600 uppercase hidden">COD is not available for this pincode. Please pay online.</p>
+                        <p id="online-block-msg" class="text-[9px] font-bold text-red-600 uppercase hidden">Online payment is not available for this pincode. Please select COD.</p>
                     </div>
                 </form>
             </div>
@@ -242,6 +243,8 @@
             const btn = document.getElementById('place-order-btn');
             const codContainer = document.getElementById('cod-container');
             const codBlockMsg = document.getElementById('cod-block-msg');
+            const onlineContainer = document.getElementById('online-container');
+            const onlineBlockMsg = document.getElementById('online-block-msg');
             
             if(val.length === 6) {
                 const pinInfo = globalPincodes[val];
@@ -263,6 +266,22 @@
                         } else {
                             codContainer.classList.remove('hidden');
                             codBlockMsg.classList.add('hidden');
+                        }
+
+                        if(pinInfo.onlineBlocked) {
+                            onlineContainer.classList.add('hidden');
+                            onlineBlockMsg.classList.remove('hidden');
+                            document.getElementById('pay-cod').checked = true;
+                        } else {
+                            onlineContainer.classList.remove('hidden');
+                            onlineBlockMsg.classList.add('hidden');
+                        }
+
+                        // Check if both are blocked
+                        if(pinInfo.codBlocked && pinInfo.onlineBlocked) {
+                            btn.disabled = true;
+                            msg.innerText = "❌ No payment methods available for this pincode.";
+                            msg.className = "text-[9px] mt-1 font-bold uppercase text-red-600";
                         }
                     }
                 } else {

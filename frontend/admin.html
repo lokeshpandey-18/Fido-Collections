@@ -120,6 +120,7 @@
                                 <th class="p-4 text-center">Charge</th>
                                 <th class="p-4 text-center">Block Pin</th>
                                 <th class="p-4 text-center">Block COD</th>
+                                <th class="p-4 text-center">Block Online</th>
                                 <th class="p-4 text-right">Action</th>
                             </tr>
                         </thead>
@@ -253,7 +254,7 @@
             const pin = document.getElementById('pin-input').value;
             const charge = document.getElementById('charge-input').value;
             if(pin.length !== 6 || charge === "") return showToast("Please enter a valid 6-digit pincode!");
-            await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: { charge: parseInt(charge), blocked: false, codBlocked: false } }) });
+            await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: { charge: parseInt(charge), blocked: false, codBlocked: false, onlineBlocked: false } }) });
             refreshAll();
         }
 
@@ -271,6 +272,9 @@
                     </td>
                     <td class="p-4 text-center">
                         <input type="checkbox" onchange="toggleCodBlock('${pin}', this.checked)" ${data[pin].codBlocked ? 'checked' : ''}>
+                    </td>
+                    <td class="p-4 text-center">
+                        <input type="checkbox" onchange="toggleOnlineBlock('${pin}', this.checked)" ${data[pin].onlineBlocked ? 'checked' : ''}>
                     </td>
                     <td class="p-4 text-right space-x-2">
                         <button onclick="updatePinPrice('${pin}')" class="bg-black text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase">Update</button>
@@ -304,6 +308,13 @@
         async function toggleCodBlock(pin, isCodBlocked) {
             const data = globalData.pincodes[pin];
             data.codBlocked = isCodBlocked;
+            await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: data }) });
+            refreshAll();
+        }
+
+        async function toggleOnlineBlock(pin, isOnlineBlocked) {
+            const data = globalData.pincodes[pin];
+            data.onlineBlocked = isOnlineBlocked;
             await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: data }) });
             refreshAll();
         }

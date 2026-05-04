@@ -244,14 +244,20 @@ app.post('/api/auth/verify-otp', (req, res) => {
     }
 });
 
-app.post('/api/auth/login', (req, res) => {
-    const { email, password, type } = req.body;
-    if (type === 'admin') {
-        if (password === 'admin123') {
-            res.json({ success: true, role: 'admin' });
-        } else {
-            res.status(401).json({ success: false, message: "Invalid Admin Password" });
-        }
+app.post('/api/auth/admin-login', (req, res) => {
+    const { email, password } = req.body;
+    
+    // Check against secure environment variables (trimming to avoid space issues)
+    const adminEmail = process.env.ADMIN_EMAIL ? process.env.ADMIN_EMAIL.trim().toLowerCase() : '';
+    const adminPass = process.env.ADMIN_PASS ? process.env.ADMIN_PASS.trim() : '';
+
+    const inputEmail = email ? email.trim().toLowerCase() : '';
+    const inputPass = password ? password.trim() : '';
+
+    if (inputEmail === adminEmail && inputPass === adminPass) {
+        res.json({ success: true, role: 'admin' });
+    } else {
+        res.status(401).json({ success: false, message: "Invalid Admin Credentials" });
     }
 });
 // =========================
