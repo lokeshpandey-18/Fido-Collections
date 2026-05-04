@@ -37,7 +37,7 @@
             <form id="email-step" onsubmit="event.preventDefault(); sendOTP();">
                 <div class="text-left mb-6">
                     <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Email Address</label>
-                    <input type="email" id="user-email" placeholder="name@example.com" 
+                    <input type="email" id="user-email" placeholder="name@example.com" autocomplete="email"
                         class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
                 </div>
                 <button type="submit" id="send-btn" 
@@ -54,7 +54,7 @@
                 </div>
                 <div class="text-left mb-6">
                     <label class="text-[10px] font-black uppercase text-gray-500 text-center block w-full">Verification Code</label>
-                    <input type="text" id="otp-input" placeholder="······" maxlength="6"
+                    <input type="text" id="otp-input" placeholder="······" maxlength="6" autocomplete="one-time-code"
                         class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none text-center font-black text-2xl tracking-[0.5em] bg-gray-50/50">
                 </div>
                 <button type="submit" id="verify-btn" 
@@ -74,12 +74,12 @@
         <form id="admin-flow" class="hidden" onsubmit="event.preventDefault(); handleAdminLogin();">
             <div class="text-left mb-4">
                 <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Admin Email</label>
-                <input type="email" id="admin-email" placeholder="admin@fidocollections.com" 
+                <input type="email" id="admin-email" placeholder="admin@fidocollections.com" autocomplete="username"
                     class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
             </div>
             <div class="text-left mb-8">
                 <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Password</label>
-                <input type="password" id="admin-password" placeholder="••••••••" 
+                <input type="password" id="admin-password" placeholder="••••••••" autocomplete="current-password"
                     class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
             </div>
             <button type="submit" id="admin-btn" 
