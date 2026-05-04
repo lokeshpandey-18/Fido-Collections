@@ -213,7 +213,8 @@ app.post('/api/carts/:userId', async (req, res) => {
 let otpStorage = {};
 
 app.post('/api/auth/send-otp', async (req, res) => {
-    const { email } = req.body;
+    let { email } = req.body;
+    if (email) email = email.trim().toLowerCase();
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     
     if (!email || !emailPattern.test(email)) {
@@ -259,7 +260,8 @@ app.post('/api/auth/send-otp', async (req, res) => {
 });
 
 app.post('/api/auth/verify-otp', (req, res) => {
-    const { email, otp } = req.body;
+    let { email, otp } = req.body;
+    if (email) email = email.trim().toLowerCase();
     const record = otpStorage[email];
 
     if (record && record.otp == otp && Date.now() < record.expires) {
