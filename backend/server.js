@@ -232,7 +232,7 @@ app.post('/api/auth/send-otp', async (req, res) => {
                 'content-type': 'application/json'
             },
             body: JSON.stringify({
-                sender: { name: "FIDO Collections", email: process.env.EMAIL_USER },
+                sender: { name: "FIDO Collections", email: "fidocollections@gmail.com" },
                 to: [{ email: email }],
                 subject: `${otp} is your FIDO Code`,
                 htmlContent: `<div style="text-align:center;font-family:sans-serif;"><h2>FIDO COLLECTIONS</h2><p>Your OTP is:</p><h1 style="letter-spacing:10px;">${otp}</h1></div>`
