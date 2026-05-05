@@ -223,6 +223,14 @@
             catch (err) { console.error("Save cart error", err); }
         }
 
+        async function fetchCart() {
+            try {
+                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
+                cart = await res.json() || [];
+                updateUI();
+            } catch (err) { console.error("Fetch cart error", err); }
+        }
+
         async function addToCart(id) {
             const product = globalProducts.find(p => p.id === id);
             if (!product || product.qty <= 0) return;
@@ -316,12 +324,14 @@
         function updateAuthUI() {
             const userOptions = document.getElementById('user-options');
             const userEmail = localStorage.getItem('currentUserEmail');
+            const userRole = localStorage.getItem('userRole');
             if (localStorage.getItem('isLoggedIn') === 'true') {
                 userOptions.innerHTML = `
                     <div class="px-4 py-2 border-b border-gray-50 mb-1">
                         <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0">Logged in as</p>
                         <p class="text-[10px] font-bold text-black truncate lowercase">${userEmail || 'User'}</p>
                     </div>
+                    ${userRole === 'admin' ? '<a href="admin.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-blue-600 hover:bg-blue-50 no-underline">🛠 Admin Panel</a>' : ''}
                     <a href="orders.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">📦 My Orders</a>
                     <button onclick="handleSignOut()" class="w-full text-left block px-4 py-3 text-[11px] font-bold uppercase text-red-600 hover:bg-red-50 border-t border-gray-50 bg-transparent cursor-pointer">Sign Out</button>`;
             } else { userOptions.innerHTML = `<a href="login.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">🔑 Sign In</a>`; }
@@ -342,6 +352,11 @@
                 applySettings(globalSettings); renderShop(); updateUI();
             } catch (err) { console.error("Fetch error", err); if (!globalProducts.length) document.getElementById('shop-grid').innerHTML = '<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Offline</p>'; }
         };
+
+        window.addEventListener('pageshow', (event) => {
+            if (typeof fetchCart === 'function') fetchCart();
+            updateAuthUI();
+        });
 
         function applySettings(s) {
             if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + s.heroBanner + ')';
