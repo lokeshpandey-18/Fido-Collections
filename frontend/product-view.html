@@ -579,6 +579,14 @@
             showToast("Please select a color!");
             return;
         }
+
+        // Use color-specific front image if available, else fallback to main image
+        let cartImage = currentProduct.image;
+        if (selectedColor && currentProduct.colorImages && currentProduct.colorImages[selectedColor]) {
+            if (currentProduct.colorImages[selectedColor].front) {
+                cartImage = currentProduct.colorImages[selectedColor].front;
+            }
+        }
         
         const existingIndex = cart.findIndex(item => item.id === currentProduct.id && item.color === selectedColor);
         if(existingIndex > -1) {
@@ -589,7 +597,7 @@
                 id: currentProduct.id, 
                 name: currentProduct.name, 
                 price: currentProduct.price, 
-                image: currentProduct.image, 
+                image: cartImage, 
                 size: "Free Size", 
                 qty: currentQty,
                 color: selectedColor 
