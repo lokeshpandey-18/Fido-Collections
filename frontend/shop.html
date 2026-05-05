@@ -211,6 +211,7 @@
         let globalProducts = [];
         let globalSettings = {};
         let cart = [];
+        let lastCartUpdate = 0; // Timestamp of last local change
 
         function getUserId() {
             let id = localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId');
@@ -221,6 +222,7 @@
         async function saveCart() {
             // Update local storage first
             localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+            lastCartUpdate = Date.now();
             try { await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cart) }); }
             catch (err) { console.error("Save cart error", err); }
         }
@@ -239,10 +241,14 @@
             try {
                 const res = await fetch(`${API_URL}/carts/${getUserId()}`);
                 const serverCart = await res.json() || [];
-                if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
-                    cart = serverCart;
-                    localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
-                    updateUI();
+                
+                // Avoid overwriting recent local changes
+                if (Date.now() - lastCartUpdate > 3000) {
+                    if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
+                        cart = serverCart;
+                        localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+                        updateUI();
+                    }
                 }
             } catch (err) { console.error("Fetch cart error", err); }
         }

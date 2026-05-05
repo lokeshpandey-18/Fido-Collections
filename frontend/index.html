@@ -262,6 +262,7 @@
             ? 'http://localhost:5000/api' 
             : (window.location.origin.includes('onrender.com') ? '/api' : 'https://fido-collections.onrender.com/api');
         let cart = [];
+        let lastCartUpdate = 0; // Timestamp of last local change
 
         function getUserId() {
             let id = localStorage.getItem('currentUserEmail');
@@ -288,6 +289,7 @@
         async function saveCart() {
             // Update local storage first for instant persistence
             localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+            lastCartUpdate = Date.now();
             
             try {
                 await fetch(`${API_URL}/carts/${getUserId()}`, {
@@ -315,11 +317,13 @@
                 const res = await fetch(`${API_URL}/carts/${getUserId()}`);
                 const serverCart = await res.json() || [];
                 
-                // Only update if server cart is different (simple check)
-                if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
-                    cart = serverCart;
-                    localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
-                    updateUI();
+                // Only update if server cart is different and we haven't recently updated locally
+                if (Date.now() - lastCartUpdate > 3000) {
+                    if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
+                        cart = serverCart;
+                        localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+                        updateUI();
+                    }
                 }
             } catch (err) {
                 console.error("Failed to load cart from server", err);
