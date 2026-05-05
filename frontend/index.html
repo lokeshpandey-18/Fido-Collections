@@ -313,7 +313,7 @@
                 <div class="group border border-white/20 p-3 hover:shadow-2xl transition-all duration-300 bg-white/40 backdrop-blur-sm relative rounded-lg">
                     <a href="product-view.html?id=${p.id}" class="block relative overflow-hidden aspect-[3/4] bg-gray-100 mb-4 no-underline rounded-md">
                         ${isSoldOut ? `<div class="stock-tag tag-sold">SOLD OUT</div>` : (isLowStock ? `<div class="stock-tag tag-low">ONLY ${p.qty} LEFT!</div>` : '')}
-                        <img src="${p.image}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${isSoldOut ? 'opacity-40 grayscale' : ''}">
+                        <img src="${p.image}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${isSoldOut ? 'opacity-40 grayscale' : ''}">
                     </a>
                     <div class="text-center px-2">
                         <h3 class="text-[11px] font-bold uppercase truncate tracking-wider text-black">${p.name}</h3>
@@ -426,12 +426,40 @@
 
         function handleSignOut() { localStorage.clear(); window.location.reload(); }
 
-        window.onload = async () => {
+                window.onload = async () => {
             updateAuthUI();
+            
+            // Instant Load from Cache
+            const cachedData = localStorage.getItem('fido_data_cache');
+            if (cachedData) {
+                try {
+                    const data = JSON.parse(cachedData);
+                    globalProducts = data.products || [];
+                    if (data.settings) {
+                        if (data.settings.logo) {
+                            const logoImg = document.getElementById('main-logo-img');
+                            if(logoImg) {
+                                logoImg.src = data.settings.logo;
+                                logoImg.classList.remove('hidden');
+                            }
+                        }
+                        if (data.settings.heroBanner) {
+                            document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(${data.settings.heroBanner})`;
+                        }
+                    }
+                    renderProducts();
+                } catch(e) { console.error("Cache parse error", e); }
+            }
+
             await fetchCart();
+            
             try {
                 const res = await fetch(`${API_URL}/data`);
                 const data = await res.json();
+                
+                // Update Cache
+                localStorage.setItem('fido_data_cache', JSON.stringify(data));
+                
                 globalProducts = data.products || [];
 
                 let updated = false;
@@ -449,8 +477,10 @@
 
                 if (data.settings.logo) {
                     const logoImg = document.getElementById('main-logo-img');
-                    logoImg.src = data.settings.logo;
-                    logoImg.classList.remove('hidden');
+                    if(logoImg) {
+                        logoImg.src = data.settings.logo;
+                        logoImg.classList.remove('hidden');
+                    }
                 }
 
                 if (data.settings.heroBanner) {
@@ -459,7 +489,9 @@
                 renderProducts();
             } catch (err) {
                 console.error("Failed to load data", err);
-                document.getElementById('product-grid').innerHTML = `<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Failed to connect to backend server.</p>`;
+                if (!globalProducts.length) {
+                    document.getElementById('product-grid').innerHTML = `<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Failed to connect to backend server.</p>`;
+                }
             }
         };
 
