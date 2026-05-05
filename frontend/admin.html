@@ -94,6 +94,7 @@
                             <input type="number" id="p-price-input" placeholder="PRICE" class="border p-3 rounded-lg text-sm font-black outline-none focus:border-black">
                             <input type="number" id="p-qty-input" placeholder="QTY" class="border p-3 rounded-lg text-sm font-black outline-none focus:border-black">
                         </div>
+                        <input type="text" id="p-color-input" placeholder="COLOR NAME (e.g. Red, #ff0000)" class="w-full border p-3 rounded-lg text-sm font-bold uppercase outline-none focus:border-black">
                         <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
                             <input type="checkbox" id="p-exclusive" class="w-4 h-4 accent-black cursor-pointer">
                             <label for="p-exclusive" class="text-[10px] font-black uppercase tracking-widest cursor-pointer">✨ Best Seller (Home Page)</label>
@@ -143,6 +144,7 @@
                             <tr>
                                 <th class="px-6 py-4">Product</th>
                                 <th class="px-6 py-4 text-center">Price</th>
+                                <th class="px-6 py-4 text-center">Color</th>
                                 <th class="px-6 py-4 text-center">In Stock</th>
                                 <th class="px-6 py-4 text-center">Best Seller</th>
                                 <th class="px-6 py-4 text-right">Action</th>
@@ -314,7 +316,7 @@
             const price = document.getElementById('p-price-input').value;
             const qty = document.getElementById('p-qty-input').value;
             if(!name || !price || !photo1 || !qty) return showToast("Fill all details!");
-            const product = { name, description: document.getElementById('p-desc-input').value, price: parseInt(price), qty: parseInt(qty), image: photo1, imageSide: photo2, isExclusive: document.getElementById('p-exclusive').checked };
+            const product = { name, description: document.getElementById('p-desc-input').value, price: parseInt(price), qty: parseInt(qty), color: document.getElementById('p-color-input').value, image: photo1, imageSide: photo2, isExclusive: document.getElementById('p-exclusive').checked };
             await fetch(`${API_URL}/products`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(product) });
             showToast("Published! ✅"); refreshAll();
         }
@@ -325,6 +327,7 @@
                 <tr class="hover:bg-gray-50 border-b text-xs font-bold uppercase">
                     <td class="px-6 py-4 flex items-center gap-3"><img src="${p.image}" class="w-10 h-12 object-cover rounded"><span>${p.name}</span></td>
                     <td class="px-6 py-4 text-center"><input type="number" id="price-${p.id}" value="${p.price}" class="w-16 border rounded text-center p-1 font-bold"></td>
+                    <td class="px-6 py-4 text-center"><input type="text" id="color-${p.id}" value="${p.color || ''}" class="w-20 border rounded text-center p-1 font-bold uppercase text-[10px]"></td>
                     <td class="px-6 py-4 text-center"><input type="number" id="qty-${p.id}" value="${p.qty}" class="w-12 border rounded text-center p-1 font-bold"></td>
                     <td class="px-6 py-4 text-center"><input type="checkbox" onchange="toggleExclusive(${p.id}, this.checked)" ${p.isExclusive ? 'checked' : ''}></td>
                     <td class="px-6 py-4 text-right space-x-2">
@@ -337,7 +340,8 @@
         async function updateStock(id) {
             const p = parseInt(document.getElementById(`price-${id}`).value);
             const q = parseInt(document.getElementById(`qty-${id}`).value);
-            await fetch(`${API_URL}/products/${id}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ price: p, qty: q }) });
+            const c = document.getElementById(`color-${id}`).value;
+            await fetch(`${API_URL}/products/${id}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ price: p, qty: q, color: c }) });
             showToast("Updated! ✅"); refreshAll();
         }
 

@@ -320,10 +320,10 @@
                         <h3 class="text-[11px] font-bold uppercase truncate tracking-wider text-black">${p.name}</h3>
                         <p class="text-sm font-black mt-1 text-black">Rs.${p.price} <span class="text-gray-500 line-through font-normal text-[10px] ml-2">Rs.${p.oldPrice || (p.price + 500)}</span></p>
                     </div>
-                    <button onclick="addToCart(${p.id})" ${isSoldOut ? 'disabled' : ''} 
-                        class="mt-4 w-full border border-black py-2 text-[10px] font-bold uppercase transition duration-300 ${isSoldOut ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'hover:bg-black hover:text-white cursor-pointer'}">
-                        ${isSoldOut ? 'OUT OF STOCK' : 'Add To Cart'}
-                    </button>
+                    <a href="product-view.html?id=${p.id}" 
+                        class="mt-4 w-full border border-black py-2 text-[10px] font-bold uppercase transition duration-300 no-underline inline-block text-center hover:bg-black hover:text-white cursor-pointer">
+                        SHOW DETAILS
+                    </a>
                 </div>`;
             }).join('');
         }
