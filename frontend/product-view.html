@@ -418,6 +418,31 @@
             // Limit quantity to 1 for colors as requested
             currentQty = 1;
             document.getElementById('qty-value').innerText = currentQty;
+
+            checkCartStatus();
+        }
+
+        function checkCartStatus() {
+            if (!currentProduct) return;
+            const selectedColor = document.getElementById('selected-color-input').value || "";
+            const isInCart = cart.some(item => {
+                const itemColor = item.color || "";
+                // Use == to handle potential string/number mismatch for ID
+                return item.id == currentProduct.id && itemColor === selectedColor;
+            });
+            
+            const addBtn = document.getElementById('add-to-cart-btn');
+            if (!addBtn) return;
+
+            if (isInCart) {
+                addBtn.innerText = "ALREADY IN CART";
+                addBtn.disabled = true;
+                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                addBtn.innerText = "ADD TO CART";
+                addBtn.disabled = false;
+                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
         }
 
         function changeQty(val) {
@@ -497,6 +522,8 @@
             
             const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
             document.getElementById('cart-total').innerText = 'Rs. ' + total;
+
+            checkCartStatus();
         }
 
         function toggleCart() {

@@ -174,12 +174,18 @@ app.post('/api/orders', async (req, res) => {
     };
     data.orders.push(newOrder);
     
-    // Decrease product quantities
+    // Decrease product quantities and remove selected colors
     if (newOrder.items) {
         newOrder.items.forEach(item => {
             const pIndex = data.products.findIndex(p => p.id == item.id);
             if (pIndex > -1) {
-                data.products[pIndex].qty = Math.max(0, data.products[pIndex].qty - (item.qty || 1));
+                const product = data.products[pIndex];
+                // Remove specific color if it exists
+                if (item.color && product.colors) {
+                    product.colors = product.colors.filter(c => c !== item.color);
+                }
+                // Decrease total quantity
+                product.qty = Math.max(0, product.qty - (item.qty || 1));
             }
         });
     }

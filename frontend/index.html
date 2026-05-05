@@ -350,17 +350,18 @@
             const product = globalProducts.find(p => p.id === id);
             if (!product || product.qty <= 0) return;
 
-            const defaultSize = "Free Size";
-            const existing = cart.find(i => i.id === id && i.size === defaultSize);
+            // If product has colors, must go to product-view to select one
+            if ((product.colors && product.colors.length > 0) || product.color) {
+                window.location.href = `product-view.html?id=${id}`;
+                return;
+            }
+
+            const existing = cart.find(i => i.id === id);
             if (existing) {
-                if (existing.qty < product.qty) {
-                    existing.qty += 1;
-                } else {
-                    showToast(`Only ${product.qty} left in stock!`);
-                    return;
-                }
+                showToast("Already in cart! (Limit: 1)");
+                return;
             } else {
-                cart.push({ id: product.id, name: product.name, price: product.price, image: product.image, size: defaultSize, qty: 1 });
+                cart.push({ id: product.id, name: product.name, price: product.price, image: product.image, size: "Free Size", qty: 1 });
             }
 
             await saveCart();
@@ -471,7 +472,13 @@
             } catch (err) {
                 console.error("Failed to load data", err);
                 if (!globalProducts.length) {
-                    document.getElementById('product-grid').innerHTML = `<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Offline</p>`;
+                    document.getElementById('product-grid').innerHTML = `
+                        <div class="col-span-full text-center py-20">
+                            <p class="text-red-500 uppercase tracking-widest text-xs font-bold mb-2">Connection Issue</p>
+                            <p class="text-gray-400 text-[10px] uppercase">The server might be waking up. Please wait 30-60 seconds and refresh.</p>
+                            <button onclick="fetchData()" class="mt-4 px-6 py-2 border border-black text-[10px] uppercase tracking-widest hover:bg-black hover:text-white transition">Retry</button>
+                        </div>
+                    `;
                 }
             }
         };
