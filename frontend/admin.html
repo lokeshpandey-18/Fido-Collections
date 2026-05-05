@@ -94,20 +94,24 @@
                             <input type="number" id="p-price-input" placeholder="PRICE" class="border p-3 rounded-lg text-sm font-black outline-none focus:border-black">
                             <input type="number" id="p-qty-input" placeholder="QTY" class="border p-3 rounded-lg text-sm font-black outline-none focus:border-black">
                         </div>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             ${[1, 2, 3, 4].map(i => `
-                            <div class="space-y-2 border p-2 rounded-lg bg-gray-50/50">
-                                <input type="text" id="p-color-${i}" placeholder="COLOR ${i}" class="w-full border-0 bg-transparent p-1 text-[10px] font-bold uppercase outline-none focus:ring-0">
-                                <div class="grid grid-cols-2 gap-1 border-t pt-2">
-                                    <div class="flex flex-col gap-1">
-                                        <button onclick="document.getElementById('p-color-img-f-${i}').click()" class="text-[7px] font-black uppercase bg-white border border-gray-200 px-1 py-1 rounded shadow-sm cursor-pointer">FRONT</button>
-                                        <button onclick="document.getElementById('p-color-img-b-${i}').click()" class="text-[7px] font-black uppercase bg-white border border-gray-200 px-1 py-1 rounded shadow-sm cursor-pointer">BACK</button>
+                            <div class="bg-gray-50 border border-gray-100 p-4 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <div class="w-1.5 h-6 bg-black rounded-full"></div>
+                                    <input type="text" id="p-color-${i}" placeholder="COLOR NAME" class="w-full bg-transparent text-[11px] font-black uppercase outline-none placeholder:text-gray-300">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="flex flex-col gap-2">
+                                        <button onclick="document.getElementById('p-color-img-f-${i}').click()" class="text-[9px] font-bold uppercase bg-white border border-gray-200 py-2 rounded-xl shadow-sm hover:bg-gray-50 active:scale-95 transition-all cursor-pointer">Front</button>
+                                        <button onclick="document.getElementById('p-color-img-b-${i}').click()" class="text-[9px] font-bold uppercase bg-white border border-gray-200 py-2 rounded-xl shadow-sm hover:bg-gray-50 active:scale-95 transition-all cursor-pointer">Back</button>
                                         <input type="file" id="p-color-img-f-${i}" class="hidden" accept="image/*" onchange="previewColorImg(event, ${i}, 'front')">
                                         <input type="file" id="p-color-img-b-${i}" class="hidden" accept="image/*" onchange="previewColorImg(event, ${i}, 'back')">
                                     </div>
-                                    <div class="flex gap-1 items-center justify-center">
-                                        <img id="color-preview-f-${i}" class="w-7 h-9 object-cover rounded hidden border border-black/10">
-                                        <img id="color-preview-b-${i}" class="w-7 h-9 object-cover rounded hidden border border-black/10">
+                                    <div class="flex gap-1 items-center justify-center bg-white rounded-xl border border-gray-100 p-1">
+                                        <img id="color-preview-f-${i}" class="w-full h-16 object-cover rounded-lg hidden">
+                                        <img id="color-preview-b-${i}" class="w-full h-16 object-cover rounded-lg hidden">
+                                        <div id="empty-state-${i}" class="text-[8px] text-gray-300 font-bold uppercase text-center leading-tight">No<br>Photos</div>
                                     </div>
                                 </div>
                             </div>`).join('')}
@@ -343,6 +347,7 @@
                 colorPhotos[num][type] = converted;
                 const out = document.getElementById(`color-preview-${type === 'front' ? 'f' : 'b'}-${num}`);
                 out.src = converted; out.classList.remove('hidden');
+                document.getElementById(`empty-state-${num}`).classList.add('hidden');
             }
         }
 
@@ -404,6 +409,7 @@
                 document.getElementById(`p-color-${i}`).value = "";
                 document.getElementById(`color-preview-f-${i}`).classList.add('hidden');
                 document.getElementById(`color-preview-b-${i}`).classList.add('hidden');
+                document.getElementById(`empty-state-${i}`).classList.remove('hidden');
                 document.getElementById(`p-color-img-f-${i}`).value = "";
                 document.getElementById(`p-color-img-b-${i}`).value = "";
             }
@@ -424,17 +430,17 @@
                                 const colorImg = p.colorImages ? p.colorImages[colorName] : '';
                                 return `
                                 <div class="flex items-center gap-1 border-b border-gray-50 pb-1">
-                                    <input type="text" id="color${num}-${p.id}" value="${colorName}" class="w-10 border rounded text-[7px] uppercase font-bold p-0.5">
-                                    <div class="flex items-center gap-0.5">
+                                    <input type="text" id="color${num}-${p.id}" value="${colorName}" class="w-12 border rounded text-[8px] uppercase font-bold p-1">
+                                    <div class="flex items-center gap-1">
                                         <div class="relative group">
                                             <input type="file" id="color-file-f-${num}-${p.id}" class="hidden" onchange="updateColorPhoto(${p.id}, ${num}, 'front', this)">
-                                            <button onclick="document.getElementById('color-file-f-${num}-${p.id}').click()" class="text-[6px] bg-gray-100 p-0.5 rounded cursor-pointer">F</button>
-                                            <img id="color-img-preview-f-${num}-${p.id}" src="${colorImg?.front || ''}" class="w-3 h-4 object-cover rounded ${colorImg?.front ? '' : 'hidden'} border border-black/10">
+                                            <button onclick="document.getElementById('color-file-f-${num}-${p.id}').click()" class="text-[9px] font-black bg-gray-100 px-2 py-1 rounded shadow-sm hover:bg-gray-200 transition cursor-pointer">F</button>
+                                            <img id="color-img-preview-f-${num}-${p.id}" src="${colorImg?.front || ''}" class="w-5 h-7 object-cover rounded ${colorImg?.front ? '' : 'hidden'} border border-black/10">
                                         </div>
                                         <div class="relative group">
                                             <input type="file" id="color-file-b-${num}-${p.id}" class="hidden" onchange="updateColorPhoto(${p.id}, ${num}, 'back', this)">
-                                            <button onclick="document.getElementById('color-file-b-${num}-${p.id}').click()" class="text-[6px] bg-gray-100 p-0.5 rounded cursor-pointer">B</button>
-                                            <img id="color-img-preview-b-${num}-${p.id}" src="${colorImg?.back || ''}" class="w-3 h-4 object-cover rounded ${colorImg?.back ? '' : 'hidden'} border border-black/10">
+                                            <button onclick="document.getElementById('color-file-b-${num}-${p.id}').click()" class="text-[9px] font-black bg-gray-100 px-2 py-1 rounded shadow-sm hover:bg-gray-200 transition cursor-pointer">B</button>
+                                            <img id="color-img-preview-b-${num}-${p.id}" src="${colorImg?.back || ''}" class="w-5 h-7 object-cover rounded ${colorImg?.back ? '' : 'hidden'} border border-black/10">
                                         </div>
                                     </div>
                                 </div>`;
