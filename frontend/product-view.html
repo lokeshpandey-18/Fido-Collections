@@ -33,6 +33,7 @@
         .swiper-button-next, .swiper-button-prev { color: black !important; }
     </style>
     <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json">
 </head>
 <body class="overflow-x-hidden">
 
@@ -434,6 +435,28 @@
             await fetchCart();
             fetchLatestData();
         };
+
+        // PWA Logic
+        let deferredPrompt;
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Error', err));
+            });
+        }
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+        document.getElementById('install-app-link')?.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+            } else {
+                showToast("Already installed or not supported. Use browser menu.");
+            }
+        });
     </script>
     <script src="toast.js"></script>
 </body>

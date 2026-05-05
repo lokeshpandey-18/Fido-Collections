@@ -79,6 +79,7 @@
             border-radius: 10px;
         }
     </style>
+    <link rel="manifest" href="manifest.json">
 </head>
 
 <body class="overflow-x-hidden">
@@ -114,7 +115,7 @@
                     <button onclick="toggleUserMenu()"
                         class="text-xl flex items-center focus:outline-none border-0 bg-transparent cursor-pointer">👤</button>
                     <div id="user-dropdown"
-                        class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-gray-100 shadow-xl rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[120]">
+                        class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-gray-100 shadow-xl rounded-md opacity-0 invisible transition-all duration-300 z-[120]">
                         <div class="py-2 text-left" id="user-options"></div>
                     </div>
                 </div>
@@ -185,7 +186,7 @@
 
         <div
             class="max-w-7xl mx-auto border-t border-gray-600 pt-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
-            <div class="w-full max-w-sm">
+            <div class="w-full max-sm:max-w-sm">
                 <h4 class="text-sm font-bold uppercase mb-4 tracking-widest">Subscribe to our emails</h4>
                 <div id="newsletter-form" class="flex border border-gray-400 p-1 bg-transparent">
                     <input type="email" id="newsletter-email" placeholder="Email"
@@ -409,7 +410,7 @@
             window.location.href = 'checkout.html';
         }
 
-                function updateAuthUI() {
+        function updateAuthUI() {
             const userOptions = document.getElementById('user-options');
             const userEmail = localStorage.getItem('currentUserEmail');
             if (localStorage.getItem('isLoggedIn') === 'true') {
@@ -427,7 +428,7 @@
 
         function handleSignOut() { localStorage.clear(); window.location.reload(); }
 
-                window.onload = async () => {
+        window.onload = async () => {
             updateAuthUI();
             
             // Instant Load from Cache
@@ -439,10 +440,7 @@
                     if (data.settings) {
                         if (data.settings.logo) {
                             const logoImg = document.getElementById('main-logo-img');
-                            if(logoImg) {
-                                logoImg.src = data.settings.logo;
-                                logoImg.classList.remove('hidden');
-                            }
+                            if(logoImg) { logoImg.src = data.settings.logo; logoImg.classList.remove('hidden'); }
                         }
                         if (data.settings.heroBanner) {
                             document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(${data.settings.heroBanner})`;
@@ -457,31 +455,12 @@
             try {
                 const res = await fetch(`${API_URL}/data`);
                 const data = await res.json();
-                
-                // Update Cache
                 localStorage.setItem('fido_data_cache', JSON.stringify(data));
-                
                 globalProducts = data.products || [];
-
-                let updated = false;
-                cart = cart.filter(item => {
-                    const realProduct = globalProducts.find(p => p.id == item.id);
-                    if (!realProduct || realProduct.qty <= 0) { updated = true; return false; }
-                    if (item.price !== realProduct.price) { item.price = realProduct.price; updated = true; }
-                    if (item.qty > realProduct.qty) { item.qty = realProduct.qty; updated = true; }
-                    return true;
-                });
-                if (updated) {
-                    await saveCart();
-                    updateUI();
-                }
-
+                
                 if (data.settings.logo) {
                     const logoImg = document.getElementById('main-logo-img');
-                    if(logoImg) {
-                        logoImg.src = data.settings.logo;
-                        logoImg.classList.remove('hidden');
-                    }
+                    if(logoImg) { logoImg.src = data.settings.logo; logoImg.classList.remove('hidden'); }
                 }
 
                 if (data.settings.heroBanner) {
@@ -491,7 +470,7 @@
             } catch (err) {
                 console.error("Failed to load data", err);
                 if (!globalProducts.length) {
-                    document.getElementById('product-grid').innerHTML = `<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Failed to connect to backend server.</p>`;
+                    document.getElementById('product-grid').innerHTML = `<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Offline</p>`;
                 }
             }
         };
@@ -504,18 +483,24 @@
             dropdown.classList.toggle('visible');
         }
 
-        // Close dropdown when clicking outside
         window.addEventListener('click', (e) => {
             const dropdown = document.getElementById('user-dropdown');
+            if (!dropdown) return;
             const button = dropdown.previousElementSibling;
-            if (!dropdown.contains(e.target) && !button.contains(e.target)) {
+            if (button && !dropdown.contains(e.target) && !button.contains(e.target)) {
                 dropdown.classList.add('opacity-0', 'invisible');
                 dropdown.classList.remove('opacity-100', 'visible');
             }
         });
 
-        // PWA Install Logic
+        // PWA Logic
         let deferredPrompt;
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Error', err));
+            });
+        }
+
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
@@ -528,11 +513,10 @@
                 const { outcome } = await deferredPrompt.userChoice;
                 deferredPrompt = null;
             } else {
-                showToast("App already installed or not supported. Check browser menu.");
+                showToast("Already installed or not supported. Use browser menu.");
             }
         });
     </script>
     <script src="toast.js"></script>
 </body>
-
 </html>
