@@ -87,6 +87,28 @@ app.get('/api/data', async (req, res) => {
 });
 
 // =========================
+// MIGRATION ENDPOINT (Temporary)
+// =========================
+app.get('/api/migrate', async (req, res) => {
+    try {
+        if (!fs.existsSync(DB_FILE)) {
+            return res.status(404).json({ message: "No local data.json found" });
+        }
+        const localData = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+        
+        if (isSupabaseMode) {
+            await writeData(localData);
+            return res.json({ message: "Migration successful!", count: localData.products?.length });
+        } else {
+            return res.status(400).json({ message: "Supabase not configured, migration skipped." });
+        }
+    } catch (err) {
+        console.error("Migration error:", err);
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// =========================
 // PRODUCTS ENDPOINTS
 // =========================
 app.get('/api/products', async (req, res) => {

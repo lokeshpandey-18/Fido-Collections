@@ -70,9 +70,28 @@
     </header>
 
     <main class="max-w-7xl mx-auto py-12 px-6 md:px-8">
-        <div class="flex justify-between items-end mb-10 border-b-2 border-black pb-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 border-b-2 border-black pb-6 gap-4">
             <h2 class="text-2xl font-light tracking-[0.3em] uppercase">Shop All</h2>
-            <p id="product-count" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">0 Products</p>
+            <div class="flex flex-wrap items-center gap-6">
+                <div class="flex items-center gap-2">
+                    <span class="text-[9px] font-black uppercase tracking-widest text-gray-400">Category</span>
+                    <select id="category-filter" onchange="renderShop()" class="bg-transparent border-0 font-bold uppercase text-[11px] tracking-widest outline-none cursor-pointer p-1 border-b border-gray-200">
+                        <option value="all">All Items</option>
+                        <option value="Short Kurti">Short Kurtis</option>
+                        <option value="Suit Set">Suits</option>
+                        <option value="Bottom Wear">Bottoms</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[9px] font-black uppercase tracking-widest text-gray-400">Sort</span>
+                    <select id="sort-filter" onchange="renderShop()" class="bg-transparent border-0 font-bold uppercase text-[11px] tracking-widest outline-none cursor-pointer p-1 border-b border-gray-200">
+                        <option value="newest">Newest</option>
+                        <option value="low-high">Price: Low-High</option>
+                        <option value="high-low">Price: High-Low</option>
+                    </select>
+                </div>
+                <p id="product-count" class="text-[10px] font-bold text-black uppercase tracking-widest ml-4">0 Products</p>
+            </div>
         </div>
         <div id="shop-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10"></div>
     </main>
@@ -177,11 +196,30 @@
 
         function renderShop() {
             const grid = document.getElementById('shop-grid');
-            if (globalProducts.length === 0) { grid.innerHTML = '<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">No Products Found</p>'; return; }
-            grid.innerHTML = globalProducts.map(p => `
+            let filtered = [...globalProducts];
+            
+            // Apply Category Filter
+            const cat = document.getElementById('category-filter').value;
+            if (cat !== 'all') {
+                filtered = filtered.filter(p => p.category === cat || p.name.toLowerCase().includes(cat.toLowerCase()));
+            }
+
+            // Apply Sorting
+            const sort = document.getElementById('sort-filter').value;
+            if (sort === 'low-high') filtered.sort((a, b) => a.price - b.price);
+            else if (sort === 'high-low') filtered.sort((a, b) => b.price - a.price);
+            else filtered.sort((a, b) => b.id - a.id); // Default newest
+
+            if (filtered.length === 0) { 
+                grid.innerHTML = '<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">No Products Found</p>'; 
+                document.getElementById('product-count').innerText = '0 Products';
+                return; 
+            }
+
+            grid.innerHTML = filtered.map(p => `
                 <div class="group border border-white/20 p-3 hover:shadow-2xl transition-all duration-300 bg-white/40 backdrop-blur-sm relative rounded-lg text-left">
                     <a href="product-view.html?id=${p.id}" class="block relative overflow-hidden aspect-[3/4] bg-gray-100 mb-4 no-underline rounded-md">
-                        ${p.qty <= 0 ? `<div class="stock-tag tag-sold">SOLD OUT</div>` : (p.qty <= 2 ? `<div class="stock-tag tag-low">ONLY ${p.qty} LEFT!</div>` : '')}
+                        ${p.qty <= 0 ? `<div class="stock-tag tag-sold">SOLD OUT</div>` : (p.qty <= 2 ? `<div class="stock-tag tag-low">ONLY ${p.qty} LEFT!</div>` : '<div class="stock-tag tag-instock">IN STOCK</div>')}
                         <img src="${p.image}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${p.qty <= 0 ? 'opacity-40 grayscale' : ''}">
                     </a>
                     <div class="text-center px-2">
@@ -192,7 +230,7 @@
                         ${p.qty <= 0 ? 'OUT OF STOCK' : 'Add To Cart'}
                     </button>
                 </div>`).join('');
-            document.getElementById('product-count').innerText = globalProducts.length + ' Products';
+            document.getElementById('product-count').innerText = filtered.length + ' Products';
         }
 
         function updateAuthUI() {
