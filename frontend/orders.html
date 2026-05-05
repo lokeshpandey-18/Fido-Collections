@@ -132,7 +132,10 @@
                                     <img src="${item.image}" class="w-12 h-16 object-cover rounded-lg bg-gray-100">
                                     <div>
                                         <h4 class="text-xs font-bold uppercase tracking-wider">${item.name}</h4>
-                                        <p class="text-[10px] text-gray-400">QTY: ${item.quantity} | ₹${item.price}</p>
+                                        <div class="flex gap-2 items-center mt-1">
+                                            <p class="text-[10px] text-gray-400 font-bold">QTY: ${item.qty || item.quantity} | ₹${item.price}</p>
+                                            ${item.color ? `<span class="text-[8px] bg-black text-white px-2 py-0.5 rounded-full font-black uppercase tracking-widest">${item.color}</span>` : ''}
+                                        </div>
                                     </div>
                                 </div>
                             `).join('')}

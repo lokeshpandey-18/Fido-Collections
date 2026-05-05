@@ -104,11 +104,9 @@
                             </div>
                         </div>
                         <div id="color-section" class="space-y-4 hidden">
-                            <p class="text-[11px] font-black uppercase tracking-widest text-gray-600">Color</p>
-                            <div class="flex items-center gap-2">
-                                <div id="color-swatch" class="w-8 h-8 rounded-full border border-black/10 shadow-sm"></div>
-                                <span id="color-name" class="text-[10px] font-bold uppercase tracking-widest"></span>
-                            </div>
+                            <p class="text-[11px] font-black uppercase tracking-widest text-gray-600">Select Color</p>
+                            <div id="colors-container" class="flex items-center gap-3"></div>
+                            <input type="hidden" id="selected-color-input">
                         </div>
                     </div>
 
@@ -297,13 +295,29 @@
             document.getElementById('p-desc').innerText = p.description || "Premium cotton short kurti.";
 
             const colorSec = document.getElementById('color-section');
-            if (p.color) {
+            const colorsContainer = document.getElementById('colors-container');
+            const productColors = p.colors || (p.color ? [p.color] : []);
+
+            if (productColors.length > 0) {
                 colorSec.classList.remove('hidden');
-                document.getElementById('color-swatch').style.backgroundColor = p.color;
-                document.getElementById('color-name').innerText = p.color;
+                colorsContainer.innerHTML = productColors.map((c, i) => `
+                    <div onclick="selectColor('${c}', this)" 
+                         class="color-option w-10 h-10 rounded-full border-2 border-transparent cursor-pointer flex items-center justify-center transition-all hover:scale-110 shadow-sm" 
+                         title="${c}">
+                        <div class="w-7 h-7 rounded-full border border-black/10" style="background-color: ${c}"></div>
+                    </div>
+                `).join('');
+                
+                // Auto-select first color
+                const firstColor = colorsContainer.querySelector('.color-option');
+                if(firstColor) firstColor.click();
             } else {
                 colorSec.classList.add('hidden');
             }
+
+            // Force QTY to 1 as per requirement
+            currentQty = 1;
+            document.getElementById('qty-value').innerText = currentQty;
 
             const tagContainer = document.getElementById('stock-tag-container');
             const addBtn = document.getElementById('add-to-cart-btn');
@@ -396,8 +410,26 @@
             if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = s.logo; logoImg.classList.remove('hidden'); } }
         }
 
+        function selectColor(color, el) {
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('border-black', 'scale-110'));
+            el.classList.add('border-black', 'scale-110');
+            document.getElementById('selected-color-input').value = color;
+            
+            // Limit quantity to 1 for colors as requested
+            currentQty = 1;
+            document.getElementById('qty-value').innerText = currentQty;
+        }
+
         function changeQty(val) {
             if(!currentProduct) return;
+            
+            // User requested: "only one quantityis available in every color"
+            const productColors = currentProduct.colors || (currentProduct.color ? [currentProduct.color] : []);
+            if (productColors.length > 0) {
+                showToast("Only 1 piece available per color!", 1000);
+                return;
+            }
+
             let newQty = currentQty + val;
             if (newQty < 1) return;
             if (newQty > currentProduct.qty) {
@@ -410,17 +442,29 @@
 
         document.getElementById('add-to-cart-btn').addEventListener('click', async () => {
             if(!currentProduct || currentProduct.qty <= 0) return;
+
+            const selectedColor = document.getElementById('selected-color-input').value;
+            const productColors = currentProduct.colors || (currentProduct.color ? [currentProduct.color] : []);
             
-            const existingIndex = cart.findIndex(item => item.id === currentProduct.id && item.size === "Free Size");
+            if (productColors.length > 0 && !selectedColor) {
+                showToast("Please select a color!");
+                return;
+            }
+            
+            const existingIndex = cart.findIndex(item => item.id === currentProduct.id && item.color === selectedColor);
             if(existingIndex > -1) {
-                const totalInCart = cart[existingIndex].qty + currentQty;
-                if(totalInCart > currentProduct.qty) {
-                    showToast(`Cannot add more. Max stock is ${currentProduct.qty}`);
-                    return;
-                }
-                cart[existingIndex].qty = totalInCart;
+                showToast("Already in cart!");
+                return;
             } else {
-                cart.push({ id: currentProduct.id, name: currentProduct.name, price: currentProduct.price, image: currentProduct.image, size: "Free Size", qty: currentQty });
+                cart.push({ 
+                    id: currentProduct.id, 
+                    name: currentProduct.name, 
+                    price: currentProduct.price, 
+                    image: currentProduct.image, 
+                    size: "Free Size", 
+                    qty: currentQty,
+                    color: selectedColor 
+                });
             }
             
             // Instant feedback
@@ -429,6 +473,7 @@
             
             // Sync in background
             saveCart().catch(err => console.error("Failed to sync cart", err));
+            showToast("Added to Cart! 🛍️");
         });
 
         function updateUI() {
@@ -442,7 +487,10 @@
                     <div class="flex justify-between items-center text-[10px] border-b border-gray-100 pb-4">
                         <div class="flex items-center gap-3">
                             <img src="${item.image}" class="w-10 h-12 object-cover rounded">
-                            <div><p class="font-black uppercase tracking-widest text-black">${item.name}</p><p class="text-gray-500 font-bold">Rs.${item.price} x ${item.qty}</p></div>
+                            <div>
+                                <p class="font-black uppercase tracking-widest text-black mb-0">${item.name}</p>
+                                <p class="text-gray-500 font-bold mt-1 mb-0 uppercase">Rs.${item.price} x ${item.qty} ${item.color ? `| ${item.color}` : ''}</p>
+                            </div>
                         </div>
                         <button onclick="removeFromCart(${idx})" class="text-red-500 font-black uppercase text-[9px] bg-transparent border-0 cursor-pointer">Remove</button>
                     </div>`).join('');

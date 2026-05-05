@@ -310,7 +310,10 @@
                         <img src="${item.image}" class="w-10 h-12 object-cover rounded shadow-sm">
                         <div class="text-left">
                             <p class="font-black uppercase text-black leading-tight">${item.name}</p>
-                            <p class="text-gray-500 font-bold">QTY: ${item.qty || 1}</p>
+                            <div class="flex gap-2 items-center">
+                                <p class="text-gray-500 font-bold">QTY: ${item.qty || 1}</p>
+                                ${item.color ? `<span class="text-[8px] bg-black text-white px-2 py-0.5 rounded-full font-black uppercase tracking-widest">${item.color}</span>` : ''}
+                            </div>
                         </div>
                     </div>
                     <span class="font-black text-black">Rs. ${item.price * (item.qty || 1)}</span>
