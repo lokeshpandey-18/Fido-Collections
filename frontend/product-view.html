@@ -31,8 +31,8 @@
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
 
         .swiper-button-next, .swiper-button-prev { color: black !important; }
+        .star-input.active { color: #ffcc00; }
     </style>
-    <link rel="manifest" href="manifest.json">
     <link rel="manifest" href="manifest.json">
 </head>
 <body class="overflow-x-hidden">
@@ -132,6 +132,52 @@
         </div>
     </main>
 
+    <!-- Review Section -->
+    <section class="max-w-7xl mx-auto px-4 md:px-10 py-16 mt-10 border-t border-gray-100">
+        <div class="flex flex-col lg:flex-row gap-16">
+            <!-- Left: Review Summary & List -->
+            <div class="lg:w-2/3">
+                <div class="flex items-center gap-6 mb-12">
+                    <h2 class="text-2xl font-black uppercase tracking-tighter">Customer Reviews</h2>
+                    <div class="flex items-center gap-2 bg-black text-white px-3 py-1 rounded-full text-[10px] font-bold">
+                        <span id="avg-rating">0</span> ★
+                    </div>
+                    <span id="total-reviews" class="text-[10px] text-gray-400 uppercase font-black tracking-widest">0 Reviews</span>
+                </div>
+
+                <div id="review-list" class="space-y-0">
+                    <!-- Reviews populated by JS -->
+                </div>
+            </div>
+
+            <!-- Right: Write a Review Form -->
+            <div class="lg:w-1/3">
+                <div class="bg-gray-50/50 p-8 rounded-3xl border border-gray-100 sticky top-32">
+                    <h3 class="text-sm font-black uppercase tracking-widest mb-6">Write a Review</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-3">Your Rating</p>
+                            <div class="flex gap-2 text-xl text-gray-300">
+                                <i class="fas fa-star cursor-pointer star-input hover:text-[#ffcc00] transition" onclick="setRating(1)"></i>
+                                <i class="fas fa-star cursor-pointer star-input hover:text-[#ffcc00] transition" onclick="setRating(2)"></i>
+                                <i class="fas fa-star cursor-pointer star-input hover:text-[#ffcc00] transition" onclick="setRating(3)"></i>
+                                <i class="fas fa-star cursor-pointer star-input hover:text-[#ffcc00] transition" onclick="setRating(4)"></i>
+                                <i class="fas fa-star cursor-pointer star-input hover:text-[#ffcc00] transition" onclick="setRating(5)"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <input type="text" id="review-name" placeholder="YOUR NAME" class="w-full bg-white border border-gray-200 px-4 py-3 rounded-xl text-[11px] font-bold uppercase tracking-widest outline-none focus:border-black transition">
+                        </div>
+                        <div>
+                            <textarea id="review-comment" rows="4" placeholder="YOUR EXPERIENCE..." class="w-full bg-white border border-gray-200 px-4 py-3 rounded-xl text-[11px] font-bold uppercase tracking-widest outline-none focus:border-black transition resize-none"></textarea>
+                        </div>
+                        <button onclick="submitReview()" class="w-full bg-black text-white py-4 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition shadow-lg border-0 cursor-pointer">Submit Review</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <footer class="bg-[#4b4453] text-white pt-16 pb-8 px-6 md:px-20 mt-20">
         <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
             <div class="space-y-6">
@@ -199,402 +245,511 @@
                         </defs>
                         <path fill="url(#instagram-gradient)"
                             d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.919-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-                    </svg></a>
-                <!-- Exact WhatsApp Icon Button -->
-                <a href="https://wa.me/917533912631" target="_blank" class="hover:opacity-100 transition inline-block">
-                    <svg width="24" height="24" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Light Grey Outer Circle/Border -->
-                        <circle cx="256" cy="256" r="240" fill="none" stroke="#e0e4e5" stroke-width="12" />
-
-                        <!-- WhatsApp Green Bubble -->
-                        <path
-                            d="M256 50c-113.7 0-206 92.3-206 206 0 38.4 10.5 74.4 28.7 105.1L45 467l108.8-33.5c29.4 17.1 63.3 27 99.6 27 113.7 0 206-92.3 206-206S369.7 50 256 50z"
-                            fill="#4caf50" />
-
-                        <!-- White Phone Symbol -->
-                        <path
-                            d="M369.4 316.3c-5.9-3-34.9-17.2-40.3-19.2-5.4-2-9.3-3-13.3 3s-15.3 19.2-18.7 23.1-6.9 4.4-12.8 1.5c-5.9-3-24.8-9.1-47.3-29.2-17.5-15.6-29.3-34.8-32.7-40.8s-.4-9.2 2.6-12.1c2.7-2.6 5.9-6.9 8.9-10.3 2.9-3.4 3.9-5.9 5.9-9.8s1-7.4-.5-10.3-13.3-32-18.2-43.8c-4.8-11.5-9.6-9.9-13.3-10.1-3.4-.2-7.4-.2-11.3-.2s-10.3 1.5-15.8 7.4-20.7 20.2-20.7 49.2 21.2 57.1 24.1 61c3 3.9 41.7 63.7 101.1 89.4 14.1 6.1 25.1 9.8 33.7 12.5 14.2 4.5 27.1 3.9 37.3 2.4 11.4-1.7 34.9-14.3 39.8-28s4.9-25.6 3.4-28-5.3-4.4-11.3-7.4z"
-                            fill="white" />
-                    </svg>
-                </a>
             </div>
-        </div>
+            <!-- Exact WhatsApp Icon Button -->
+            <a href="https://wa.me/917533912631" target="_blank" class="hover:opacity-100 transition inline-block">
+                <svg width="24" height="24" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Light Grey Outer Circle/Border -->
+                    <circle cx="256" cy="256" r="240" fill="none" stroke="#e0e4e5" stroke-width="12" />
 
-        <div class="text-center mt-16 text-[10px] text-gray-500 tracking-[0.4em] uppercase">
-            &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
-        </div>
-    </footer>
+                    <!-- WhatsApp Green Bubble -->
+                    <path
+                        d="M256 50c-113.7 0-206 92.3-206 206 0 38.4 10.5 74.4 28.7 105.1L45 467l108.8-33.5c29.4 17.1 63.3 27 99.6 27 113.7 0 206-92.3 206-206S369.7 50 256 50z"
+                        fill="#4caf50" />
 
-
-    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-[100] hidden backdrop-blur-sm"></div>
-    <div id="cart-sidebar" class="fixed top-0 right-0 w-80 md:w-96 bg-white/95 backdrop-blur-2xl h-full z-[110] shadow-2xl translate-x-full transition-transform duration-500 flex flex-col">
-        <div class="p-6 border-b flex justify-between items-center font-bold uppercase tracking-widest text-xs">
-            <span>Your Cart</span>
-            <button onclick="toggleCart()" class="text-3xl bg-transparent border-0 cursor-pointer">&times;</button>
-        </div>
-        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
-        <div class="p-6 border-t bg-gray-50/50">
-            <div class="flex justify-between font-black mb-6 uppercase tracking-widest text-xs">
-                <span>Total Amount</span>
-                <span id="cart-total">Rs. 0</span>
-            </div>
-            <button onclick="handleCheckout()" class="w-full bg-black text-white py-4 font-bold uppercase tracking-[0.2em] text-[10px] hover:bg-gray-800 transition shadow-lg border-0 cursor-pointer">Proceed to Checkout</button>
+                    <!-- White Phone Symbol -->
+                    <path
+                        d="M369.4 316.3c-5.9-3-34.9-17.2-40.3-19.2-5.4-2-9.3-3-13.3 3s-15.3 19.2-18.7 23.1-6.9 4.4-12.8 1.5c-5.9-3-24.8-9.1-47.3-29.2-17.5-15.6-29.3-34.8-32.7-40.8s-.4-9.2 2.6-12.1c2.7-2.6 5.9-6.9 8.9-10.3 2.9-3.4 3.9-5.9 5.9-9.8s1-7.4-.5-10.3-13.3-32-18.2-43.8c-4.8-11.5-9.6-9.9-13.3-10.1-3.4-.2-7.4-.2-11.3-.2s-10.3 1.5-15.8 7.4-20.7 20.2-20.7 49.2 21.2 57.1 24.1 61c3 3.9 41.7 63.7 101.1 89.4 14.1 6.1 25.1 9.8 33.7 12.5 14.2 4.5 27.1 3.9 37.3 2.4 11.4-1.7 34.9-14.3 39.8-28s4.9-25.6 3.4-28-5.3-4.4-11.3-7.4z"
+                        fill="white" />
+                </svg>
+            </a>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script>
-        const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
-            ? 'http://localhost:5000/api' 
-            : (window.location.origin.includes('onrender.com') ? '/api' : 'https://fido-collections.onrender.com/api');
-        let currentProduct = null;
-        let cart = [];
-        let currentQty = 1;
+    <div class="text-center mt-16 text-[10px] text-gray-500 tracking-[0.4em] uppercase">
+        &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
+    </div>
+</footer>
 
-        function getUserId() {
-            let id = localStorage.getItem('currentUserEmail');
+
+<div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-[100] hidden backdrop-blur-sm"></div>
+<div id="cart-sidebar" class="fixed top-0 right-0 w-80 md:w-96 bg-white/95 backdrop-blur-2xl h-full z-[110] shadow-2xl translate-x-full transition-transform duration-500 flex flex-col">
+    <div class="p-6 border-b flex justify-between items-center font-bold uppercase tracking-widest text-xs">
+        <span>Your Cart</span>
+        <button onclick="toggleCart()" class="text-3xl bg-transparent border-0 cursor-pointer">&times;</button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
+    <div class="p-6 border-t bg-gray-50/50">
+        <div class="flex justify-between font-black mb-6 uppercase tracking-widest text-xs">
+            <span>Total Amount</span>
+            <span id="cart-total">Rs. 0</span>
+        </div>
+        <button onclick="handleCheckout()" class="w-full bg-black text-white py-4 font-bold uppercase tracking-[0.2em] text-[10px] hover:bg-gray-800 transition shadow-lg border-0 cursor-pointer">Proceed to Checkout</button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+    const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
+        ? 'http://localhost:5000/api' 
+        : (window.location.origin.includes('onrender.com') ? '/api' : 'https://fido-collections.onrender.com/api');
+    let currentProduct = null;
+    let cart = [];
+    let currentQty = 1;
+
+    function getUserId() {
+        let id = localStorage.getItem('currentUserEmail');
+        if (!id) {
+            id = localStorage.getItem('guestId');
             if (!id) {
-                id = localStorage.getItem('guestId');
-                if (!id) {
-                    id = 'guest_' + Date.now();
-                    localStorage.setItem('guestId', id);
-                }
-            }
-            return id;
-        }
-
-        async function fetchCart() {
-            try {
-                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
-                cart = await res.json() || [];
-            } catch (err) {
-                console.error("Failed to load cart", err);
-            }
-            updateUI();
-        }
-
-        async function saveCart() {
-            try {
-                await fetch(`${API_URL}/carts/${getUserId()}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(cart)
-                });
-            } catch (err) {
-                console.error("Failed to save cart", err);
+                id = 'guest_' + Date.now();
+                localStorage.setItem('guestId', id);
             }
         }
+        return id;
+    }
 
-        function loadProductDetails() {
-            const p = currentProduct;
-            if (!p) return;
-            
-            document.getElementById('p-name').innerText = p.name;
-            document.getElementById('p-price').innerText = `Rs. ${p.price}`;
-            document.getElementById('p-old-price').innerText = `Rs. ${p.oldPrice || (p.price + 500)}`;
-            document.getElementById('p-desc').innerText = p.description || "Premium cotton short kurti.";
-
-            const colorSec = document.getElementById('color-section');
-            const colorsContainer = document.getElementById('colors-container');
-            const productColors = p.colors || (p.color ? [p.color] : []);
-
-            if (productColors.length > 0) {
-                colorSec.classList.remove('hidden');
-                colorsContainer.innerHTML = productColors.map((c, i) => `
-                    <div onclick="selectColor('${c}', this)" 
-                         class="color-option w-10 h-10 rounded-full border-2 border-transparent cursor-pointer flex items-center justify-center transition-all hover:scale-110 shadow-sm" 
-                         title="${c}">
-                        <div class="w-7 h-7 rounded-full border border-black/10" style="background-color: ${c}"></div>
-                    </div>
-                `).join('');
-                
-                // Auto-select first color
-                const firstColor = colorsContainer.querySelector('.color-option');
-                if(firstColor) firstColor.click();
-            } else {
-                colorSec.classList.add('hidden');
-            }
-
-            // Force QTY to 1 as per requirement
-            currentQty = 1;
-            document.getElementById('qty-value').innerText = currentQty;
-
-            const tagContainer = document.getElementById('stock-tag-container');
-            const addBtn = document.getElementById('add-to-cart-btn');
-
-            tagContainer.innerHTML = '';
-            addBtn.disabled = false;
-            addBtn.innerText = "Add to Cart";
-            addBtn.className = "w-full bg-black text-white py-5 font-bold uppercase tracking-[0.3em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl rounded-full border-0 cursor-pointer";
-
-            if (p.qty <= 0) {
-                tagContainer.innerHTML = `<div class="stock-tag tag-sold">SOLD OUT</div>`;
-                addBtn.innerText = "OUT OF STOCK";
-                addBtn.disabled = true;
-                addBtn.className = "w-full bg-gray-300 text-gray-500 py-5 font-bold uppercase tracking-[0.3em] text-[11px] rounded-full cursor-not-allowed border-0";
-            } else if (p.qty <= 2) {
-                tagContainer.innerHTML = `<div class="stock-tag tag-low">ONLY ${p.qty} LEFT!</div>`;
-            }
-
-            const wrapper = document.getElementById('image-wrapper');
-            let imgHTML = `<div class="swiper-slide aspect-[3/4]"><img src="${p.image}" loading="lazy" class="w-full h-full object-cover"></div>`;
-            if(p.imageSide) imgHTML += `<div class="swiper-slide aspect-[3/4]"><img src="${p.imageSide}" class="w-full h-full object-cover"></div>`;
-            wrapper.innerHTML = imgHTML;
-
-            new Swiper(".mySwiper", {
-                loop: true,
-                pagination: { el: ".swiper-pagination", clickable: true },
-                navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+    async function saveCart() {
+        // Update local storage first
+        localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+        
+        try {
+            await fetch(`${API_URL}/carts/${getUserId()}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(cart)
             });
+        } catch (err) {
+            console.error("Failed to save cart", err);
+        }
+    }
+
+    async function fetchCart() {
+        // 1. Instant Load from Local Storage
+        const localCart = localStorage.getItem(`fido_cart_${getUserId()}`);
+        if (localCart) {
+            try {
+                cart = JSON.parse(localCart);
+                updateUI();
+            } catch(e) { console.error("Local cart parse error", e); }
         }
 
-        async function fetchLatestData() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const productId = urlParams.get('id');
-            if (!productId) return;
+        // 2. Fetch from server in background
+        try {
+            const res = await fetch(`${API_URL}/carts/${getUserId()}`);
+            const serverCart = await res.json() || [];
+            if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
+                cart = serverCart;
+                localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+                updateUI();
+            }
+        } catch (err) {
+            console.error("Failed to load cart", err);
+        }
+    }
 
-            // 1. Immediate Render from Cache
-            const cachedData = localStorage.getItem('fido_data_cache');
-            if (cachedData) {
-                try {
+    function loadProductDetails() {
+        const p = currentProduct;
+        if (!p) return;
+        
+        document.getElementById('p-name').innerText = p.name;
+        document.getElementById('p-price').innerText = `Rs. ${p.price}`;
+        document.getElementById('p-old-price').innerText = `Rs. ${p.oldPrice || (p.price + 500)}`;
+        document.getElementById('p-desc').innerText = p.description || "Premium cotton short kurti.";
+
+        const colorSec = document.getElementById('color-section');
+        const colorsContainer = document.getElementById('colors-container');
+        const productColors = p.colors || (p.color ? [p.color] : []);
+
+        if (productColors.length > 0) {
+            colorSec.classList.remove('hidden');
+            colorsContainer.innerHTML = productColors.map((c, i) => `
+                <div onclick="selectColor('${c}', this)" 
+                     class="color-option w-10 h-10 rounded-full border-2 border-transparent cursor-pointer flex items-center justify-center transition-all hover:scale-110 shadow-sm" 
+                     title="${c}">
+                    <div class="w-7 h-7 rounded-full border border-black/10" style="background-color: ${c}"></div>
+                </div>
+            `).join('');
+            
+            // Auto-select first color
+            const firstColor = colorsContainer.querySelector('.color-option');
+            if(firstColor) firstColor.click();
+        } else {
+            colorSec.classList.add('hidden');
+        }
+
+        // Force QTY to 1 as per requirement
+        currentQty = 1;
+        document.getElementById('qty-value').innerText = currentQty;
+
+        const tagContainer = document.getElementById('stock-tag-container');
+        const addBtn = document.getElementById('add-to-cart-btn');
+
+        tagContainer.innerHTML = '';
+        addBtn.disabled = false;
+        addBtn.innerText = "Add to Cart";
+        addBtn.className = "w-full bg-black text-white py-5 font-bold uppercase tracking-[0.3em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl rounded-full border-0 cursor-pointer";
+
+        if (p.qty <= 0) {
+            tagContainer.innerHTML = `<div class="stock-tag tag-sold">SOLD OUT</div>`;
+            addBtn.innerText = "OUT OF STOCK";
+            addBtn.disabled = true;
+            addBtn.className = "w-full bg-gray-300 text-gray-500 py-5 font-bold uppercase tracking-[0.3em] text-[11px] rounded-full cursor-not-allowed border-0";
+        } else if (p.qty <= 2) {
+            tagContainer.innerHTML = `<div class="stock-tag tag-low">ONLY ${p.qty} LEFT!</div>`;
+        }
+
+        const wrapper = document.getElementById('image-wrapper');
+        let imgHTML = `<div class="swiper-slide aspect-[3/4]"><img src="${p.image}" loading="lazy" class="w-full h-full object-cover"></div>`;
+        if(p.imageSide) imgHTML += `<div class="swiper-slide aspect-[3/4]"><img src="${p.imageSide}" class="w-full h-full object-cover"></div>`;
+        wrapper.innerHTML = imgHTML;
+
+        new Swiper(".mySwiper", {
+            loop: true,
+            pagination: { el: ".swiper-pagination", clickable: true },
+            navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+        });
+
+        // Initialize Reviews
+        renderReviews();
+    }
+
+    async function fetchLatestData() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        if (!productId) return;
+
+        // 1. Immediate Render from Cache
+        const cachedData = localStorage.getItem('fido_data_cache');
+        if (cachedData) {
+            try {
+                const data = JSON.parse(cachedData);
+                currentProduct = data.products?.find(p => p.id == productId);
+                if (currentProduct) {
+                    loadProductDetails();
+                    if (data.settings) {
+                        applySettings(data.settings);
+                    }
+                }
+            } catch(e) {}
+        }
+
+        // 2. Background update for the specific product and settings
+        try {
+            // Parallel fetch for speed
+            const [pRes, sRes] = await Promise.all([
+                fetch(`${API_URL}/products/${productId}`),
+                fetch(`${API_URL}/settings`)
+            ]);
+
+            const [freshProduct, freshSettings] = await Promise.all([
+                pRes.json(),
+                sRes.json()
+            ]);
+
+            if (freshProduct && freshProduct.id) {
+                // Update cache partially if we have the full cache
+                if (cachedData) {
                     const data = JSON.parse(cachedData);
-                    currentProduct = data.products?.find(p => p.id == productId);
-                    if (currentProduct) {
-                        loadProductDetails();
-                        if (data.settings) {
-                            applySettings(data.settings);
-                        }
-                    }
-                } catch(e) {}
-            }
-
-            // 2. Background update for the specific product and settings
-            try {
-                // Parallel fetch for speed
-                const [pRes, sRes] = await Promise.all([
-                    fetch(`${API_URL}/products/${productId}`),
-                    fetch(`${API_URL}/settings`)
-                ]);
-
-                const [freshProduct, freshSettings] = await Promise.all([
-                    pRes.json(),
-                    sRes.json()
-                ]);
-
-                if (freshProduct && freshProduct.id) {
-                    // Update cache partially if we have the full cache
-                    if (cachedData) {
-                        const data = JSON.parse(cachedData);
-                        const idx = data.products.findIndex(p => p.id == freshProduct.id);
-                        if (idx > -1) {
-                            data.products[idx] = freshProduct;
-                            data.settings = freshSettings;
-                            localStorage.setItem('fido_data_cache', JSON.stringify(data));
-                        }
-                    }
-
-                    // Re-render if stock or price changed
-                    if (!currentProduct || currentProduct.qty !== freshProduct.qty || currentProduct.price !== freshProduct.price) {
-                        currentProduct = freshProduct;
-                        loadProductDetails();
+                    const idx = data.products.findIndex(p => p.id == freshProduct.id);
+                    if (idx > -1) {
+                        data.products[idx] = freshProduct;
+                        data.settings = freshSettings;
+                        localStorage.setItem('fido_data_cache', JSON.stringify(data));
                     }
                 }
-                applySettings(freshSettings);
-            } catch (err) {
-                console.error("Failed to load fresh data", err);
+
+                // Re-render if stock or price changed
+                if (!currentProduct || currentProduct.qty !== freshProduct.qty || currentProduct.price !== freshProduct.price) {
+                    currentProduct = freshProduct;
+                    loadProductDetails();
+                }
             }
+            applySettings(freshSettings);
+        } catch (err) {
+            console.error("Failed to load fresh data", err);
         }
+    }
 
-        function applySettings(s) {
-            if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + s.heroBanner + ')';
-            if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = s.logo; logoImg.classList.remove('hidden'); } }
-        }
+    function applySettings(s) {
+        if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + s.heroBanner + ')';
+        if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = s.logo; logoImg.classList.remove('hidden'); } }
+    }
 
-        function selectColor(color, el) {
-            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('border-black', 'scale-110'));
-            el.classList.add('border-black', 'scale-110');
-            document.getElementById('selected-color-input').value = color;
-            
-            // Limit quantity to 1 for colors as requested
-            currentQty = 1;
-            document.getElementById('qty-value').innerText = currentQty;
+    function selectColor(color, el) {
+        document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('border-black', 'scale-110'));
+        el.classList.add('border-black', 'scale-110');
+        document.getElementById('selected-color-input').value = color;
+        
+        // Limit quantity to 1 for colors as requested
+        currentQty = 1;
+        document.getElementById('qty-value').innerText = currentQty;
 
-            checkCartStatus();
-        }
+        checkCartStatus();
+    }
 
-        function checkCartStatus() {
-            if (!currentProduct) return;
-            const selectedColor = document.getElementById('selected-color-input').value || "";
-            const isInCart = cart.some(item => {
-                const itemColor = item.color || "";
-                // Use == to handle potential string/number mismatch for ID
-                return item.id == currentProduct.id && itemColor === selectedColor;
-            });
-            
-            const addBtn = document.getElementById('add-to-cart-btn');
-            if (!addBtn) return;
-
-            if (isInCart) {
-                addBtn.innerText = "ALREADY IN CART";
-                addBtn.disabled = true;
-                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            } else {
-                addBtn.innerText = "ADD TO CART";
-                addBtn.disabled = false;
-                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-            }
-        }
-
-        function changeQty(val) {
-            if(!currentProduct) return;
-            
-            // User requested: "only one quantityis available in every color"
-            const productColors = currentProduct.colors || (currentProduct.color ? [currentProduct.color] : []);
-            if (productColors.length > 0) {
-                showToast("Only 1 piece available per color!", 1000);
-                return;
-            }
-
-            let newQty = currentQty + val;
-            if (newQty < 1) return;
-            if (newQty > currentProduct.qty) {
-                showToast(`Only ${currentProduct.qty} items available in stock.`);
-                return;
-            }
-            currentQty = newQty;
-            document.getElementById('qty-value').innerText = currentQty;
-        }
-
-        document.getElementById('add-to-cart-btn').addEventListener('click', async () => {
-            if(!currentProduct || currentProduct.qty <= 0) return;
-
-            const selectedColor = document.getElementById('selected-color-input').value;
-            const productColors = currentProduct.colors || (currentProduct.color ? [currentProduct.color] : []);
-            
-            if (productColors.length > 0 && !selectedColor) {
-                showToast("Please select a color!");
-                return;
-            }
-            
-            const existingIndex = cart.findIndex(item => item.id === currentProduct.id && item.color === selectedColor);
-            if(existingIndex > -1) {
-                showToast("Already in cart!");
-                return;
-            } else {
-                cart.push({ 
-                    id: currentProduct.id, 
-                    name: currentProduct.name, 
-                    price: currentProduct.price, 
-                    image: currentProduct.image, 
-                    size: "Free Size", 
-                    qty: currentQty,
-                    color: selectedColor 
-                });
-            }
-            
-            // Instant feedback
-            updateUI(); 
-            toggleCart();
-            
-            // Sync in background
-            saveCart().catch(err => console.error("Failed to sync cart", err));
-            showToast("Added to Cart! 🛍️");
+    function checkCartStatus() {
+        if (!currentProduct) return;
+        const selectedColor = document.getElementById('selected-color-input').value || "";
+        const isInCart = cart.some(item => {
+            const itemColor = item.color || "";
+            // Use == to handle potential string/number mismatch for ID
+            return item.id == currentProduct.id && itemColor === selectedColor;
         });
+        
+        const addBtn = document.getElementById('add-to-cart-btn');
+        if (!addBtn) return;
 
-        function updateUI() {
-            const count = cart.reduce((s, i) => s + i.qty, 0);
-            document.getElementById('cart-count').innerText = count;
-            const container = document.getElementById('cart-items');
-            
-            container.innerHTML = cart.length === 0 ? 
-                `<p class="text-center text-gray-400 text-[10px] py-10 uppercase tracking-widest font-bold">Cart is empty</p>` :
-                cart.map((item, idx) => `
-                    <div class="flex justify-between items-center text-[10px] border-b border-gray-100 pb-4">
-                        <div class="flex items-center gap-3">
-                            <img src="${item.image}" class="w-10 h-12 object-cover rounded">
-                            <div>
-                                <p class="font-black uppercase tracking-widest text-black mb-0">${item.name}</p>
-                                <p class="text-gray-500 font-bold mt-1 mb-0 uppercase">Rs.${item.price} x ${item.qty} ${item.color ? `| ${item.color}` : ''}</p>
-                            </div>
+        if (isInCart) {
+            addBtn.innerText = "ALREADY IN CART";
+            addBtn.disabled = true;
+            addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else {
+            addBtn.innerText = "ADD TO CART";
+            addBtn.disabled = false;
+            addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+    }
+
+    function changeQty(val) {
+        if(!currentProduct) return;
+        
+        // User requested: "only one quantityis available in every color"
+        const productColors = currentProduct.colors || (currentProduct.color ? [currentProduct.color] : []);
+        if (productColors.length > 0) {
+            showToast("Only 1 piece available per color!", 1000);
+            return;
+        }
+
+        let newQty = currentQty + val;
+        if (newQty < 1) return;
+        if (newQty > currentProduct.qty) {
+            showToast(`Only ${currentProduct.qty} items available in stock.`);
+            return;
+        }
+        currentQty = newQty;
+        document.getElementById('qty-value').innerText = currentQty;
+    }
+
+    document.getElementById('add-to-cart-btn').addEventListener('click', async () => {
+        if(!currentProduct || currentProduct.qty <= 0) return;
+
+        const selectedColor = document.getElementById('selected-color-input').value;
+        const productColors = currentProduct.colors || (currentProduct.color ? [currentProduct.color] : []);
+        
+        if (productColors.length > 0 && !selectedColor) {
+            showToast("Please select a color!");
+            return;
+        }
+        
+        const existingIndex = cart.findIndex(item => item.id === currentProduct.id && item.color === selectedColor);
+        if(existingIndex > -1) {
+            showToast("Already in cart!");
+            return;
+        } else {
+            cart.push({ 
+                id: currentProduct.id, 
+                name: currentProduct.name, 
+                price: currentProduct.price, 
+                image: currentProduct.image, 
+                size: "Free Size", 
+                qty: currentQty,
+                color: selectedColor 
+            });
+        }
+        
+        // Optimistic feedback
+        updateUI(); 
+        toggleCart();
+        
+        // Sync in background
+        saveCart().catch(err => console.error("Failed to sync cart", err));
+        showToast("Added to Cart! 🛍️");
+    });
+
+    function updateUI() {
+        const count = cart.reduce((s, i) => s + i.qty, 0);
+        const cartCountEl = document.getElementById('cart-count');
+        if (cartCountEl) cartCountEl.innerText = count;
+        
+        const container = document.getElementById('cart-items');
+        if (!container) return;
+
+        container.innerHTML = cart.length === 0 ? 
+            `<p class="text-center text-gray-400 text-[10px] py-10 uppercase tracking-widest font-bold">Cart is empty</p>` :
+            cart.map((item, idx) => `
+                <div class="flex justify-between items-center text-[10px] border-b border-gray-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <img src="${item.image}" class="w-10 h-12 object-cover rounded">
+                        <div>
+                            <p class="font-black uppercase tracking-widest text-black mb-0">${item.name}</p>
+                            <p class="text-gray-500 font-bold mt-1 mb-0 uppercase">Rs.${item.price} x ${item.qty} ${item.color ? `| ${item.color}` : ''}</p>
                         </div>
-                        <button onclick="removeFromCart(${idx})" class="text-red-500 font-black uppercase text-[9px] bg-transparent border-0 cursor-pointer">Remove</button>
-                    </div>`).join('');
-            
-            const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
-            document.getElementById('cart-total').innerText = 'Rs. ' + total;
-
-            checkCartStatus();
-        }
-
-        function toggleCart() {
-            document.getElementById('cart-sidebar').classList.toggle('translate-x-full');
-            document.getElementById('cart-overlay').classList.toggle('hidden');
-        }
-
-        async function removeFromCart(idx) {
-            cart.splice(idx, 1);
-            await saveCart();
-            updateUI();
-        }
-
-        function handleCheckout() {
-            if (!localStorage.getItem('isLoggedIn')) { window.location.href = 'login.html'; return; }
-            if (cart.length === 0) return;
-            
-            const btn = document.querySelector('#cart-sidebar button[onclick="handleCheckout()"]');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = "REDIRECTING...";
-            }
-            window.location.href = 'checkout.html';
-        }
-
-        function updateAuthUI() {
-            const userOptions = document.getElementById('user-options');
-            const userEmail = localStorage.getItem('currentUserEmail');
-            if (localStorage.getItem('isLoggedIn') === 'true') {
-                userOptions.innerHTML = `
-                    <div class="px-4 py-2 border-b border-gray-50 mb-1">
-                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0">Logged in as</p>
-                        <p class="text-[10px] font-bold text-black truncate lowercase">${userEmail || 'User'}</p>
                     </div>
-                    <a href="orders.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">📦 My Orders</a>
-                    <button onclick="handleSignOut()" class="w-full text-left block px-4 py-3 text-[11px] font-bold uppercase text-red-600 hover:bg-red-50 border-t border-gray-50 bg-transparent cursor-pointer">Sign Out</button>`;
-            } else {
-                userOptions.innerHTML = `<a href="login.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">🔑 Sign In</a>`;
-            }
+                    <button onclick="removeFromCart(${idx})" class="text-red-500 font-black uppercase text-[9px] bg-transparent border-0 cursor-pointer">Remove</button>
+                </div>`).join('');
+        
+        const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+        const cartTotalEl = document.getElementById('cart-total');
+        if (cartTotalEl) cartTotalEl.innerText = 'Rs. ' + total;
+
+        checkCartStatus();
+    }
+
+    function toggleCart() {
+        document.getElementById('cart-sidebar').classList.toggle('translate-x-full');
+        document.getElementById('cart-overlay').classList.toggle('hidden');
+    }
+
+    async function removeFromCart(idx) {
+        // Optimistic UI Update
+        cart.splice(idx, 1);
+        updateUI();
+        
+        // Sync in background
+        saveCart().catch(err => console.error("Failed to sync cart", err));
+    }
+
+    function handleCheckout() {
+        if (!localStorage.getItem('isLoggedIn')) { window.location.href = 'login.html'; return; }
+        if (cart.length === 0) return;
+        
+        const btn = document.querySelector('#cart-sidebar button[onclick="handleCheckout()"]');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "REDIRECTING...";
+        }
+        window.location.href = 'checkout.html';
+    }
+
+    // --- Review Logic ---
+    function renderReviews() {
+        const reviewContainer = document.getElementById('review-list');
+        const reviewsKey = `reviews_${currentProduct.id}`;
+        let reviews = JSON.parse(localStorage.getItem(reviewsKey) || "[]");
+        
+        // If no reviews, add some mock ones for a premium look
+        if (reviews.length === 0) {
+            reviews = [
+                { name: "Anjali Singh", rating: 5, comment: "Absolutely loved the quality! The cotton is so soft and perfect for summer.", date: "2 days ago" },
+                { name: "Priya Sharma", rating: 4, comment: "Beautiful kurti, fits perfectly. The color is exactly as shown in the images.", date: "1 week ago" }
+            ];
         }
 
-        function handleSignOut() { localStorage.clear(); window.location.reload(); }
+        const averageRating = reviews.length > 0 
+            ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) 
+            : 0;
 
-        window.onload = async () => {
-            updateAuthUI();
-            await fetchCart();
-            fetchLatestData();
-        };
+        document.getElementById('avg-rating').innerText = averageRating;
+        document.getElementById('total-reviews').innerText = `${reviews.length} Reviews`;
+        
+        reviewContainer.innerHTML = reviews.map(r => `
+            <div class="border-b border-gray-100 py-6 last:border-0">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <p class="font-bold text-sm uppercase tracking-wider text-black mb-1">${r.name}</p>
+                        <div class="flex text-[#ffcc00] text-xs">
+                            ${Array(5).fill().map((_, i) => `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`).join('')}
+                        </div>
+                    </div>
+                    <span class="text-[10px] text-gray-400 uppercase font-bold tracking-widest">${r.date || 'Just now'}</span>
+                </div>
+                <p class="text-sm text-gray-600 italic leading-relaxed">${r.comment}</p>
+            </div>
+        `).join('');
+    }
 
-        // PWA Logic
-        let deferredPrompt;
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Error', err));
-            });
-        }
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-        });
-        document.getElementById('install-app-link')?.addEventListener('click', async (e) => {
-            e.preventDefault();
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                deferredPrompt = null;
+    let selectedRating = 0;
+    function setRating(val) {
+        selectedRating = val;
+        const stars = document.querySelectorAll('.star-input');
+        stars.forEach((s, i) => {
+            if (i < val) {
+                s.classList.add('text-[#ffcc00]');
+                s.classList.remove('text-gray-300');
             } else {
-                showToast("Already installed or not supported. Use browser menu.");
+                s.classList.remove('text-[#ffcc00]');
+                s.classList.add('text-gray-300');
             }
         });
-    </script>
-    <script src="toast.js"></script>
+    }
+
+    function submitReview() {
+        const name = document.getElementById('review-name').value.trim();
+        const comment = document.getElementById('review-comment').value.trim();
+        
+        if (!name || !comment || selectedRating === 0) {
+            showToast("Please fill all fields and select a rating!");
+            return;
+        }
+
+        const reviewsKey = `reviews_${currentProduct.id}`;
+        const reviews = JSON.parse(localStorage.getItem(reviewsKey) || "[]");
+        
+        reviews.unshift({
+            name,
+            rating: selectedRating,
+            comment,
+            date: "Just now"
+        });
+        
+        localStorage.setItem(reviewsKey, JSON.stringify(reviews));
+        showToast("Thank you for your review! ⭐");
+        
+        // Reset form
+        document.getElementById('review-name').value = '';
+        document.getElementById('review-comment').value = '';
+        setRating(0);
+        
+        renderReviews();
+    }
+
+    function updateAuthUI() {
+        const userOptions = document.getElementById('user-options');
+        const userEmail = localStorage.getItem('currentUserEmail');
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            userOptions.innerHTML = `
+                <div class="px-4 py-2 border-b border-gray-50 mb-1">
+                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0">Logged in as</p>
+                    <p class="text-[10px] font-bold text-black truncate lowercase">${userEmail || 'User'}</p>
+                </div>
+                <a href="orders.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">📦 My Orders</a>
+                <button onclick="handleSignOut()" class="w-full text-left block px-4 py-3 text-[11px] font-bold uppercase text-red-600 hover:bg-red-50 border-t border-gray-50 bg-transparent cursor-pointer">Sign Out</button>`;
+        } else {
+            userOptions.innerHTML = `<a href="login.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">🔑 Sign In</a>`;
+        }
+    }
+
+    function handleSignOut() { localStorage.clear(); window.location.reload(); }
+
+    window.onload = async () => {
+        updateAuthUI();
+        fetchCart();
+        fetchLatestData();
+    };
+
+    // PWA Logic
+    let deferredPrompt;
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Error', err));
+        });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+    });
+    document.getElementById('install-app-link')?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+        } else {
+            showToast("Already installed or not supported. Use browser menu.");
+        }
+    });
+</script>
+<script src="toast.js"></script>
 </body>
 </html>

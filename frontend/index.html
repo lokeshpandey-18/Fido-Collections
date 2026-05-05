@@ -286,6 +286,9 @@
         }
 
         async function saveCart() {
+            // Update local storage first for instant persistence
+            localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+            
             try {
                 await fetch(`${API_URL}/carts/${getUserId()}`, {
                     method: 'POST',
@@ -293,9 +296,36 @@
                     body: JSON.stringify(cart)
                 });
             } catch (err) {
-                console.error("Failed to save cart", err);
+                console.error("Failed to save cart to server", err);
             }
         }
+
+        async function fetchCart() {
+            // 1. Instant Load from Local Storage
+            const localCart = localStorage.getItem(`fido_cart_${getUserId()}`);
+            if (localCart) {
+                try {
+                    cart = JSON.parse(localCart);
+                    updateUI();
+                } catch(e) { console.error("Local cart parse error", e); }
+            }
+
+            // 2. Fetch from server in background
+            try {
+                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
+                const serverCart = await res.json() || [];
+                
+                // Only update if server cart is different (simple check)
+                if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
+                    cart = serverCart;
+                    localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+                    updateUI();
+                }
+            } catch (err) {
+                console.error("Failed to load cart from server", err);
+            }
+        }
+
         let globalProducts = [];
 
         function renderProducts() {
@@ -364,9 +394,13 @@
                 cart.push({ id: product.id, name: product.name, price: product.price, image: product.image, size: "Free Size", qty: 1 });
             }
 
-            await saveCart();
+            // Optimistic UI Update - Instant feedback
             updateUI();
             toggleCart();
+            
+            // Sync in background
+            saveCart().catch(err => console.error("Sync error", err));
+            showToast("Added to Cart! 🛍️");
         }
 
         function updateUI() {
@@ -394,9 +428,12 @@
         }
 
         async function removeFromCart(index) {
+            // Optimistic UI Update
             cart.splice(index, 1);
-            await saveCart();
             updateUI();
+            
+            // Sync in background
+            saveCart().catch(err => console.error("Sync error", err));
         }
 
         function toggleCart() {
@@ -433,7 +470,7 @@
         window.onload = async () => {
             updateAuthUI();
             
-            // Instant Load from Cache
+            // 1. Instant Load from Cache
             const cachedData = localStorage.getItem('fido_data_cache');
             if (cachedData) {
                 try {
@@ -452,8 +489,10 @@
                 } catch(e) { console.error("Cache parse error", e); }
             }
 
-            await fetchCart();
+            // 2. Load Cart (Non-blocking server refresh)
+            fetchCart();
             
+            // 3. Load Latest Data in background
             try {
                 const res = await fetch(`${API_URL}/data`);
                 const data = await res.json();
@@ -476,12 +515,13 @@
                         <div class="col-span-full text-center py-20">
                             <p class="text-red-500 uppercase tracking-widest text-xs font-bold mb-2">Connection Issue</p>
                             <p class="text-gray-400 text-[10px] uppercase">The server might be waking up. Please wait 30-60 seconds and refresh.</p>
-                            <button onclick="fetchData()" class="mt-4 px-6 py-2 border border-black text-[10px] uppercase tracking-widest hover:bg-black hover:text-white transition">Retry</button>
+                            <button onclick="window.location.reload()" class="mt-4 px-6 py-2 border border-black text-[10px] uppercase tracking-widest hover:bg-black hover:text-white transition">Retry</button>
                         </div>
                     `;
                 }
             }
         };
+
 
         window.addEventListener('pageshow', (event) => {
             fetchCart();

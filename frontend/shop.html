@@ -219,15 +219,31 @@
         }
 
         async function saveCart() {
+            // Update local storage first
+            localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
             try { await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cart) }); }
             catch (err) { console.error("Save cart error", err); }
         }
 
         async function fetchCart() {
+            // 1. Instant Load from Local Storage
+            const localCart = localStorage.getItem(`fido_cart_${getUserId()}`);
+            if (localCart) {
+                try {
+                    cart = JSON.parse(localCart);
+                    updateUI();
+                } catch(e) { console.error("Local cart parse error", e); }
+            }
+
+            // 2. Fetch from server in background
             try {
                 const res = await fetch(`${API_URL}/carts/${getUserId()}`);
-                cart = await res.json() || [];
-                updateUI();
+                const serverCart = await res.json() || [];
+                if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
+                    cart = serverCart;
+                    localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+                    updateUI();
+                }
             } catch (err) { console.error("Fetch cart error", err); }
         }
 
@@ -235,7 +251,6 @@
             const product = globalProducts.find(p => p.id === id);
             if (!product || product.qty <= 0) return;
 
-            // If product has colors, must go to product-view to select one
             if ((product.colors && product.colors.length > 0) || product.color) {
                 window.location.href = `product-view.html?id=${id}`;
                 return;
@@ -248,12 +263,13 @@
             }
             else { cart.push({ id: product.id, name: product.name, price: product.price, image: product.image, qty: 1 }); }
             
-            // Optimistic UI Update - Instant feedback
+            // Optimistic UI Update
             updateUI(); 
             toggleCart();
             
             // Sync in background
             saveCart().catch(err => console.error("Sync error", err));
+            showToast("Added to Cart! 🛍️");
         }
 
         function updateUI() {
@@ -273,7 +289,15 @@
             document.getElementById('cart-total').innerText = 'Rs. ' + total;
         }
 
-        async function removeFromCart(index) { cart.splice(index, 1); await saveCart(); updateUI(); }
+        async function removeFromCart(index) { 
+            // Optimistic UI Update
+            cart.splice(index, 1); 
+            updateUI();
+            
+            // Sync in background
+            saveCart().catch(err => console.error("Sync error", err));
+        }
+
         function toggleCart() { document.getElementById('cart-sidebar').classList.toggle('translate-x-full'); document.getElementById('cart-overlay').classList.toggle('hidden'); }
         function handleCheckout() { 
             if (!localStorage.getItem('isLoggedIn')) { window.location.href = 'login.html'; return; } 
@@ -291,7 +315,6 @@
             const grid = document.getElementById('shop-grid');
             let filtered = [...globalProducts];
             
-            // Apply Availability Filter
             const avail = document.getElementById('availability-filter').value;
             if (avail === 'instock') {
                 filtered = filtered.filter(p => p.qty > 0);
@@ -299,11 +322,10 @@
                 filtered = filtered.filter(p => p.qty <= 0);
             }
 
-            // Apply Sorting
             const sort = document.getElementById('sort-filter').value;
             if (sort === 'low-high') filtered.sort((a, b) => a.price - b.price);
             else if (sort === 'high-low') filtered.sort((a, b) => b.price - a.price);
-            else filtered.sort((a, b) => b.id - a.id); // Default newest
+            else filtered.sort((a, b) => b.id - a.id); 
 
             if (filtered.length === 0) { 
                 grid.innerHTML = '<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">No Products Found</p>'; 
@@ -350,13 +372,31 @@
 
         window.onload = async () => {
             updateAuthUI();
+            
+            // 1. Instant Load from Cache
             const cachedData = localStorage.getItem('fido_data_cache');
-            if (cachedData) { try { const data = JSON.parse(cachedData); globalProducts = data.products || []; globalSettings = data.settings || {}; applySettings(globalSettings); renderShop(); } catch(e) {} }
+            if (cachedData) { 
+                try { 
+                    const data = JSON.parse(cachedData); 
+                    globalProducts = data.products || []; 
+                    globalSettings = data.settings || {}; 
+                    applySettings(globalSettings); 
+                    renderShop(); 
+                } catch(e) {} 
+            }
+            
+            // 2. Load Cart (Non-blocking)
+            fetchCart();
+            
+            // 3. Background Refresh for Products & Settings
             try {
-                const [pRes, sRes, cRes] = await Promise.all([fetch(`${API_URL}/products`), fetch(`${API_URL}/settings`), fetch(`${API_URL}/carts/${getUserId()}`)]);
-                globalProducts = await pRes.json(); globalSettings = await sRes.json(); cart = await cRes.json() || [];
+                const [pRes, sRes] = await Promise.all([fetch(`${API_URL}/products`), fetch(`${API_URL}/settings`)]);
+                globalProducts = await pRes.json(); 
+                globalSettings = await sRes.json(); 
+                
                 localStorage.setItem('fido_data_cache', JSON.stringify({ products: globalProducts, settings: globalSettings }));
-                applySettings(globalSettings); renderShop(); updateUI();
+                applySettings(globalSettings); 
+                renderShop(); 
             } catch (err) { 
                 console.error("Fetch error", err); 
                 if (!globalProducts.length) {
@@ -364,12 +404,13 @@
                         <div class="col-span-full text-center py-20">
                             <p class="text-red-500 uppercase tracking-widest text-xs font-bold mb-2">Connection Issue</p>
                             <p class="text-gray-400 text-[10px] uppercase">The server might be waking up. Please wait 30-60 seconds and refresh.</p>
-                            <button onclick="fetchProducts()" class="mt-4 px-6 py-2 border border-black text-[10px] uppercase tracking-widest hover:bg-black hover:text-white transition">Retry</button>
+                            <button onclick="window.location.reload()" class="mt-4 px-6 py-2 border border-black text-[10px] uppercase tracking-widest hover:bg-black hover:text-white transition">Retry</button>
                         </div>
                     `;
                 }
             }
         };
+
 
         window.addEventListener('pageshow', (event) => {
             if (typeof fetchCart === 'function') fetchCart();
