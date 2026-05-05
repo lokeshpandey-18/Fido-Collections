@@ -6,7 +6,7 @@
     <title>Product View | FIDO COLLECTIONS</title>
     <link href="css/tailwind.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
         
@@ -471,7 +471,12 @@
                     if (idx > -1) {
                         data.products[idx] = freshProduct;
                         data.settings = freshSettings;
-                        localStorage.setItem('fido_data_cache', JSON.stringify(data));
+                        try {
+                            localStorage.setItem('fido_data_cache', JSON.stringify(data));
+                        } catch (e) {
+                            console.warn("Storage quota exceeded, skipping cache update.");
+                            localStorage.removeItem('fido_data_cache');
+                        }
                     }
                 }
 

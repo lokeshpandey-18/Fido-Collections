@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FIDO | Home</title>
     <link href="css/tailwind.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
 
@@ -500,7 +500,12 @@
             try {
                 const res = await fetch(`${API_URL}/data`);
                 const data = await res.json();
-                localStorage.setItem('fido_data_cache', JSON.stringify(data));
+                try {
+                    localStorage.setItem('fido_data_cache', JSON.stringify(data));
+                } catch (e) {
+                    console.warn("Storage quota exceeded, skipping cache update.");
+                    localStorage.removeItem('fido_data_cache'); // Clear potentially stale/large cache
+                }
                 globalProducts = data.products || [];
                 
                 if (data.settings.logo) {
