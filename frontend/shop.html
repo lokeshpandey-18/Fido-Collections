@@ -339,16 +339,23 @@
             window.location.href = 'checkout.html';
         }
 
-        function updateAuthUI() {
+                function updateAuthUI() {
             const userOptions = document.getElementById('user-options');
+            const userEmail = localStorage.getItem('currentUserEmail');
             if (localStorage.getItem('isLoggedIn') === 'true') {
-                userOptions.innerHTML = `<a href="orders.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">📦 My Orders</a><button onclick="handleSignOut()" class="w-full text-left block px-4 py-3 text-[11px] font-bold uppercase text-red-600 hover:bg-red-50 border-t border-gray-50 cursor-pointer bg-transparent">Sign Out</button>`;
+                userOptions.innerHTML = `
+                    <div class="px-4 py-2 border-b border-gray-50 mb-1">
+                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0">Logged in as</p>
+                        <p class="text-[10px] font-bold text-black truncate lowercase">${userEmail || 'User'}</p>
+                    </div>
+                    <a href="orders.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">📦 My Orders</a>
+                    <button onclick="handleSignOut()" class="w-full text-left block px-4 py-3 text-[11px] font-bold uppercase text-red-600 hover:bg-red-50 border-t border-gray-50 bg-transparent cursor-pointer">Sign Out</button>`;
             } else {
                 userOptions.innerHTML = `<a href="login.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">🔑 Sign In</a>`;
             }
         }
 
-        function handleSignOut() { localStorage.removeItem('isLoggedIn'); localStorage.removeItem('userEmail'); localStorage.removeItem('currentUserEmail'); localStorage.removeItem('userRole'); window.location.reload(); }
+                function handleSignOut() { localStorage.clear(); window.location.reload(); }
 
         function toggleUserMenu() {
             const dropdown = document.getElementById('user-dropdown');
