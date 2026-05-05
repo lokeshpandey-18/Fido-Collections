@@ -409,38 +409,6 @@
                 renderShop();
             } catch (err) { if (!globalProducts.length) { document.getElementById('shop-grid').innerHTML = '<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Failed to connect to backend server.</p>'; } }
         };
-
-                let updated = false;
-                cart = cart.filter(item => {
-                    const realProduct = globalProducts.find(p => p.id == item.id);
-                    if (!realProduct || realProduct.qty <= 0) { updated = true; return false; }
-                    if (item.price !== realProduct.price) { item.price = realProduct.price; updated = true; }
-                    if (item.qty > realProduct.qty) { item.qty = realProduct.qty; updated = true; }
-                    return true;
-                });
-                if (updated) {
-                    await saveCart();
-                    updateUI();
-                }
-
-                if (globalSettings.heroBanner) {
-                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(${globalSettings.heroBanner})`;
-                }
-                
-                if (globalSettings.logo) {
-                    const logoImg = document.getElementById('main-logo-img');
-                    if(logoImg) {
-                        logoImg.src = globalSettings.logo;
-                        logoImg.classList.remove('hidden');
-                    }
-                }
-                
-                renderShop();
-            } catch (err) {
-                console.error("Failed to load data", err);
-                document.getElementById('shop-grid').innerHTML = `<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Failed to connect to backend server.</p>`;
-            }
-        };
     </script>
     <script src="toast.js"></script>
 </body>
