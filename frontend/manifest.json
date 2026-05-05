@@ -1,46 +1,62 @@
 {
+  "id": "fido-collections-pwa",
   "name": "FIDO Collections",
   "short_name": "FIDO",
   "description": "Discover premium fashion collections at FIDO. Shop the latest Summer Special Kurtis with flat 50% off. Fast delivery and premium quality guaranteed.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "lang": "en-US",
+  "orientation": "portrait",
+  "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#000000",
-  "categories": ["shopping", "fashion"],
+  "categories": ["shopping", "fashion", "lifestyle"],
   "shortcuts": [
     {
-      "name": "Shop All",
-      "url": "./shop.html",
-      "icons": [{ "src": "assets/icon.png", "sizes": "192x192" }]
+      "name": "Explore Collection",
+      "url": "/shop.html",
+      "icons": [{ "src": "/assets/icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "My Orders",
+      "url": "/orders.html",
+      "icons": [{ "src": "/assets/icon.png", "sizes": "192x192" }]
     }
   ],
   "screenshots": [
     {
-      "src": "assets/icon.png",
+      "src": "/assets/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Home Page"
+      "label": "FIDO Fashion Home"
     },
     {
-      "src": "assets/icon.png",
+      "src": "/assets/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Shop"
+      "label": "FIDO Fashion Mobile"
     }
   ],
   "icons": [
     {
-      "src": "assets/icon.png",
+      "src": "/assets/icon.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "assets/icon.png",
+      "src": "/assets/icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
