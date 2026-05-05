@@ -95,10 +95,38 @@
                             <input type="number" id="p-qty-input" placeholder="QTY" class="border p-3 rounded-lg text-sm font-black outline-none focus:border-black">
                         </div>
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                            <input type="text" id="p-color-1" placeholder="COLOR 1" class="border p-2 rounded-lg text-[10px] font-bold uppercase outline-none focus:border-black">
-                            <input type="text" id="p-color-2" placeholder="COLOR 2" class="border p-2 rounded-lg text-[10px] font-bold uppercase outline-none focus:border-black">
-                            <input type="text" id="p-color-3" placeholder="COLOR 3" class="border p-2 rounded-lg text-[10px] font-bold uppercase outline-none focus:border-black">
-                            <input type="text" id="p-color-4" placeholder="COLOR 4" class="border p-2 rounded-lg text-[10px] font-bold uppercase outline-none focus:border-black">
+                            <div class="space-y-2 border p-2 rounded-lg bg-gray-50/50">
+                                <input type="text" id="p-color-1" placeholder="COLOR 1" class="w-full border-0 bg-transparent p-1 text-[10px] font-bold uppercase outline-none focus:ring-0">
+                                <div class="flex items-center justify-between gap-2 border-t pt-2">
+                                    <input type="file" id="p-color-img-1" class="hidden" accept="image/*" onchange="previewColorImg(event, 1)">
+                                    <button onclick="document.getElementById('p-color-img-1').click()" class="text-[8px] font-bold uppercase bg-white border border-gray-200 px-2 py-1 rounded shadow-sm cursor-pointer">📷 PHOTO</button>
+                                    <img id="color-preview-1" class="w-6 h-6 object-cover rounded hidden border border-black/10">
+                                </div>
+                            </div>
+                            <div class="space-y-2 border p-2 rounded-lg bg-gray-50/50">
+                                <input type="text" id="p-color-2" placeholder="COLOR 2" class="w-full border-0 bg-transparent p-1 text-[10px] font-bold uppercase outline-none focus:ring-0">
+                                <div class="flex items-center justify-between gap-2 border-t pt-2">
+                                    <input type="file" id="p-color-img-2" class="hidden" accept="image/*" onchange="previewColorImg(event, 2)">
+                                    <button onclick="document.getElementById('p-color-img-2').click()" class="text-[8px] font-bold uppercase bg-white border border-gray-200 px-2 py-1 rounded shadow-sm cursor-pointer">📷 PHOTO</button>
+                                    <img id="color-preview-2" class="w-6 h-6 object-cover rounded hidden border border-black/10">
+                                </div>
+                            </div>
+                            <div class="space-y-2 border p-2 rounded-lg bg-gray-50/50">
+                                <input type="text" id="p-color-3" placeholder="COLOR 3" class="w-full border-0 bg-transparent p-1 text-[10px] font-bold uppercase outline-none focus:ring-0">
+                                <div class="flex items-center justify-between gap-2 border-t pt-2">
+                                    <input type="file" id="p-color-img-3" class="hidden" accept="image/*" onchange="previewColorImg(event, 3)">
+                                    <button onclick="document.getElementById('p-color-img-3').click()" class="text-[8px] font-bold uppercase bg-white border border-gray-200 px-2 py-1 rounded shadow-sm cursor-pointer">📷 PHOTO</button>
+                                    <img id="color-preview-3" class="w-6 h-6 object-cover rounded hidden border border-black/10">
+                                </div>
+                            </div>
+                            <div class="space-y-2 border p-2 rounded-lg bg-gray-50/50">
+                                <input type="text" id="p-color-4" placeholder="COLOR 4" class="w-full border-0 bg-transparent p-1 text-[10px] font-bold uppercase outline-none focus:ring-0">
+                                <div class="flex items-center justify-between gap-2 border-t pt-2">
+                                    <input type="file" id="p-color-img-4" class="hidden" accept="image/*" onchange="previewColorImg(event, 4)">
+                                    <button onclick="document.getElementById('p-color-img-4').click()" class="text-[8px] font-bold uppercase bg-white border border-gray-200 px-2 py-1 rounded shadow-sm cursor-pointer">📷 PHOTO</button>
+                                    <img id="color-preview-4" class="w-6 h-6 object-cover rounded hidden border border-black/10">
+                                </div>
+                            </div>
                         </div>
                         <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
                             <input type="checkbox" id="p-exclusive" class="w-4 h-4 accent-black cursor-pointer">
@@ -176,6 +204,7 @@
 
     <script>
         let photo1 = ""; let photo2 = ""; let heroPhoto = ""; let logoPhoto = "";
+        let colorPhotos = { 1: "", 2: "", 3: "", 4: "" };
         const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
             ? 'http://localhost:5000/api' 
             : (window.location.origin.includes('onrender.com') ? '/api' : 'https://fido-collections.onrender.com/api');
@@ -318,18 +347,32 @@
             }
         }
 
+        async function previewColorImg(event, num) {
+            const file = event.target.files[0];
+            if (file) {
+                const converted = await processImage(file);
+                colorPhotos[num] = converted;
+                const out = document.getElementById(`color-preview-${num}`);
+                out.src = converted; out.classList.remove('hidden');
+            }
+        }
+
         async function publishProduct() {
             const name = document.getElementById('p-name-input').value;
             const price = document.getElementById('p-price-input').value;
             const qty = document.getElementById('p-qty-input').value;
             if(!name || !price || !photo1 || !qty) return showToast("Fill all details!");
             
-            const colors = [
-                document.getElementById('p-color-1').value,
-                document.getElementById('p-color-2').value,
-                document.getElementById('p-color-3').value,
-                document.getElementById('p-color-4').value
-            ].filter(c => c.trim() !== "");
+            const colors = [];
+            const colorImages = {};
+
+            for(let i=1; i<=4; i++) {
+                const cName = document.getElementById(`p-color-${i}`).value.trim();
+                if(cName) {
+                    colors.push(cName);
+                    if(colorPhotos[i]) colorImages[cName] = colorPhotos[i];
+                }
+            }
 
             const product = { 
                 name, 
@@ -337,12 +380,34 @@
                 price: parseInt(price), 
                 qty: parseInt(qty), 
                 colors, 
+                colorImages,
                 image: photo1, 
                 imageSide: photo2, 
                 isExclusive: document.getElementById('p-exclusive').checked 
             };
             await fetch(`${API_URL}/products`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(product) });
-            showToast("Published! ✅"); refreshAll();
+            showToast("Published! ✅"); 
+            resetForm();
+            refreshAll();
+        }
+
+        function resetForm() {
+            document.getElementById('p-name-input').value = "";
+            document.getElementById('p-price-input').value = "";
+            document.getElementById('p-qty-input').value = "";
+            document.getElementById('p-desc-input').value = "";
+            document.getElementById('p-exclusive').checked = false;
+            photo1 = ""; photo2 = "";
+            colorPhotos = { 1: "", 2: "", 3: "", 4: "" };
+            document.getElementById('preview-1').style.display = "none";
+            document.getElementById('preview-2').style.display = "none";
+            for(let i=1; i<=4; i++) {
+                document.getElementById(`p-color-${i}`).value = "";
+                document.getElementById(`color-preview-${i}`).classList.add('hidden');
+                document.getElementById(`p-color-img-${i}`).value = "";
+            }
+            document.getElementById('p-image-1').value = "";
+            document.getElementById('p-image-2').value = "";
         }
 
         function loadInventory() {
@@ -352,11 +417,20 @@
                     <td class="px-6 py-4 flex items-center gap-3"><img src="${p.image}" class="w-10 h-12 object-cover rounded"><span>${p.name}</span></td>
                     <td class="px-6 py-4 text-center"><input type="number" id="price-${p.id}" value="${p.price}" class="w-16 border rounded text-center p-1 font-bold"></td>
                     <td class="px-6 py-4 text-center">
-                        <div class="grid grid-cols-2 gap-1">
-                            <input type="text" id="color1-${p.id}" value="${p.colors ? (p.colors[0] || '') : (p.color || '')}" class="w-14 border rounded text-center p-0.5 text-[8px] uppercase font-bold">
-                            <input type="text" id="color2-${p.id}" value="${p.colors ? (p.colors[1] || '') : ''}" class="w-14 border rounded text-center p-0.5 text-[8px] uppercase font-bold">
-                            <input type="text" id="color3-${p.id}" value="${p.colors ? (p.colors[2] || '') : ''}" class="w-14 border rounded text-center p-0.5 text-[8px] uppercase font-bold">
-                            <input type="text" id="color4-${p.id}" value="${p.colors ? (p.colors[3] || '') : ''}" class="w-14 border rounded text-center p-0.5 text-[8px] uppercase font-bold">
+                        <div class="grid grid-cols-1 gap-2">
+                            ${[1,2,3,4].map(num => {
+                                const colorName = p.colors ? (p.colors[num-1] || '') : (num === 1 ? (p.color || '') : '');
+                                const colorImg = p.colorImages ? p.colorImages[colorName] : '';
+                                return `
+                                <div class="flex items-center gap-1 border-b border-gray-50 pb-1">
+                                    <input type="text" id="color${num}-${p.id}" value="${colorName}" class="w-14 border rounded text-[8px] uppercase font-bold p-0.5">
+                                    <div class="relative group">
+                                        <input type="file" id="color-file-${num}-${p.id}" class="hidden" onchange="updateColorPhoto(${p.id}, ${num}, this)">
+                                        <button onclick="document.getElementById('color-file-${num}-${p.id}').click()" class="text-[7px] bg-gray-100 p-0.5 rounded cursor-pointer">📷</button>
+                                        <img id="color-img-preview-${num}-${p.id}" src="${colorImg || ''}" class="w-4 h-4 object-cover rounded ${colorImg ? '' : 'hidden'} border border-black/10">
+                                    </div>
+                                </div>`;
+                            }).join('')}
                         </div>
                     </td>
                     <td class="px-6 py-4 text-center"><input type="number" id="qty-${p.id}" value="${p.qty}" class="w-12 border rounded text-center p-1 font-bold"></td>
@@ -368,20 +442,40 @@
                 </tr>`).join('');
         }
 
+        async function updateColorPhoto(id, num, input) {
+            const file = input.files[0];
+            if(file) {
+                const converted = await processImage(file);
+                const preview = document.getElementById(`color-img-preview-${num}-${id}`);
+                preview.src = converted; preview.classList.remove('hidden');
+                // Store temporarily on the img element for updateStock to find
+                preview.dataset.newPhoto = converted;
+            }
+        }
+
         async function updateStock(id) {
             const p = parseInt(document.getElementById(`price-${id}`).value);
             const q = parseInt(document.getElementById(`qty-${id}`).value);
-            const colors = [
-                document.getElementById(`color1-${id}`).value,
-                document.getElementById(`color2-${id}`).value,
-                document.getElementById(`color3-${id}`).value,
-                document.getElementById(`color4-${id}`).value
-            ].filter(c => c.trim() !== "");
+            
+            const product = globalData.products.find(x => x.id === id);
+            const newColors = [];
+            const newColorImages = {};
+
+            for(let i=1; i<=4; i++) {
+                const cName = document.getElementById(`color${i}-${id}`).value.trim();
+                if(cName) {
+                    newColors.push(cName);
+                    const preview = document.getElementById(`color-img-preview-${i}-${id}`);
+                    // Use new photo if uploaded, otherwise keep existing
+                    const photo = preview.dataset.newPhoto || (product.colorImages ? product.colorImages[cName] : "");
+                    if(photo) newColorImages[cName] = photo;
+                }
+            }
 
             await fetch(`${API_URL}/products/${id}`, { 
                 method: 'PUT', 
                 headers:{'Content-Type':'application/json'}, 
-                body: JSON.stringify({ price: p, qty: q, colors: colors }) 
+                body: JSON.stringify({ price: p, qty: q, colors: newColors, colorImages: newColorImages }) 
             });
             showToast("Updated! ✅"); refreshAll();
         }

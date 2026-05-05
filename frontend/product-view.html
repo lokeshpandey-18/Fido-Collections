@@ -297,6 +297,7 @@
     let cart = [];
     let currentQty = 1;
     let lastCartUpdate = 0; // Timestamp of last local change
+    let productSwiper = null;
 
     function getUserId() {
         let id = localStorage.getItem('currentUserEmail');
@@ -405,19 +406,28 @@
             tagContainer.innerHTML = `<div class="stock-tag tag-low">ONLY ${p.qty} LEFT!</div>`;
         }
 
-        const wrapper = document.getElementById('image-wrapper');
-        let imgHTML = `<div class="swiper-slide aspect-[3/4]"><img src="${p.image}" loading="lazy" class="w-full h-full object-cover"></div>`;
-        if(p.imageSide) imgHTML += `<div class="swiper-slide aspect-[3/4]"><img src="${p.imageSide}" class="w-full h-full object-cover"></div>`;
-        wrapper.innerHTML = imgHTML;
-
-        new Swiper(".mySwiper", {
-            loop: true,
-            pagination: { el: ".swiper-pagination", clickable: true },
-            navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
-        });
+        const imgs = [p.image];
+        if(p.imageSide) imgs.push(p.imageSide);
+        initSwiper(imgs);
 
         // Initialize Reviews
         renderReviews();
+    }
+
+    function initSwiper(images) {
+        const wrapper = document.getElementById('image-wrapper');
+        wrapper.innerHTML = images.map(img => `
+            <div class="swiper-slide aspect-[3/4]">
+                <img src="${img}" loading="lazy" class="w-full h-full object-cover">
+            </div>
+        `).join('');
+        
+        if (productSwiper) productSwiper.destroy(true, true);
+        productSwiper = new Swiper(".mySwiper", {
+            loop: images.length > 1,
+            pagination: { el: ".swiper-pagination", clickable: true },
+            navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+        });
     }
 
     async function fetchLatestData() {
@@ -487,6 +497,18 @@
         el.classList.add('border-black', 'scale-110');
         document.getElementById('selected-color-input').value = color;
         
+        // Update image if color-specific image exists
+        if (currentProduct && currentProduct.colorImages && currentProduct.colorImages[color]) {
+            const colorImgs = [currentProduct.colorImages[color]];
+            if (currentProduct.imageSide) colorImgs.push(currentProduct.imageSide);
+            initSwiper(colorImgs);
+        } else if (currentProduct) {
+            // Revert to original images
+            const defaultImgs = [currentProduct.image];
+            if (currentProduct.imageSide) defaultImgs.push(currentProduct.imageSide);
+            initSwiper(defaultImgs);
+        }
+
         // Limit quantity to 1 for colors as requested
         currentQty = 1;
         document.getElementById('qty-value').innerText = currentQty;
