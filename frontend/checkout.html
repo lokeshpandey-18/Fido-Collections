@@ -406,7 +406,7 @@
                 });
 
                 if (res.ok) {
-                    localStorage.removeItem('walusha_cart');
+                    // Cart cleared on server
                     try {
                         await fetch(`${API_URL}/carts/${getUserId()}`, {
                             method: 'POST',
