@@ -282,51 +282,65 @@
         }
 
         async function fetchLatestData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            if (!productId) return;
+
+            // 1. Immediate Render from Cache
             const cachedData = localStorage.getItem('fido_data_cache');
             if (cachedData) {
                 try {
                     const data = JSON.parse(cachedData);
-                    const products = data.products || [];
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const productId = urlParams.get('id');
-                    currentProduct = productId ? products.find(p => p.id == productId) : products[products.length - 1];
-                    
+                    currentProduct = data.products?.find(p => p.id == productId);
                     if (currentProduct) {
                         loadProductDetails();
                         if (data.settings) {
-                            if (data.settings.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + data.settings.heroBanner + ')';
-                            if (data.settings.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = data.settings.logo; logoImg.classList.remove('hidden'); } }
+                            applySettings(data.settings);
                         }
                     }
                 } catch(e) {}
             }
 
+            // 2. Background update for the specific product and settings
             try {
-                const res = await fetch(API_URL + '/data');
-                const data = await res.json();
-                localStorage.setItem('fido_data_cache', JSON.stringify(data));
-                const products = data.products || [];
-                const urlParams = new URLSearchParams(window.location.search);
-                const productId = urlParams.get('id');
+                // Parallel fetch for speed
+                const [pRes, sRes] = await Promise.all([
+                    fetch(`${API_URL}/products/${productId}`),
+                    fetch(`${API_URL}/settings`)
+                ]);
 
-                currentProduct = productId ? products.find(p => p.id == productId) : products[products.length - 1];
+                const [freshProduct, freshSettings] = await Promise.all([
+                    pRes.json(),
+                    sRes.json()
+                ]);
 
-                let updated = false;
-                cart = cart.filter(item => {
-                    const realProduct = products.find(p => p.id == item.id);
-                    if (!realProduct || realProduct.qty <= 0) { updated = true; return false; }
-                    if (item.price !== realProduct.price) { item.price = realProduct.price; updated = true; }
-                    if (item.qty > realProduct.qty) { item.qty = realProduct.qty; updated = true; }
-                    return true;
-                });
-                if (updated) { await saveCart(); updateUI(); }
-                
-                if (currentProduct) {
-                    loadProductDetails();
+                if (freshProduct && freshProduct.id) {
+                    // Update cache partially if we have the full cache
+                    if (cachedData) {
+                        const data = JSON.parse(cachedData);
+                        const idx = data.products.findIndex(p => p.id == freshProduct.id);
+                        if (idx > -1) {
+                            data.products[idx] = freshProduct;
+                            data.settings = freshSettings;
+                            localStorage.setItem('fido_data_cache', JSON.stringify(data));
+                        }
+                    }
+
+                    // Re-render if stock or price changed
+                    if (!currentProduct || currentProduct.qty !== freshProduct.qty || currentProduct.price !== freshProduct.price) {
+                        currentProduct = freshProduct;
+                        loadProductDetails();
+                    }
                 }
+                applySettings(freshSettings);
             } catch (err) {
-                console.error("Failed to load data", err);
+                console.error("Failed to load fresh data", err);
             }
+        }
+
+        function applySettings(s) {
+            if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + s.heroBanner + ')';
+            if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = s.logo; logoImg.classList.remove('hidden'); } }
         }
 
         function changeQty(val) {

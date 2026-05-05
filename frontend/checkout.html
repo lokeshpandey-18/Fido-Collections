@@ -25,7 +25,6 @@
         .payment-option { transition: all 0.3s ease; border: 2px solid #e5e7eb; cursor: pointer; }
         .payment-radio:checked + .payment-option { border-color: black; background-color: #f9f9f9; }
 
-        /* Fake Gateway Styles */
         #fake-gateway { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 999; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
         .gateway-box { background: white; width: 100%; max-width: 350px; border-radius: 24px; overflow: hidden; animation: slideUp 0.4s ease; }
         @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -176,7 +175,7 @@
         let subtotal = 0;
         let deliveryCost = 0;
         let currentOrderData = null;
-        let globalPincodes = {};
+        let globalProducts = [];
 
         function getUserId() {
             let id = localStorage.getItem('currentUserEmail');
@@ -195,74 +194,71 @@
                 const res = await fetch(`${API_URL}/carts/${getUserId()}`);
                 cart = await res.json() || [];
 
+                if (globalProducts.length === 0) {
+                    const cached = localStorage.getItem('fido_data_cache');
+                    if (cached) globalProducts = JSON.parse(cached).products || [];
+                }
+
                 let updated = false;
                 cart = cart.filter(item => {
                     const realProduct = globalProducts.find(p => p.id === item.id);
-                    if (!realProduct || realProduct.qty <= 0) {
-                        updated = true;
-                        return false;
-                    }
-                    if (item.price !== realProduct.price) {
-                        item.price = realProduct.price;
-                        updated = true;
-                    }
-                    if (item.qty > realProduct.qty) {
-                        item.qty = realProduct.qty;
-                        updated = true;
-                    }
+                    if (!realProduct || realProduct.qty <= 0) { updated = true; return false; }
+                    if (item.price !== realProduct.price) { item.price = realProduct.price; updated = true; }
+                    if (item.qty > realProduct.qty) { item.qty = realProduct.qty; updated = true; }
                     return true;
                 });
 
                 if (updated) {
-                    await fetch(`${API_URL}/carts/${getUserId()}`, {
+                    fetch(`${API_URL}/carts/${getUserId()}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(cart)
                     });
-                    showToast("Your cart was updated based on current stock and prices.");
                 }
-
                 renderSummary();
-            } catch (err) {
-                console.error("Failed to load cart", err);
-            }
+            } catch (err) { console.error("Cart load error", err); }
         }
 
-        let globalProducts = [];
         async function fetchGlobalData() {
-            try {
-                const res = await fetch(`${API_URL}/data`);
-                const data = await res.json();
-                globalPincodes = data.pincodes || {};
+            const cached = localStorage.getItem('fido_data_cache');
+            if (cached) {
+                const data = JSON.parse(cached);
                 globalProducts = data.products || [];
-                
-                if (data.settings && data.settings.logo) {
-                    const logoImg = document.getElementById('main-logo-img');
-                    if(logoImg) {
-                        logoImg.src = data.settings.logo;
-                        logoImg.classList.remove('hidden');
-                    }
-                }
-            } catch (err) {
-                console.error("Failed to fetch data:", err);
+                if (data.settings) applySettings(data.settings);
+            }
+            try {
+                const [pRes, sRes] = await Promise.all([
+                    fetch(`${API_URL}/products`),
+                    fetch(`${API_URL}/settings`)
+                ]);
+                globalProducts = await pRes.json();
+                applySettings(await sRes.json());
+            } catch (err) { console.error("Data fetch error", err); }
+        }
+
+        function applySettings(s) {
+            if (s.logo) {
+                const logoImg = document.getElementById('main-logo-img');
+                if(logoImg) { logoImg.src = s.logo; logoImg.classList.remove('hidden'); }
             }
         }
 
-        function validatePincode(val) {
+        async function validatePincode(val) {
             val = val.replace(/[^0-9]/g, ''); 
             document.getElementById('cust-pincode').value = val;
             const msg = document.getElementById('pincode-msg');
             const btn = document.getElementById('place-order-btn');
-            const codContainer = document.getElementById('cod-container');
-            const codBlockMsg = document.getElementById('cod-block-msg');
-            const onlineContainer = document.getElementById('online-container');
-            const onlineBlockMsg = document.getElementById('online-block-msg');
             
             if(val.length === 6) {
-                const pinInfo = globalPincodes[val];
-                if(pinInfo) {
+                msg.innerText = "Checking availability...";
+                msg.className = "text-[9px] mt-1 font-bold uppercase text-gray-500 animate-pulse";
+                try {
+                    const res = await fetch(`${API_URL}/pincodes/${val}`);
+                    if (!res.ok) throw new Error();
+                    const pinInfo = await res.json();
+                    
                     if(pinInfo.blocked) {
-                        msg.innerText = "❌ Not Deliverable in your area.";
+                        msg.innerText = "❌ Not Deliverable.";
                         msg.className = "text-[9px] mt-1 font-bold uppercase text-red-600";
                         btn.disabled = true;
                     } else {
@@ -271,50 +267,29 @@
                         msg.className = "text-[9px] mt-1 font-bold uppercase text-green-600";
                         btn.disabled = false;
                         
-                        if(pinInfo.codBlocked) {
-                            codContainer.classList.add('hidden');
-                            codBlockMsg.classList.remove('hidden');
-                            document.getElementById('pay-online').checked = true;
-                        } else {
-                            codContainer.classList.remove('hidden');
-                            codBlockMsg.classList.add('hidden');
-                        }
+                        const codC = document.getElementById('cod-container');
+                        const codM = document.getElementById('cod-block-msg');
+                        const onC = document.getElementById('online-container');
+                        const onM = document.getElementById('online-block-msg');
 
-                        if(pinInfo.onlineBlocked) {
-                            onlineContainer.classList.add('hidden');
-                            onlineBlockMsg.classList.remove('hidden');
-                            document.getElementById('pay-cod').checked = true;
-                        } else {
-                            onlineContainer.classList.remove('hidden');
-                            onlineBlockMsg.classList.add('hidden');
-                        }
+                        if(pinInfo.codBlocked) { codC.classList.add('hidden'); codM.classList.remove('hidden'); document.getElementById('pay-online').checked = true; }
+                        else { codC.classList.remove('hidden'); codM.classList.add('hidden'); }
 
-                        // Check if both are blocked
-                        if(pinInfo.codBlocked && pinInfo.onlineBlocked) {
-                            btn.disabled = true;
-                            msg.innerText = "❌ No payment methods available for this pincode.";
-                            msg.className = "text-[9px] mt-1 font-bold uppercase text-red-600";
-                        }
+                        if(pinInfo.onlineBlocked) { onC.classList.add('hidden'); onM.classList.remove('hidden'); document.getElementById('pay-cod').checked = true; }
+                        else { onC.classList.remove('hidden'); onM.classList.add('hidden'); }
                     }
-                } else {
-                    msg.innerText = "❌ We don't ship to this pincode yet.";
+                } catch (err) {
+                    msg.innerText = "❌ Not Deliverable here.";
                     msg.className = "text-[9px] mt-1 font-bold uppercase text-red-600";
                     btn.disabled = true;
                 }
-            } else {
-                btn.disabled = true;
-                msg.innerText = "";
-            }
+            } else { btn.disabled = true; msg.innerText = ""; }
             updateTotals();
         }
 
         function renderSummary() {
             const container = document.getElementById('summary-items');
-            if(!cart || cart.length === 0) { 
-                showToast("Your cart is empty!");
-                window.location.href = 'shop.html'; 
-                return; 
-            }
+            if(!cart || cart.length === 0) { window.location.href = 'shop.html'; return; }
             container.innerHTML = cart.map(item => `
                 <div class="flex justify-between items-center text-[10px] mb-4 bg-white/30 p-2 rounded-lg border border-white/50">
                     <div class="flex items-center gap-3">
@@ -345,21 +320,14 @@
             const paymentMethod = document.querySelector('input[name="payMethod"]:checked').value;
 
             if(!name || !pincode || !phone || !address) { showToast("Fill all details!"); return; }
-            
-            // Prevent multiple clicks
             const btn = document.getElementById('place-order-btn');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = "Processing Order...";
-            }
+            if (btn) { btn.disabled = true; btn.innerText = "Processing..."; }
             currentOrderData = { name, pincode, phone, address, total: subtotal + deliveryCost };
 
             if(paymentMethod === "Online") {
                 document.getElementById('fake-gateway').style.display = 'flex';
                 document.getElementById('gw-amt').innerText = "Rs. " + currentOrderData.total;
-            } else {
-                processFinalOrder("COD");
-            }
+            } else { processFinalOrder("COD"); }
         }
 
         function startFakePay(app) {
@@ -379,11 +347,7 @@
 
         async function processFinalOrder(method) {
             const userEmail = localStorage.getItem('currentUserEmail');
-            if (!userEmail) {
-                showToast("Please login to place an order.");
-                window.location.href = 'login.html';
-                return;
-            }
+            if (!userEmail) { window.location.href = 'login.html'; return; }
 
             const orderPayload = {
                 userEmail: userEmail,
@@ -406,23 +370,11 @@
                 });
 
                 if (res.ok) {
-                    // Cart cleared on server
-                    try {
-                        await fetch(`${API_URL}/carts/${getUserId()}`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify([])
-                        });
-                    } catch(e) {}
+                    await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([]) });
                     showToast("Order Placed! ✅");
                     window.location.href = 'orders.html';
-                } else {
-                    showToast("Failed to place order.");
-                }
-            } catch (err) {
-                console.error("Order error:", err);
-                showToast("Error placing order.");
-            }
+                } else { showToast("Failed to place order."); }
+            } catch (err) { showToast("Error placing order."); }
         }
 
         window.onload = async () => {

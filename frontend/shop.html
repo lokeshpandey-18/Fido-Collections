@@ -377,38 +377,49 @@
 
                 window.onload = async () => {
             updateAuthUI();
+            
+            // 1. Instant Render from Cache
             const cachedData = localStorage.getItem('fido_data_cache');
             if (cachedData) {
                 try {
                     const data = JSON.parse(cachedData);
                     globalProducts = data.products || [];
                     globalSettings = data.settings || {};
-                    if (globalSettings.heroBanner) { document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + globalSettings.heroBanner + ')'; }
-                    if (globalSettings.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = globalSettings.logo; logoImg.classList.remove('hidden'); } }
+                    applySettings(globalSettings);
                     renderShop();
                 } catch(e) {}
             }
-            await fetchCart();
+
+            // 2. Parallel Background Fetch
             try {
-                const res = await fetch(API_URL + '/data');
-                const data = await res.json();
-                localStorage.setItem('fido_data_cache', JSON.stringify(data));
-                globalProducts = data.products || [];
-                globalSettings = data.settings || {};
-                let updated = false;
-                cart = cart.filter(item => {
-                    const realProduct = globalProducts.find(p => p.id == item.id);
-                    if (!realProduct || realProduct.qty <= 0) { updated = true; return false; }
-                    if (item.price !== realProduct.price) { item.price = realProduct.price; updated = true; }
-                    if (item.qty > realProduct.qty) { item.qty = realProduct.qty; updated = true; }
-                    return true;
-                });
-                if (updated) { await saveCart(); updateUI(); }
-                if (globalSettings.heroBanner) { document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + globalSettings.heroBanner + ')'; }
-                if (globalSettings.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = globalSettings.logo; logoImg.classList.remove('hidden'); } }
+                const [pRes, sRes, cRes] = await Promise.all([
+                    fetch(`${API_URL}/products`),
+                    fetch(`${API_URL}/settings`),
+                    fetch(`${API_URL}/carts/${getUserId()}`)
+                ]);
+
+                globalProducts = await pRes.json();
+                globalSettings = await sRes.json();
+                cart = await cRes.json() || [];
+
+                // Update Cache
+                localStorage.setItem('fido_data_cache', JSON.stringify({ products: globalProducts, settings: globalSettings }));
+                
+                applySettings(globalSettings);
                 renderShop();
-            } catch (err) { if (!globalProducts.length) { document.getElementById('shop-grid').innerHTML = '<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Failed to connect to backend server.</p>'; } }
+                updateUI();
+            } catch (err) {
+                console.error("Fetch error", err);
+                if (!globalProducts.length) {
+                    document.getElementById('shop-grid').innerHTML = '<p class="col-span-full text-center text-red-500 py-20 uppercase tracking-widest text-xs font-bold">Offline or Connection Error</p>';
+                }
+            }
         };
+
+        function applySettings(s) {
+            if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + s.heroBanner + ')';
+            if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = s.logo; logoImg.classList.remove('hidden'); } }
+        }
     </script>
     <script src="toast.js"></script>
 </body>

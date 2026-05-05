@@ -25,7 +25,16 @@ const DEFAULT_DATA = {
     carts: {}
 };
 
+let serverCache = null;
+let lastCacheUpdate = 0;
+const CACHE_DURATION = 60000; // 60 seconds
+
 async function readData() {
+    // Check if cache is valid
+    if (serverCache && (Date.now() - lastCacheUpdate < CACHE_DURATION)) {
+        return serverCache;
+    }
+
     const { data, error } = await supabase
         .from('global_state')
         .select('data')
@@ -34,17 +43,25 @@ async function readData() {
     
     if (error || !data) {
         if (error && error.code === 'PGRST116') {
-            // Row not found, create it
             await writeData(DEFAULT_DATA);
+            serverCache = DEFAULT_DATA;
+            lastCacheUpdate = Date.now();
             return DEFAULT_DATA;
         }
         console.error("Error reading from Supabase:", error);
-        return DEFAULT_DATA; // Fallback to avoid crashes
+        return serverCache || DEFAULT_DATA;
     }
-    return data.data || DEFAULT_DATA;
+
+    serverCache = data.data || DEFAULT_DATA;
+    lastCacheUpdate = Date.now();
+    return serverCache;
 }
 
 async function writeData(jsonData) {
+    // Update cache immediately for responsiveness
+    serverCache = jsonData;
+    lastCacheUpdate = Date.now();
+
     const { error } = await supabase
         .from('global_state')
         .upsert({ id: 'main', data: jsonData });
@@ -76,6 +93,16 @@ app.get('/api/data', async (req, res) => {
 app.get('/api/products', async (req, res) => {
     const data = await readData();
     res.json(data.products.reverse());
+});
+
+app.get('/api/products/:id', async (req, res) => {
+    const data = await readData();
+    const product = data.products.find(p => p.id == req.params.id);
+    if (product) {
+        res.json(product);
+    } else {
+        res.status(404).json({ message: "Product not found" });
+    }
 });
 
 app.post('/api/products', async (req, res) => {
@@ -166,6 +193,16 @@ app.put('/api/orders/:id', async (req, res) => {
 // =========================
 // PINCODES ENDPOINTS
 // =========================
+app.get('/api/pincodes/:pin', async (req, res) => {
+    const data = await readData();
+    const pinInfo = data.pincodes[req.params.pin];
+    if (pinInfo) {
+        res.json(pinInfo);
+    } else {
+        res.status(404).json({ message: "Pincode not found" });
+    }
+});
+
 app.post('/api/pincodes', async (req, res) => {
     const data = await readData();
     data.pincodes = { ...data.pincodes, ...req.body };
@@ -183,6 +220,11 @@ app.delete('/api/pincodes/:pin', async (req, res) => {
 // =========================
 // SETTINGS ENDPOINTS
 // =========================
+app.get('/api/settings', async (req, res) => {
+    const data = await readData();
+    res.json(data.settings || {});
+});
+
 app.post('/api/settings', async (req, res) => {
     const data = await readData();
     data.settings = { ...data.settings, ...req.body };
