@@ -510,13 +510,17 @@
             if (deferredPrompt) {
                 deferredPrompt.prompt();
                 const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') {
-                    showToast("Installing FIDO App...");
-                }
+                if (outcome === 'accepted') showToast("Installing FIDO App...");
                 deferredPrompt = null;
             } else {
-                // Better fallback message
-                showToast("Use your browser's 'Add to Home Screen' or 'Install' menu option to download the app.");
+                // Check if fido.apk exists by trying to download it
+                const link = document.createElement('a');
+                link.href = 'assets/fido.apk';
+                link.download = 'fido.apk';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast("Starting .apk download (if available) or check browser menu.");
             }
         });
     </script>

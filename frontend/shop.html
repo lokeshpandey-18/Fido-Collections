@@ -240,7 +240,13 @@
                 if (outcome === 'accepted') showToast("Installing FIDO App...");
                 deferredPrompt = null;
             } else {
-                showToast("Use your browser's 'Add to Home Screen' or 'Install' menu option to download the app.");
+                const link = document.createElement('a');
+                link.href = 'assets/fido.apk';
+                link.download = 'fido.apk';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast("Starting .apk download (if available) or check browser menu.");
             }
         });
     </script>
