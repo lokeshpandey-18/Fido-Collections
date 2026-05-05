@@ -198,18 +198,34 @@ app.put('/api/orders/:id', async (req, res) => {
     const data = await readData();
     const index = data.orders.findIndex(o => o.orderId == req.params.id);
     if (index > -1) {
-        data.orders[index] = { ...data.orders[index], ...req.body };
+        const oldOrder = data.orders[index];
+        const newStatus = req.body.status;
         
-        // Handle cancellation: restore stock
-        if (req.body.status === 'Cancelled') {
-            data.orders[index].items.forEach(item => {
-                const pIndex = data.products.findIndex(p => p.id == item.id);
-                if (pIndex > -1) {
-                    data.products[pIndex].qty += (item.qty || 1);
-                }
-            });
+        // Handle cancellation: restore stock only if it's changing TO Cancelled from something else
+        if (newStatus === 'Cancelled' && oldOrder.status !== 'Cancelled') {
+            if (oldOrder.items) {
+                oldOrder.items.forEach(item => {
+                    const pIndex = data.products.findIndex(p => p.id == item.id);
+                    if (pIndex > -1) {
+                        data.products[pIndex].qty += (item.qty || 1);
+                    }
+                });
+            }
         }
         
+        // Handle re-activation: if changing FROM Cancelled back to something else, reduce stock again
+        if (oldOrder.status === 'Cancelled' && newStatus !== 'Cancelled' && newStatus) {
+            if (oldOrder.items) {
+                oldOrder.items.forEach(item => {
+                    const pIndex = data.products.findIndex(p => p.id == item.id);
+                    if (pIndex > -1) {
+                        data.products[pIndex].qty = Math.max(0, data.products[pIndex].qty - (item.qty || 1));
+                    }
+                });
+            }
+        }
+
+        data.orders[index] = { ...oldOrder, ...req.body };
         await writeData(data);
         res.json({ message: "Order updated successfully" });
     } else {
