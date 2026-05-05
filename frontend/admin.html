@@ -137,30 +137,90 @@
                                 <img id="preview-2" class="img-preview !max-h-24 shadow-lg" src="">
                             </div>
                         </div>
-
+                        
                         <!-- Color Specific -->
                         <div class="lg:col-span-2">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                ${[1, 2, 3, 4].map(i => `
+                                <!-- Color 1 -->
                                 <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex flex-col justify-between">
                                     <div class="flex items-center gap-2 mb-3">
                                         <div class="w-1.5 h-4 bg-gray-300 rounded-full"></div>
-                                        <input type="text" id="p-color-${i}" placeholder="COLOR ${i} NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none">
+                                        <input type="text" id="p-color-1" placeholder="COLOR 1 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none">
                                     </div>
                                     <div class="flex items-center gap-3">
                                         <div class="flex gap-1">
-                                            <button onclick="document.getElementById('p-color-img-f-${i}').click()" class="text-[8px] font-black bg-white border border-gray-100 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">F</button>
-                                            <button onclick="document.getElementById('p-color-img-b-${i}').click()" class="text-[8px] font-black bg-white border border-gray-100 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">B</button>
-                                            <input type="file" id="p-color-img-f-${i}" class="hidden" accept="image/*" onchange="previewColorImg(event, ${i}, 'front')">
-                                            <input type="file" id="p-color-img-b-${i}" class="hidden" accept="image/*" onchange="previewColorImg(event, ${i}, 'back')">
+                                            <button onclick="document.getElementById('p-color-img-f-1').click()" class="text-[8px] font-black bg-white border border-gray-100 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">F</button>
+                                            <button onclick="document.getElementById('p-color-img-b-1').click()" class="text-[8px] font-black bg-white border border-gray-100 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">B</button>
+                                            <input type="file" id="p-color-img-f-1" class="hidden" accept="image/*" onchange="previewColorImg(event, 1, 'front')">
+                                            <input type="file" id="p-color-img-b-1" class="hidden" accept="image/*" onchange="previewColorImg(event, 1, 'back')">
                                         </div>
                                         <div class="flex-1 flex gap-1 justify-end">
-                                            <img id="color-preview-f-${i}" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
-                                            <img id="color-preview-b-${i}" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
-                                            <div id="empty-state-${i}" class="text-[7px] text-gray-300 font-black uppercase">No Photos</div>
+                                            <img id="color-preview-f-1" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
+                                            <img id="color-preview-b-1" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
+                                            <div id="empty-state-1" class="text-[7px] text-gray-300 font-black uppercase">No Photos</div>
                                         </div>
                                     </div>
-                                </div>`).join('')}
+                                </div>
+                                <!-- Color 2 -->
+                                <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex flex-col justify-between">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <div class="w-1.5 h-4 bg-gray-300 rounded-full"></div>
+                                        <input type="text" id="p-color-2" placeholder="COLOR 2 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none">
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex gap-1">
+                                            <button onclick="document.getElementById('p-color-img-f-2').click()" class="text-[8px] font-black bg-white border border-gray-200 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">F</button>
+                                            <button onclick="document.getElementById('p-color-img-b-2').click()" class="text-[8px] font-black bg-white border border-gray-200 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">B</button>
+                                            <input type="file" id="p-color-img-f-2" class="hidden" accept="image/*" onchange="previewColorImg(event, 2, 'front')">
+                                            <input type="file" id="p-color-img-b-2" class="hidden" accept="image/*" onchange="previewColorImg(event, 2, 'back')">
+                                        </div>
+                                        <div class="flex-1 flex gap-1 justify-end">
+                                            <img id="color-preview-f-2" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
+                                            <img id="color-preview-b-2" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
+                                            <div id="empty-state-2" class="text-[7px] text-gray-300 font-black uppercase">No Photos</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Color 3 -->
+                                <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex flex-col justify-between">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <div class="w-1.5 h-4 bg-gray-300 rounded-full"></div>
+                                        <input type="text" id="p-color-3" placeholder="COLOR 3 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none">
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex gap-1">
+                                            <button onclick="document.getElementById('p-color-img-f-3').click()" class="text-[8px] font-black bg-white border border-gray-200 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">F</button>
+                                            <button onclick="document.getElementById('p-color-img-b-3').click()" class="text-[8px] font-black bg-white border border-gray-200 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">B</button>
+                                            <input type="file" id="p-color-img-f-3" class="hidden" accept="image/*" onchange="previewColorImg(event, 3, 'front')">
+                                            <input type="file" id="p-color-img-b-3" class="hidden" accept="image/*" onchange="previewColorImg(event, 3, 'back')">
+                                        </div>
+                                        <div class="flex-1 flex gap-1 justify-end">
+                                            <img id="color-preview-f-3" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
+                                            <img id="color-preview-b-3" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
+                                            <div id="empty-state-3" class="text-[7px] text-gray-300 font-black uppercase">No Photos</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Color 4 -->
+                                <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex flex-col justify-between">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <div class="w-1.5 h-4 bg-gray-300 rounded-full"></div>
+                                        <input type="text" id="p-color-4" placeholder="COLOR 4 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none">
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex gap-1">
+                                            <button onclick="document.getElementById('p-color-img-f-4').click()" class="text-[8px] font-black bg-white border border-gray-200 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">F</button>
+                                            <button onclick="document.getElementById('p-color-img-b-4').click()" class="text-[8px] font-black bg-white border border-gray-200 px-2 py-2 rounded-lg shadow-sm hover:bg-black hover:text-white transition-all cursor-pointer">B</button>
+                                            <input type="file" id="p-color-img-f-4" class="hidden" accept="image/*" onchange="previewColorImg(event, 4, 'front')">
+                                            <input type="file" id="p-color-img-b-4" class="hidden" accept="image/*" onchange="previewColorImg(event, 4, 'back')">
+                                        </div>
+                                        <div class="flex-1 flex gap-1 justify-end">
+                                            <img id="color-preview-f-4" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
+                                            <img id="color-preview-b-4" class="w-8 h-10 object-cover rounded-md hidden shadow-sm">
+                                            <div id="empty-state-4" class="text-[7px] text-gray-300 font-black uppercase">No Photos</div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
