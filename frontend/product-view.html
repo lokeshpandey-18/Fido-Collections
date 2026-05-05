@@ -499,9 +499,19 @@
         
         // Update image if color-specific image exists
         if (currentProduct && currentProduct.colorImages && currentProduct.colorImages[color]) {
-            const colorImgs = [currentProduct.colorImages[color]];
-            if (currentProduct.imageSide) colorImgs.push(currentProduct.imageSide);
-            initSwiper(colorImgs);
+            const data = currentProduct.colorImages[color];
+            const colorImgs = [];
+            if (data.front) colorImgs.push(data.front);
+            if (data.back) colorImgs.push(data.back);
+            
+            // If color has no specific images, fallback to default product images
+            if (colorImgs.length === 0) {
+                const defaultImgs = [currentProduct.image];
+                if (currentProduct.imageSide) defaultImgs.push(currentProduct.imageSide);
+                initSwiper(defaultImgs);
+            } else {
+                initSwiper(colorImgs);
+            }
         } else if (currentProduct) {
             // Revert to original images
             const defaultImgs = [currentProduct.image];
