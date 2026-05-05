@@ -346,6 +346,12 @@
 
             if(!name || !pincode || !phone || !address) { showToast("Fill all details!"); return; }
             
+            // Prevent multiple clicks
+            const btn = document.getElementById('place-order-btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "Processing Order...";
+            }
             currentOrderData = { name, pincode, phone, address, total: subtotal + deliveryCost };
 
             if(paymentMethod === "Online") {

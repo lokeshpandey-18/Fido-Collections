@@ -111,9 +111,9 @@
                 </button>
 
                 <div class="relative group">
-                    <button
+                    <button onclick="toggleUserMenu()"
                         class="text-xl flex items-center focus:outline-none border-0 bg-transparent cursor-pointer">👤</button>
-                    <div
+                    <div id="user-dropdown"
                         class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-gray-100 shadow-xl rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[120]">
                         <div class="py-2 text-left" id="user-options"></div>
                     </div>
@@ -458,6 +458,24 @@
             }
         };
 
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('opacity-0');
+            dropdown.classList.toggle('invisible');
+            dropdown.classList.toggle('opacity-100');
+            dropdown.classList.toggle('visible');
+        }
+
+        // Close dropdown when clicking outside
+        window.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('user-dropdown');
+            const button = dropdown.previousElementSibling;
+            if (!dropdown.contains(e.target) && !button.contains(e.target)) {
+                dropdown.classList.add('opacity-0', 'invisible');
+                dropdown.classList.remove('opacity-100', 'visible');
+            }
+        });
+
         // PWA Install Logic
         let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => {
@@ -472,7 +490,7 @@
                 const { outcome } = await deferredPrompt.userChoice;
                 deferredPrompt = null;
             } else {
-                showToast("Please use browser menu: 'Add to Home Screen' or 'Install App'");
+                showToast("App already installed or not supported. Check browser menu.");
             }
         });
     </script>
