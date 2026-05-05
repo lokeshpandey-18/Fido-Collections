@@ -78,9 +78,11 @@ app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
 // Serve Frontend Static Files
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-// Fallback for SPA routing if needed (though we use .html files)
-app.get('(.*)', (req, res, next) => {
-    if (req.path.startsWith('/api/')) return next();
+// Fallback for SPA routing: serve index.html for all other non-API routes
+app.use((req, res) => {
+    if (req.path.startsWith('/api/')) {
+        return res.status(404).json({ message: "API route not found" });
+    }
     res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
 
