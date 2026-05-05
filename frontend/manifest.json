@@ -1,7 +1,7 @@
 {
   "name": "FIDO Collections",
   "short_name": "FIDO",
-  "description": "Premium Fashion & Collections",
+  "description": "Discover premium fashion collections at FIDO. Shop the latest Summer Special Kurtis with flat 50% off. Fast delivery and premium quality guaranteed.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

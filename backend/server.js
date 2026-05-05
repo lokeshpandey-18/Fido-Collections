@@ -71,13 +71,17 @@ async function writeData(jsonData) {
     }
 }
 
-// HOME ROUTE
-app.get('/', (req, res) => {
-    res.send("Fido Server is Live! 🚀 (Supabase Mode)");
-});
-
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
     res.status(200).json({});
+});
+
+// Serve Frontend Static Files
+app.use(express.static(path.join(__dirname, '../frontend')));
+
+// Fallback for SPA routing if needed (though we use .html files)
+app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
 
 // =========================
