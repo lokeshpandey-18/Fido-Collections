@@ -1,23 +1,27 @@
-const CACHE_NAME = 'fido-cache-v1';
+const CACHE_NAME = 'fido-cache-v2';
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/shop.html',
-  '/product-view.html',
-  '/checkout.html',
-  '/login.html',
-  '/orders.html',
-  '/admin.html',
-  '/css/tailwind.css',
-  '/toast.js',
-  '/manifest.json'
+  './',
+  './index.html',
+  './shop.html',
+  './product-view.html',
+  './checkout.html',
+  './login.html',
+  './orders.html',
+  './admin.html',
+  './css/tailwind.css',
+  './toast.js',
+  './manifest.json',
+  './assets/icon.png'
 ];
 
 // Install Event - Cache Core Assets
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(ASSETS_TO_CACHE);
+      // Use map to cache individually so one failure doesn't kill the whole install
+      return Promise.allSettled(
+        ASSETS_TO_CACHE.map(url => cache.add(url))
+      );
     })
   );
   self.skipWaiting();

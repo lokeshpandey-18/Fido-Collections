@@ -511,9 +511,13 @@
             if (deferredPrompt) {
                 deferredPrompt.prompt();
                 const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast("Installing FIDO App...");
+                }
                 deferredPrompt = null;
             } else {
-                showToast("Already installed or not supported. Use browser menu.");
+                // Better fallback message
+                showToast("Use your browser's 'Add to Home Screen' or 'Install' menu option to download the app.");
             }
         });
     </script>

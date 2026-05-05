@@ -55,14 +55,10 @@
             </nav>
 
             <div class="flex items-center space-x-6">
-                <!-- Mobile Home Button -->
                 <a href="index.html" class="text-xl md:hidden hover:opacity-60 transition border-0 bg-transparent cursor-pointer no-underline text-black">🏠</a>
-                
                 <button onclick="toggleCart()" class="relative text-xl hover:opacity-60 transition border-0 bg-transparent cursor-pointer">
                     🛒 <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center">0</span>
                 </button>
-
-                <!-- Profile Dropdown -->
                 <div class="relative group">
                     <button onclick="toggleUserMenu()" class="text-xl flex items-center focus:outline-none border-0 bg-transparent cursor-pointer">👤</button>
                     <div id="user-dropdown" class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-gray-100 shadow-xl rounded-md opacity-0 invisible transition-all duration-300 z-[120]">
@@ -78,10 +74,7 @@
             <h2 class="text-2xl font-light tracking-[0.3em] uppercase">Shop All</h2>
             <p id="product-count" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">0 Products</p>
         </div>
-
-        <div id="shop-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10">
-            <!-- Products will be injected here -->
-        </div>
+        <div id="shop-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10"></div>
     </main>
 
     <footer class="bg-[#4b4453] text-white pt-16 pb-8 px-6 md:px-20 mt-20">
@@ -117,7 +110,6 @@
         </div>
     </footer>
 
-    <!-- Cart Sidebar -->
     <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-[100] hidden backdrop-blur-sm"></div>
     <div id="cart-sidebar" class="fixed top-0 right-0 w-80 md:w-96 bg-white/95 backdrop-blur-2xl h-full z-[110] shadow-2xl translate-x-full transition-transform duration-500 flex flex-col">
         <div class="p-6 border-b flex justify-between items-center font-bold uppercase tracking-widest">
@@ -240,7 +232,17 @@
         let deferredPrompt;
         if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Error', err)); }); }
         window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-        document.getElementById('install-app-link')?.addEventListener('click', async (e) => { e.preventDefault(); if (deferredPrompt) { deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; deferredPrompt = null; } else { showToast("Already installed or not supported. Use browser menu."); } });
+        document.getElementById('install-app-link')?.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') showToast("Installing FIDO App...");
+                deferredPrompt = null;
+            } else {
+                showToast("Use your browser's 'Add to Home Screen' or 'Install' menu option to download the app.");
+            }
+        });
     </script>
     <script src="toast.js"></script>
 </body>
