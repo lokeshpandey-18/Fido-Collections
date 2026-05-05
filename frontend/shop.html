@@ -50,8 +50,9 @@
             </div>
             
             <nav class="hidden md:flex space-x-10 text-[12px] font-semibold uppercase tracking-[0.2em]">
-                <a href="index.html" class="text-black border-b border-black pb-1">Home</a>
-                <a href="shop.html" class="hover:text-gray-500 transition no-underline text-black">Short Kurtis</a>
+                <a href="index.html" class="hover:text-gray-500 transition no-underline text-black">Home</a>
+                <a href="shop.html" class="text-black border-b border-black pb-1">Short Kurtis</a>
+                <a href="pent.html" class="hover:text-gray-500 transition no-underline text-black">Pent</a>
             </nav>
 
             <div class="flex items-center space-x-6">
@@ -77,9 +78,8 @@
                     <span class="text-[9px] font-black uppercase tracking-widest text-gray-400">Category</span>
                     <select id="category-filter" onchange="renderShop()" class="bg-transparent border-0 font-bold uppercase text-[11px] tracking-widest outline-none cursor-pointer p-1 border-b border-gray-200">
                         <option value="all">All Items</option>
-                        <option value="Short Kurti">Short Kurtis</option>
-                        <option value="Suit Set">Suits</option>
-                        <option value="Bottom Wear">Bottoms</option>
+                        <option value="short kurti">Short Kurtis</option>
+                        <option value="pent">Pent</option>
                     </select>
                 </div>
                 <div class="flex items-center gap-2">
@@ -103,6 +103,7 @@
                 <ul class="space-y-3 text-[13px] text-gray-300 list-none p-0 text-left">
                     <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
                     <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Short Kurtis</a></li>
+                    <li><a href="pent.html" class="hover:text-white transition no-underline text-gray-300">Pent</a></li>
                 </ul>
             </div>
             <div class="space-y-6">
@@ -192,7 +193,17 @@
 
         async function removeFromCart(index) { cart.splice(index, 1); await saveCart(); updateUI(); }
         function toggleCart() { document.getElementById('cart-sidebar').classList.toggle('translate-x-full'); document.getElementById('cart-overlay').classList.toggle('hidden'); }
-        function handleCheckout() { if (!localStorage.getItem('isLoggedIn')) { window.location.href = 'login.html'; return; } if (cart.length === 0) return; window.location.href = 'checkout.html'; }
+        function handleCheckout() { 
+            if (!localStorage.getItem('isLoggedIn')) { window.location.href = 'login.html'; return; } 
+            if (cart.length === 0) return; 
+            
+            const btn = document.querySelector('#cart-sidebar button[onclick="handleCheckout()"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "REDIRECTING...";
+            }
+            window.location.href = 'checkout.html'; 
+        }
 
         function renderShop() {
             const grid = document.getElementById('shop-grid');
@@ -201,7 +212,11 @@
             // Apply Category Filter
             const cat = document.getElementById('category-filter').value;
             if (cat !== 'all') {
-                filtered = filtered.filter(p => p.category === cat || p.name.toLowerCase().includes(cat.toLowerCase()));
+                filtered = filtered.filter(p => {
+                    const categoryMatch = p.category && p.category.toLowerCase().includes(cat.toLowerCase());
+                    const nameMatch = p.name && p.name.toLowerCase().includes(cat.replace('s', '').toLowerCase()); // fuzzy match for kurtis -> kurti
+                    return categoryMatch || nameMatch;
+                });
             }
 
             // Apply Sorting

@@ -79,6 +79,11 @@
                 <img id="main-logo-img" src="" class="w-12 h-12 object-cover rounded-full border-2 border-gray-100 shadow-md hidden">
                 <a href="index.html" class="text-2xl font-bold italic tracking-tighter text-black no-underline uppercase">Fido Collections</a>
             </div>
+            <nav class="hidden md:flex space-x-10 text-[12px] font-semibold uppercase tracking-[0.2em]">
+                <a href="index.html" class="hover:text-gray-500 transition no-underline text-black">Home</a>
+                <a href="shop.html" class="hover:text-gray-500 transition no-underline text-black">Short Kurtis</a>
+                <a href="pent.html" class="hover:text-gray-500 transition no-underline text-black">Pent</a>
+            </nav>
             <div class="flex items-center gap-2">
                 <a href="index.html" class="text-[10px] font-black uppercase tracking-widest text-gray-500 no-underline">HOME/</a>
                 <span class="text-[10px] font-black uppercase tracking-widest text-gray-500">Secure Checkout</span>
@@ -193,33 +198,19 @@
             try {
                 const res = await fetch(`${API_URL}/carts/${getUserId()}`);
                 cart = await res.json() || [];
-
-                if (globalProducts.length === 0) {
-                    const cached = localStorage.getItem('fido_data_cache');
-                    if (cached) globalProducts = JSON.parse(cached).products || [];
-                }
-
-                let updated = false;
-                cart = cart.filter(item => {
-                    const realProduct = globalProducts.find(p => p.id === item.id);
-                    if (!realProduct || realProduct.qty <= 0) { updated = true; return false; }
-                    if (item.price !== realProduct.price) { item.price = realProduct.price; updated = true; }
-                    if (item.qty > realProduct.qty) { item.qty = realProduct.qty; updated = true; }
-                    return true;
-                });
-
-                if (updated) {
-                    fetch(`${API_URL}/carts/${getUserId()}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(cart)
-                    });
-                }
+                
+                // 1. Render summary immediately with what we have
                 renderSummary();
+
+                // 2. Perform validation if products are already loaded (from cache)
+                if (globalProducts.length > 0) {
+                    validateCartItems();
+                }
             } catch (err) { console.error("Cart load error", err); }
         }
 
         async function fetchGlobalData() {
+            // Load cache first for immediate logo/settings
             const cached = localStorage.getItem('fido_data_cache');
             if (cached) {
                 const data = JSON.parse(cached);
@@ -227,13 +218,37 @@
                 if (data.settings) applySettings(data.settings);
             }
             try {
-                const [pRes, sRes] = await Promise.all([
-                    fetch(`${API_URL}/products`),
-                    fetch(`${API_URL}/settings`)
-                ]);
+                // Fetch settings first for logo, then products in background
+                const sRes = await fetch(`${API_URL}/settings`);
+                const settings = await sRes.json();
+                applySettings(settings);
+
+                const pRes = await fetch(`${API_URL}/products`);
                 globalProducts = await pRes.json();
-                applySettings(await sRes.json());
+                
+                // Trigger cart validation now that we have fresh products
+                validateCartItems();
             } catch (err) { console.error("Data fetch error", err); }
+        }
+
+        function validateCartItems() {
+            if (cart.length === 0 || globalProducts.length === 0) return;
+            let updated = false;
+            cart = cart.filter(item => {
+                const realProduct = globalProducts.find(p => p.id === item.id);
+                if (!realProduct || realProduct.qty <= 0) { updated = true; return false; }
+                if (item.price !== realProduct.price) { item.price = realProduct.price; updated = true; }
+                if (item.qty > realProduct.qty) { item.qty = realProduct.qty; updated = true; }
+                return true;
+            });
+            if (updated) {
+                fetch(`${API_URL}/carts/${getUserId()}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cart)
+                });
+                renderSummary();
+            }
         }
 
         function applySettings(s) {
@@ -377,9 +392,10 @@
             } catch (err) { showToast("Error placing order."); }
         }
 
-        window.onload = async () => {
-            await fetchGlobalData();
-            await fetchCart();
+        window.onload = () => {
+            // Run in parallel for speed
+            fetchGlobalData();
+            fetchCart();
         };
     </script>
     <script src="toast.js"></script>
