@@ -78,13 +78,6 @@ app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
 // Serve Frontend Static Files
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-// Fallback for SPA routing: serve index.html for all other non-API routes
-app.use((req, res) => {
-    if (req.path.startsWith('/api/')) {
-        return res.status(404).json({ message: "API route not found" });
-    }
-    res.sendFile(path.join(__dirname, '../frontend/index.html'));
-});
 
 // =========================
 // GET ALL DATA (For initial load)
@@ -339,6 +332,14 @@ app.post('/api/auth/admin-login', (req, res) => {
 // =========================
 // AUTH ENDPOINTS (UPDATE END)
 // =========================
+
+// Final Fallback for SPA routing: serve index.html for all other non-API routes
+app.use((req, res) => {
+    if (req.path.startsWith('/api/')) {
+        return res.status(404).json({ message: "API route not found" });
+    }
+    res.sendFile(path.join(__dirname, '../frontend/index.html'));
+});
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
