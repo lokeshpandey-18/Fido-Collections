@@ -7,6 +7,30 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#000000",
+  "categories": ["shopping", "fashion"],
+  "shortcuts": [
+    {
+      "name": "Shop All",
+      "url": "./shop.html",
+      "icons": [{ "src": "assets/icon.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Home Page"
+    },
+    {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Shop"
+    }
+  ],
   "icons": [
     {
       "src": "assets/icon.png",
