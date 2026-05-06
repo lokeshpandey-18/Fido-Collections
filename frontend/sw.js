@@ -39,17 +39,38 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// Fetch Event - Network First, then Cache (for dynamic data, but cache for offline shell)
+// Fetch Event
 self.addEventListener('fetch', event => {
-  // Skip API requests or non-GET requests
-  if (event.request.method !== 'GET' || event.request.url.includes('/api/')) {
+  const url = new URL(event.request.url);
+
+  // 1. Stale-While-Revalidate for API requests
+  if (event.request.method === 'GET' && url.pathname.includes('/api/')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(cache => {
+        return cache.match(event.request).then(cachedResponse => {
+          const fetchPromise = fetch(event.request).then(networkResponse => {
+            if (networkResponse && networkResponse.status === 200) {
+              cache.put(event.request, networkResponse.clone());
+            }
+            return networkResponse;
+          }).catch(err => {
+            console.error("SW API Fetch failed:", err);
+          });
+          
+          // Return cached response immediately, or wait for fetch if no cache
+          return cachedResponse || fetchPromise;
+        });
+      })
+    );
     return;
   }
+
+  // 2. Network First for other assets (HTML, CSS, JS, Images)
+  if (event.request.method !== 'GET') return;
   
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        // Clone the response and save it to cache if valid
         if (response && response.status === 200 && response.type === 'basic') {
           const responseToCache = response.clone();
           caches.open(CACHE_NAME).then(cache => {
@@ -59,7 +80,6 @@ self.addEventListener('fetch', event => {
         return response;
       })
       .catch(() => {
-        // If network fails, try to return from cache
         return caches.match(event.request);
       })
   );
