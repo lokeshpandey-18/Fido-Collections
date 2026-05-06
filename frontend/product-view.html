@@ -32,6 +32,12 @@
 
         .swiper-button-next, .swiper-button-prev { color: black !important; }
         .star-input.active { color: #ffcc00; }
+
+        /* Skeleton Loading */
+        .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: skeleton-loading 1.5s infinite; }
+        @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .skeleton-img-view { width: 100%; aspect-ratio: 3/4; border-radius: 16px; }
+        .skeleton-text-view { height: 20px; border-radius: 4px; margin-bottom: 12px; }
     </style>
     <link rel="manifest" href="manifest.json">
 </head>
@@ -85,48 +91,59 @@
             </div>
 
             <!-- Details Section -->
-            <div class="md:w-[45%] space-y-8 flex flex-col justify-center">
-                <div class="space-y-2">
-                    <p class="text-[10px] uppercase tracking-[0.3em] text-gray-500 font-bold">Fido Exclusive</p>
-                    <h1 id="p-name" class="text-3xl md:text-4xl font-black uppercase tracking-tighter text-black">Loading...</h1>
+                <div id="product-loading-overlay" class="space-y-8 flex flex-col justify-center">
+                    <div class="skeleton skeleton-text-view w-1/4"></div>
+                    <div class="skeleton skeleton-text-view w-3/4 h-10"></div>
+                    <div class="skeleton skeleton-text-view w-1/2 h-12"></div>
+                    <div class="skeleton skeleton-text-view w-full h-40"></div>
                 </div>
 
-                <div class="border-y border-black/10 py-6 flex items-baseline space-x-4 font-black">
-                    <span id="p-price" class="text-3xl text-black tracking-tighter">Rs. 0</span>
-                    <span id="p-old-price" class="text-gray-400 line-through text-sm font-normal">Rs. 0</span>
-                </div>
+                <div id="product-details-content" class="hidden space-y-8 flex flex-col justify-center">
+                    <div class="space-y-2">
+                        <p class="text-[10px] uppercase tracking-[0.3em] text-gray-500 font-bold">Fido Exclusive</p>
+                        <h1 id="p-name" class="text-3xl md:text-4xl font-black uppercase tracking-tighter text-black">Loading...</h1>
+                    </div>
 
-                    <div class="flex items-center gap-8">
-                        <div class="space-y-4">
-                            <p class="text-[11px] font-black uppercase tracking-widest text-gray-600">Select Size</p>
-                            <div class="flex gap-3">
-                                <button class="size-btn active bg-white/50 border border-black/10 w-24 h-12 flex items-center justify-center text-[10px] font-bold uppercase tracking-widest transition-all">Free Size</button>
+                    <div class="border-y border-black/10 py-6 flex items-baseline space-x-4 font-black">
+                        <span id="p-price" class="text-3xl text-black tracking-tighter">Rs. 0</span>
+                        <span id="p-old-price" class="text-gray-400 line-through text-sm font-normal">Rs. 0</span>
+                    </div>
+
+                        <div class="flex items-center gap-8">
+                            <div class="space-y-4">
+                                <p class="text-[11px] font-black uppercase tracking-widest text-gray-600">Select Size</p>
+                                <div class="flex gap-3">
+                                    <button class="size-btn active bg-white/50 border border-black/10 w-24 h-12 flex items-center justify-center text-[10px] font-bold uppercase tracking-widest transition-all">Free Size</button>
+                                </div>
+                            </div>
+                            <div id="color-section" class="space-y-4 hidden">
+                                <p class="text-[11px] font-black uppercase tracking-widest text-gray-600">Select Color</p>
+                                <div id="colors-container" class="flex items-center gap-3"></div>
+                                <input type="hidden" id="selected-color-input">
                             </div>
                         </div>
-                        <div id="color-section" class="space-y-4 hidden">
-                            <p class="text-[11px] font-black uppercase tracking-widest text-gray-600">Select Color</p>
-                            <div id="colors-container" class="flex items-center gap-3"></div>
-                            <input type="hidden" id="selected-color-input">
+
+                    <div class="space-y-4">
+                        <p class="text-[11px] font-black uppercase tracking-widest text-gray-600">Quantity</p>
+                        <div class="flex items-center border border-black w-32 justify-between p-1 bg-white/20">
+                            <button onclick="changeQty(-1)" class="px-4 py-1 font-black hover:bg-black/5 transition border-0 bg-transparent cursor-pointer">-</button>
+                            <span id="qty-value" class="font-black text-sm">1</span>
+                            <button onclick="changeQty(1)" class="px-4 py-1 font-black hover:bg-black/5 transition border-0 bg-transparent cursor-pointer">+</button>
                         </div>
                     </div>
 
-                <div class="space-y-4">
-                    <p class="text-[11px] font-black uppercase tracking-widest text-gray-600">Quantity</p>
-                    <div class="flex items-center border border-black w-32 justify-between p-1 bg-white/20">
-                        <button onclick="changeQty(-1)" class="px-4 py-1 font-black hover:bg-black/5 transition border-0 bg-transparent cursor-pointer">-</button>
-                        <span id="qty-value" class="font-black text-sm">1</span>
-                        <button onclick="changeQty(1)" class="px-4 py-1 font-black hover:bg-black/5 transition border-0 bg-transparent cursor-pointer">+</button>
+                    <div class="pt-4">
+                        <button id="add-to-cart-btn" class="w-full bg-black text-white py-5 font-bold uppercase tracking-[0.3em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl rounded-full border-0 cursor-pointer">
+                            Add to Cart
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4 text-sm text-gray-700 pt-4">
+                        <p id="p-desc" class="italic leading-relaxed font-medium"></p>
                     </div>
                 </div>
-
-                <div class="pt-4">
-                    <button id="add-to-cart-btn" class="w-full bg-black text-white py-5 font-bold uppercase tracking-[0.3em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl rounded-full border-0 cursor-pointer">
-                        Add to Cart
-                    </button>
-                </div>
-                
-                <div class="space-y-4 text-sm text-gray-700 pt-4">
-                    <p id="p-desc" class="italic leading-relaxed font-medium"></p>
+                <div id="loading-status" class="text-center py-4 text-[10px] uppercase tracking-widest text-gray-500 hidden font-bold">
+                    <span class="inline-block animate-pulse">Connecting to server...</span>
                 </div>
             </div>
         </div>
@@ -359,6 +376,9 @@
         const p = currentProduct;
         if (!p) return;
         
+        document.getElementById('product-loading-overlay')?.classList.add('hidden');
+        document.getElementById('product-details-content')?.classList.remove('hidden');
+
         document.getElementById('p-name').innerText = p.name;
         document.getElementById('p-price').innerText = `Rs. ${p.price}`;
         document.getElementById('p-old-price').innerText = `Rs. ${p.oldPrice || (p.price + 500)}`;
@@ -454,17 +474,32 @@
         }
 
         // 2. Background update for the specific product and settings
+        const statusEl = document.getElementById('loading-status');
+        const wakeUpTimer = setTimeout(() => {
+            if (statusEl) {
+                statusEl.classList.remove('hidden');
+                statusEl.innerHTML = `<span class="inline-block animate-pulse">Connecting to secure server... this may take a moment.</span>`;
+            }
+        }, 3000);
+
         try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s timeout
+
             // Parallel fetch for speed
             const [pRes, sRes] = await Promise.all([
-                fetch(`${API_URL}/products/${productId}`),
-                fetch(`${API_URL}/settings`)
+                fetch(`${API_URL}/products/${productId}`, { signal: controller.signal }),
+                fetch(`${API_URL}/settings`, { signal: controller.signal })
             ]);
 
             const [freshProduct, freshSettings] = await Promise.all([
                 pRes.json(),
                 sRes.json()
             ]);
+
+            clearTimeout(timeoutId);
+            clearTimeout(wakeUpTimer);
+            if (statusEl) statusEl.classList.add('hidden');
 
             if (freshProduct && freshProduct.id) {
                 // Update cache partially if we have the full cache
@@ -491,7 +526,19 @@
             }
             applySettings(freshSettings);
         } catch (err) {
+            clearTimeout(wakeUpTimer);
+            if (statusEl) statusEl.classList.add('hidden');
             console.error("Failed to load fresh data", err);
+            
+            if (!currentProduct) {
+                document.getElementById('product-loading-overlay').innerHTML = `
+                    <div class="text-center py-20">
+                        <p class="text-red-500 uppercase tracking-widest text-xs font-bold mb-2">Oops! Connection Failed</p>
+                        <p class="text-gray-400 text-[10px] uppercase">Please check your internet connection or try again later.</p>
+                        <button onclick="window.location.reload()" class="mt-6 px-8 py-3 bg-black text-white text-[10px] uppercase tracking-widest hover:bg-neutral-800 transition rounded-full border-0 cursor-pointer">Retry</button>
+                    </div>
+                `;
+            }
         }
     }
 

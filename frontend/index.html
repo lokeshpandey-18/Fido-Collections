@@ -78,6 +78,13 @@
             background: #000;
             border-radius: 10px;
         }
+
+        /* Skeleton Loading */
+        .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: skeleton-loading 1.5s infinite; }
+        @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .skeleton-img { width: 100%; aspect-ratio: 3/4; border-radius: 8px; mb-4; }
+        .skeleton-text { height: 12px; margin-bottom: 8px; border-radius: 4px; }
+        .skeleton-btn { height: 35px; border-radius: 4px; margin-top: 10px; }
     </style>
     <link rel="manifest" href="/manifest.json">
 </head>
@@ -141,7 +148,36 @@
     <main id="best-sellers" class="max-w-7xl mx-auto py-16 px-6 md:px-8">
         <h2 class="text-xl font-light tracking-[0.3em] uppercase mb-10 border-b-2 border-black pb-4 inline-block">Best
             Sellers</h2>
-        <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10 mt-8"></div>
+        <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10 mt-8">
+            <!-- Skeletons shown by default -->
+            <div class="skeleton-card p-3">
+                <div class="skeleton skeleton-img mb-4"></div>
+                <div class="skeleton skeleton-text w-3/4 mx-auto"></div>
+                <div class="skeleton skeleton-text w-1/2 mx-auto"></div>
+                <div class="skeleton skeleton-btn w-full"></div>
+            </div>
+            <div class="skeleton-card p-3">
+                <div class="skeleton skeleton-img mb-4"></div>
+                <div class="skeleton skeleton-text w-3/4 mx-auto"></div>
+                <div class="skeleton skeleton-text w-1/2 mx-auto"></div>
+                <div class="skeleton skeleton-btn w-full"></div>
+            </div>
+            <div class="skeleton-card p-3 hidden md:block">
+                <div class="skeleton skeleton-img mb-4"></div>
+                <div class="skeleton skeleton-text w-3/4 mx-auto"></div>
+                <div class="skeleton skeleton-text w-1/2 mx-auto"></div>
+                <div class="skeleton skeleton-btn w-full"></div>
+            </div>
+            <div class="skeleton-card p-3 hidden md:block">
+                <div class="skeleton skeleton-img mb-4"></div>
+                <div class="skeleton skeleton-text w-3/4 mx-auto"></div>
+                <div class="skeleton skeleton-text w-1/2 mx-auto"></div>
+                <div class="skeleton skeleton-btn w-full"></div>
+            </div>
+        </div>
+        <div id="loading-status" class="text-center py-4 text-[10px] uppercase tracking-widest text-gray-500 hidden font-bold">
+            <span class="inline-block animate-pulse">Connecting to server...</span>
+        </div>
     </main>
 
     <footer class="bg-[#4b4453] text-white pt-16 pb-8 px-6 md:px-20 mt-20">
@@ -502,9 +538,25 @@
             fetchCart();
             
             // 3. Load Latest Data in background
+            const statusEl = document.getElementById('loading-status');
+            const wakeUpTimer = setTimeout(() => {
+                if (statusEl) {
+                    statusEl.classList.remove('hidden');
+                    statusEl.innerHTML = `<span class="inline-block animate-pulse">The server is waking up... this might take 30-60 seconds on the first visit.</span>`;
+                }
+            }, 3000);
+
             try {
-                const res = await fetch(`${API_URL}/data`);
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s timeout
+
+                const res = await fetch(`${API_URL}/data`, { signal: controller.signal });
                 const data = await res.json();
+                
+                clearTimeout(timeoutId);
+                clearTimeout(wakeUpTimer);
+                if (statusEl) statusEl.classList.add('hidden');
+
                 try {
                     localStorage.setItem('fido_data_cache', JSON.stringify(data));
                 } catch (e) {
@@ -523,13 +575,15 @@
                 }
                 renderProducts();
             } catch (err) {
+                clearTimeout(wakeUpTimer);
+                if (statusEl) statusEl.classList.add('hidden');
                 console.error("Failed to load data", err);
                 if (!globalProducts.length) {
                     document.getElementById('product-grid').innerHTML = `
                         <div class="col-span-full text-center py-20">
                             <p class="text-red-500 uppercase tracking-widest text-xs font-bold mb-2">Connection Issue</p>
-                            <p class="text-gray-400 text-[10px] uppercase">The server might be waking up. Please wait 30-60 seconds and refresh.</p>
-                            <button onclick="window.location.reload()" class="mt-4 px-6 py-2 border border-black text-[10px] uppercase tracking-widest hover:bg-black hover:text-white transition">Retry</button>
+                            <p class="text-gray-400 text-[10px] uppercase">We couldn't connect to the server. Please check your internet and try again.</p>
+                            <button onclick="window.location.reload()" class="mt-6 px-8 py-3 bg-black text-white text-[10px] uppercase tracking-widest hover:bg-neutral-800 transition rounded-full border-0 cursor-pointer">Retry Connection</button>
                         </div>
                     `;
                 }
