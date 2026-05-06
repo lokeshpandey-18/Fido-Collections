@@ -334,7 +334,8 @@
             else filtered.sort((a, b) => b.id - a.id); 
 
             if (filtered.length === 0) { 
-                grid.innerHTML = '<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">No Products Found</p>'; 
+                const msg = globalProducts.length === 0 ? 'No Products Found' : 'No Products Match Filters';
+                grid.innerHTML = `<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">${msg}</p>`; 
                 document.getElementById('product-count').innerText = '0 Products';
                 return; 
             }

@@ -334,14 +334,19 @@
 
         function renderProducts() {
             const grid = document.getElementById('product-grid');
-            const bestSellers = globalProducts.filter(p => p.isExclusive === true);
+            let displayProducts = globalProducts.filter(p => p.isExclusive === true);
+            
+            // Fallback: If no best sellers, show latest 8 products
+            if (displayProducts.length === 0) {
+                displayProducts = [...globalProducts].reverse().slice(0, 8);
+            }
 
-            if (bestSellers.length === 0) {
+            if (displayProducts.length === 0) {
                 grid.innerHTML = `<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">Loading Collection...</p>`;
                 return;
             }
 
-            grid.innerHTML = bestSellers.map(p => {
+            grid.innerHTML = displayProducts.map(p => {
                 const isSoldOut = p.qty <= 0;
                 const isLowStock = p.qty > 0 && p.qty <= 2;
                 return `
