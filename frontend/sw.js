@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fido-cache-v2';
+const CACHE_NAME = 'fido-cache-v3'; // Incremented version
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -14,11 +14,10 @@ const ASSETS_TO_CACHE = [
   './assets/icon.png'
 ];
 
-// Install Event - Cache Core Assets
+// Install Event
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
-      // Use map to cache individually so one failure doesn't kill the whole install
       return Promise.allSettled(
         ASSETS_TO_CACHE.map(url => cache.add(url))
       );
@@ -27,7 +26,7 @@ self.addEventListener('install', event => {
   self.skipWaiting();
 });
 
-// Activate Event - Clean up old caches
+// Activate Event
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => {
@@ -41,23 +40,26 @@ self.addEventListener('activate', event => {
 
 // Fetch Event
 self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET') return;
 
-  // 1. Stale-While-Revalidate for API requests
-  if (event.request.method === 'GET' && url.pathname.includes('/api/')) {
+  const url = new URL(event.request.url);
+  const isApiRequest = url.pathname.includes('/api/') || url.origin.includes('onrender.com');
+
+  if (isApiRequest) {
     event.respondWith(
       caches.open(CACHE_NAME).then(cache => {
         return cache.match(event.request).then(cachedResponse => {
+          // For API, we always fetch even if we have a cache (Stale-While-Revalidate)
           const fetchPromise = fetch(event.request).then(networkResponse => {
             if (networkResponse && networkResponse.status === 200) {
               cache.put(event.request, networkResponse.clone());
             }
             return networkResponse;
           }).catch(err => {
-            console.error("SW API Fetch failed:", err);
+            console.warn("SW Fetch failed for API:", url.href);
+            return cachedResponse; // Return cache if fetch fails
           });
           
-          // Return cached response immediately, or wait for fetch if no cache
           return cachedResponse || fetchPromise;
         });
       })
@@ -65,9 +67,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // 2. Network First for other assets (HTML, CSS, JS, Images)
-  if (event.request.method !== 'GET') return;
-  
+  // Default: Network First, then Cache
   event.respondWith(
     fetch(event.request)
       .then(response => {
@@ -79,8 +79,6 @@ self.addEventListener('fetch', event => {
         }
         return response;
       })
-      .catch(() => {
-        return caches.match(event.request);
-      })
+      .catch(() => caches.match(event.request))
   );
 });
