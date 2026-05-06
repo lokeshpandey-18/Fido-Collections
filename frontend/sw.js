@@ -44,22 +44,20 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(event.request.url);
   const isApiRequest = url.pathname.includes('/api/') || url.origin.includes('onrender.com');
+  const isImageRequest = url.hostname.includes('res.cloudinary.com') || 
+                        url.pathname.match(/\.(png|jpg|jpeg|gif|webp|svg)$/);
 
+  // 1. Stale-While-Revalidate for API requests
   if (isApiRequest) {
     event.respondWith(
       caches.open(CACHE_NAME).then(cache => {
         return cache.match(event.request).then(cachedResponse => {
-          // For API, we always fetch even if we have a cache (Stale-While-Revalidate)
           const fetchPromise = fetch(event.request).then(networkResponse => {
             if (networkResponse && networkResponse.status === 200) {
               cache.put(event.request, networkResponse.clone());
             }
             return networkResponse;
-          }).catch(err => {
-            console.warn("SW Fetch failed for API:", url.href);
-            return cachedResponse; // Return cache if fetch fails
-          });
-          
+          }).catch(() => cachedResponse);
           return cachedResponse || fetchPromise;
         });
       })
@@ -67,7 +65,22 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Default: Network First, then Cache
+  // 2. Cache-First for Images (Critical for offline viewing)
+  if (isImageRequest) {
+    event.respondWith(
+      caches.match(event.request).then(cachedResponse => {
+        return cachedResponse || fetch(event.request).then(networkResponse => {
+          if (networkResponse && networkResponse.status === 200) {
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, networkResponse.clone()));
+          }
+          return networkResponse;
+        });
+      })
+    );
+    return;
+  }
+
+  // 3. Default: Network First, then Cache (for HTML/JS/CSS)
   event.respondWith(
     fetch(event.request)
       .then(response => {
