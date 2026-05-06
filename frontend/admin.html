@@ -548,7 +548,8 @@
                         <div class="grid grid-cols-1 gap-2">
                             ${[1,2,3,4].map(num => {
                                 const colorName = p.colors ? (p.colors[num-1] || '') : (num === 1 ? (p.color || '') : '');
-                                const colorImg = p.colorImages ? p.colorImages[colorName] : '';
+                                const cKey = typeof colorName === 'object' ? colorName.name : colorName;
+                                const colorImg = (p.colorImages && cKey) ? p.colorImages[cKey] : '';
                                 return `
                                 <div class="flex items-center gap-1 border-b border-gray-50 pb-1">
                                     <input type="color" id="color-code-${num}-${p.id}" value="${typeof colorName === 'object' ? colorName.code : (num === 1 ? (p.colorCode || '#000000') : '#000000')}" class="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer rounded-full overflow-hidden">
@@ -716,15 +717,23 @@
         async function cancelOrder(id) { if(confirm("Cancel?")) { await fetch(`${API_URL}/orders/${id}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ status: 'Cancelled' }) }); refreshAll(); } }
 
         async function refreshAll() { 
-            await fetchGlobalData();
-            loadInventory(); renderPincodes(); loadAdminOrders();
-            if(globalData.settings.logo) { 
-                document.getElementById('nav-logo-img').src = globalData.settings.logo; 
-                document.getElementById('nav-logo-img').classList.remove('hidden'); 
-            }
-            if(globalData.settings.heroBanner) {
-                document.getElementById('hero-preview-img').src = globalData.settings.heroBanner;
-                document.getElementById('hero-preview-img').classList.remove('hidden');
+            try {
+                await fetchGlobalData();
+                if (!globalData || !globalData.products) {
+                    console.error("No data received from server");
+                    return;
+                }
+                loadInventory(); renderPincodes(); loadAdminOrders();
+                if(globalData.settings && globalData.settings.logo) { 
+                    const logo = document.getElementById('nav-logo-img');
+                    if(logo) { logo.src = globalData.settings.logo; logo.classList.remove('hidden'); }
+                }
+                if(globalData.settings && globalData.settings.heroBanner) {
+                    const hero = document.getElementById('hero-preview-img');
+                    if(hero) { hero.src = globalData.settings.heroBanner; hero.classList.remove('hidden'); }
+                }
+            } catch (err) {
+                console.error("Refresh failed:", err);
             }
         }
 

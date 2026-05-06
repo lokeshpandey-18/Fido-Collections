@@ -101,7 +101,8 @@ app.get('/api/data', async (req, res) => {
 // =========================
 app.get('/api/products', async (req, res) => {
     const data = await readData();
-    res.json(data.products.reverse());
+    const products = data.products || [];
+    res.json([...products].reverse());
 });
 
 app.get('/api/products/:id', async (req, res) => {
