@@ -2,8 +2,9 @@
   "id": "fido-collections-pwa",
   "name": "FIDO Collections",
   "short_name": "FIDO",
-  "description": "Discover premium fashion collections at FIDO. Shop the latest Summer Special Kurtis with flat 50% off. Fast delivery and premium quality guaranteed.",
+  "description": "Premium Fashion Boutique for Exclusive Summer Collections and Ethnic Wear.",
   "lang": "en-US",
+  "dir": "ltr",
   "orientation": "portrait",
   "start_url": "/index.html",
   "scope": "/",
@@ -11,32 +12,37 @@
   "background_color": "#ffffff",
   "theme_color": "#000000",
   "categories": ["shopping", "fashion", "lifestyle"],
+  "prefer_related_applications": false,
   "shortcuts": [
     {
-      "name": "Explore Collection",
+      "name": "Shop All Products",
+      "short_name": "Shop",
+      "description": "Browse our latest premium collection",
       "url": "/shop.html",
       "icons": [{ "src": "/assets/icon.png", "sizes": "192x192" }]
     },
     {
-      "name": "My Orders",
+      "name": "Track My Orders",
+      "short_name": "Orders",
+      "description": "Check the status of your recent orders",
       "url": "/orders.html",
       "icons": [{ "src": "/assets/icon.png", "sizes": "192x192" }]
     }
   ],
   "screenshots": [
     {
-      "src": "/assets/icon.png",
-      "sizes": "512x512",
+      "src": "/assets/screenshot_desktop.png",
+      "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "FIDO Fashion Home"
+      "label": "FIDO Fashion Desktop View"
     },
     {
-      "src": "/assets/icon.png",
-      "sizes": "512x512",
+      "src": "/assets/screenshot_mobile.png",
+      "sizes": "390x844",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "FIDO Fashion Mobile"
+      "label": "FIDO Fashion Mobile View"
     }
   ],
   "icons": [
@@ -50,13 +56,13 @@
       "src": "/assets/icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any"
     },
     {
       "src": "/assets/icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "maskable"
     }
   ]
 }
