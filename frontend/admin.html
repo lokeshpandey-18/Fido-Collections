@@ -122,24 +122,8 @@
                     </div>
                     
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <!-- Main Photos -->
-                        <div class="lg:col-span-1 grid grid-cols-2 gap-4">
-                            <div class="upload-box !h-40 border-gray-100 bg-gray-50/50 hover:bg-white" onclick="document.getElementById('p-image-1').click()">
-                                <i class="fas fa-camera text-xl mb-2 text-gray-300"></i>
-                                <p class="text-[8px] font-black text-gray-400 uppercase">Front Cover</p>
-                                <input type="file" id="p-image-1" class="hidden" accept="image/*" onchange="previewImage(event, 'preview-1', 1)">
-                                <img id="preview-1" class="img-preview !max-h-24 shadow-lg" src="">
-                            </div>
-                            <div class="upload-box !h-40 border-gray-100 bg-gray-50/50 hover:bg-white" onclick="document.getElementById('p-image-2').click()">
-                                <i class="fas fa-camera text-xl mb-2 text-gray-300"></i>
-                                <p class="text-[8px] font-black text-gray-400 uppercase">Side View</p>
-                                <input type="file" id="p-image-2" class="hidden" accept="image/*" onchange="previewImage(event, 'preview-2', 2)">
-                                <img id="preview-2" class="img-preview !max-h-24 shadow-lg" src="">
-                            </div>
-                        </div>
-                        
                         <!-- Color Specific -->
-                        <div class="lg:col-span-2">
+                        <div class="lg:col-span-3">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <!-- Color 1 -->
                                 <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex flex-col justify-between">
@@ -297,7 +281,7 @@
     </main>
 
     <script>
-        let photo1 = ""; let photo2 = ""; let heroPhoto = ""; let logoPhoto = "";
+        let heroPhoto = ""; let logoPhoto = "";
         let colorPhotos = { 
             1: { front: "", back: "" }, 
             2: { front: "", back: "" }, 
@@ -448,15 +432,6 @@
             refreshAll();
         }
 
-        async function previewImage(event, previewId, num) {
-            const file = event.target.files[0];
-            if (file) {
-                const converted = await processImage(file);
-                const out = document.getElementById(previewId);
-                out.src = converted; out.style.display = "block";
-                if(num === 1) photo1 = converted; if(num === 2) photo2 = converted;
-            }
-        }
 
         async function previewColorImg(event, num, type) {
             const file = event.target.files[0];
@@ -473,10 +448,11 @@
             const name = document.getElementById('p-name-input').value;
             const price = document.getElementById('p-price-input').value;
             const qty = document.getElementById('p-qty-input').value;
-            if(!name || !price || !photo1 || !qty) return showToast("Fill all details!");
+            if(!name || !price || !qty) return showToast("Fill all details!");
             
             const colors = [];
             const colorImages = {};
+            let mainImage = "";
 
             for(let i=1; i<=4; i++) {
                 const cName = document.getElementById(`p-color-${i}`).value.trim();
@@ -489,9 +465,12 @@
                             front: colorPhotos[i].front, 
                             back: colorPhotos[i].back 
                         };
+                        if(!mainImage && colorPhotos[i].front) mainImage = colorPhotos[i].front;
                     }
                 }
             }
+
+            if(!mainImage) return showToast("Please upload at least one color photo!");
 
             const product = { 
                 name, 
@@ -500,8 +479,7 @@
                 qty: parseInt(qty), 
                 colors, 
                 colorImages,
-                image: photo1, 
-                imageSide: photo2, 
+                image: mainImage, 
                 isExclusive: document.getElementById('p-exclusive').checked 
             };
             await fetch(`${API_URL}/products`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(product) });
@@ -516,15 +494,12 @@
             document.getElementById('p-qty-input').value = "";
             document.getElementById('p-desc-input').value = "";
             document.getElementById('p-exclusive').checked = false;
-            photo1 = ""; photo2 = "";
             colorPhotos = { 
                 1: { front: "", back: "" }, 
                 2: { front: "", back: "" }, 
                 3: { front: "", back: "" }, 
                 4: { front: "", back: "" } 
             };
-            document.getElementById('preview-1').style.display = "none";
-            document.getElementById('preview-2').style.display = "none";
             for(let i=1; i<=4; i++) {
                 document.getElementById(`p-color-${i}`).value = "";
                 document.getElementById(`p-color-code-${i}`).value = "#000000";
@@ -534,8 +509,6 @@
                 document.getElementById(`p-color-img-f-${i}`).value = "";
                 document.getElementById(`p-color-img-b-${i}`).value = "";
             }
-            document.getElementById('p-image-1').value = "";
-            document.getElementById('p-image-2').value = "";
         }
 
         function loadInventory() {

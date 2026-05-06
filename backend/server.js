@@ -195,6 +195,16 @@ app.get('/api/orders/user/:userEmail', async (req, res) => {
     res.json(myOrders);
 });
 
+app.get('/api/orders/:id', async (req, res) => {
+    const data = await readData();
+    const order = data.orders.find(o => o.orderId === req.params.id);
+    if (order) {
+        res.json(order);
+    } else {
+        res.status(404).json({ message: "Order not found" });
+    }
+});
+
 app.post('/api/orders', async (req, res) => {
     const data = await readData();
     const newOrder = {

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order | FIDO Collections</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background: #faf9f6; color: #1a1a1a; }
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); }
+        .step-active { color: #000; font-weight: 900; }
+        .step-inactive { color: #cbd5e1; }
+        .line-active { background: #000; }
+        .line-inactive { background: #e2e8f0; }
+        .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-[100] glass border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="index.html" class="text-2xl font-black tracking-tighter text-black no-underline">FIDO<span class="text-gray-400">.</span></a>
+            <a href="orders.html" class="text-[10px] font-bold uppercase tracking-widest text-gray-500 hover:text-black transition no-underline">Back to Orders</a>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto py-16 px-6 flex-grow w-full">
+        <div id="tracking-content">
+            <div class="flex justify-center py-20">
+                <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-black"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-[#4b4453] text-white pt-16 pb-8 px-6 text-center">
+        <p class="text-[10px] text-gray-400 uppercase tracking-widest">&copy; 2024 Fido Collections. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
+            ? 'http://localhost:5000/api' 
+            : (window.location.origin.includes('onrender.com') ? '/api' : 'https://fido-collections.onrender.com/api');
+
+        async function loadTracking() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('id');
+            const container = document.getElementById('tracking-content');
+
+            if (!orderId) {
+                container.innerHTML = '<p class="text-center py-20">Order ID missing.</p>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/orders/${orderId}`);
+                if (!res.ok) throw new Error("Order not found");
+                const order = await res.json();
+
+                const status = order.status || 'Pending';
+                const stages = ['Pending', 'Packed', 'Out for Delivery', 'Delivered'];
+                const currentIndex = stages.indexOf(status);
+
+                container.innerHTML = `
+                    <div class="text-center mb-12">
+                        <h1 class="text-4xl font-black uppercase tracking-tighter mb-2">Track Order</h1>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em]">Order #${order.orderId}</p>
+                    </div>
+
+                    <!-- Visual Progress Bar -->
+                    <div class="bg-white rounded-[32px] p-10 shadow-xl border border-gray-100 mb-8">
+                        <div class="flex items-center justify-between relative mb-4">
+                            ${stages.map((stage, i) => `
+                                <div class="flex flex-col items-center relative z-10 w-1/4">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center border-2 ${i <= currentIndex ? 'bg-black border-black text-white' : 'bg-white border-gray-200 text-gray-200'} transition-all duration-500">
+                                        <i class="fas ${getStageIcon(stage)} text-xs"></i>
+                                    </div>
+                                    <p class="text-[8px] font-black uppercase tracking-widest mt-3 ${i <= currentIndex ? 'text-black' : 'text-gray-300'}">${stage === 'Out for Delivery' ? 'Dispatched' : stage}</p>
+                                    ${i <= currentIndex && i < stages.length - 1 && i === currentIndex ? '<span class="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-ping"></span>' : ''}
+                                </div>
+                            `).join('')}
+                            
+                            <!-- Connecting Lines -->
+                            <div class="absolute top-5 left-0 w-full h-[2px] flex px-10">
+                                <div class="h-full line-active transition-all duration-1000" style="width: ${(currentIndex / (stages.length - 1)) * 100}%"></div>
+                                <div class="h-full line-inactive flex-1"></div>
+                            </div>
+                        </div>
+
+                        ${status === 'Out for Delivery' ? `
+                            <div class="mt-10 bg-yellow-50 text-yellow-800 p-6 rounded-2xl border border-yellow-100 text-center">
+                                <p class="text-[11px] font-black uppercase tracking-widest leading-relaxed">
+                                    The order is dispatched from store will reach to you shortly
+                                </p>
+                            </div>
+                        ` : ''}
+
+                        ${status === 'Delivered' ? `
+                            <div class="mt-10 bg-green-50 text-green-800 p-6 rounded-2xl border border-green-100 text-center">
+                                <p class="text-[11px] font-black uppercase tracking-widest">
+                                    Order Delivered Successfully!
+                                </p>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Order Details -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
+                            <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 border-b pb-2">Items</h4>
+                            <div class="space-y-4">
+                                ${order.items.map(item => `
+                                    <div class="flex gap-4">
+                                        <img src="${item.image}" class="w-12 h-16 object-cover rounded-xl bg-gray-50">
+                                        <div>
+                                            <p class="text-[10px] font-black uppercase tracking-wider">${item.name}</p>
+                                            <p class="text-[9px] text-gray-400 font-bold uppercase mt-1">QTY: ${item.qty || item.quantity} | ${item.color || 'No Color'}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
+                            <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 border-b pb-2">Delivery Details</h4>
+                            <div class="space-y-3">
+                                <p class="text-[10px] font-black uppercase tracking-widest">${order.customerName}</p>
+                                <p class="text-[9px] text-gray-400 font-bold leading-relaxed uppercase">${order.address}</p>
+                                <p class="text-[9px] text-gray-400 font-bold uppercase">PIN: ${order.pincode}</p>
+                                <p class="text-[9px] text-gray-400 font-bold uppercase">Phone: ${order.phone}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<p class="text-center py-20 text-red-500 font-bold uppercase tracking-widest">Failed to load order tracking details.</p>';
+            }
+        }
+
+        function getStageIcon(stage) {
+            switch(stage) {
+                case 'Pending': return 'fa-clock';
+                case 'Packed': return 'fa-box';
+                case 'Out for Delivery': return 'fa-truck-fast';
+                case 'Delivered': return 'fa-house-circle-check';
+                default: return 'fa-circle';
+            }
+        }
+
+        window.onload = loadTracking;
+    </script>
+</body>
+</html>

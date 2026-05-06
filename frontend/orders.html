@@ -119,13 +119,16 @@
                 }
 
                 container.innerHTML = myOrders.map(order => `
-                    <div class="order-card p-8">
+                    <a href="track-order.html?id=${order.orderId}" class="block order-card p-8 hover:border-black transition-all group no-underline text-inherit">
                         <div class="flex justify-between items-start border-b border-gray-50 pb-4 mb-6">
                             <div>
                                 <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1">Order #${order.orderId || order._id.slice(-6).toUpperCase()}</p>
                                 <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">${new Date(order.createdAt).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'})}</p>
                             </div>
-                            <span class="status-badge ${getStatusClass(order.status)}">${order.status || 'Pending'}</span>
+                            <div class="flex flex-col items-end gap-2">
+                                <span class="status-badge ${getStatusClass(order.status)}">${order.status || 'Pending'}</span>
+                                <span class="text-[8px] font-black uppercase text-gray-300 group-hover:text-black transition-colors">Click to Track ➔</span>
+                            </div>
                         </div>
 
                         <div class="space-y-4">
@@ -150,9 +153,9 @@
                             </div>
                         ` : ''}
 
-                        ${order.status === 'Dispatched' ? `
-                            <div class="mt-4 bg-yellow-50 text-yellow-800 p-4 rounded-xl text-xs font-bold text-center border border-yellow-100 uppercase tracking-widest">
-                                Your order is on the way!
+                        ${(order.status === 'Dispatched' || order.status === 'Out for Delivery') ? `
+                            <div class="mt-4 bg-yellow-50 text-yellow-800 p-4 rounded-xl text-[10px] font-black text-center border border-yellow-100 uppercase tracking-widest leading-relaxed">
+                                The order is dispatched from store will reach to you shortly
                             </div>
                         ` : ''}
 
@@ -160,7 +163,7 @@
                             <span class="text-[10px] text-gray-400 uppercase tracking-widest">Total Amount Paid</span>
                             <span>₹${order.totalAmount || order.total || 0}</span>
                         </div>
-                    </div>
+                    </a>
                 `).join('');
 
             } catch (err) {
@@ -172,7 +175,7 @@
         function getStatusClass(status) {
             status = status?.toLowerCase() || 'pending';
             if (status === 'delivered') return 'bg-green-50 text-green-700';
-            if (status === 'dispatched') return 'bg-blue-50 text-blue-700';
+            if (status === 'dispatched' || status === 'out for delivery') return 'bg-blue-50 text-blue-700';
             return 'bg-orange-50 text-orange-700';
         }
 
