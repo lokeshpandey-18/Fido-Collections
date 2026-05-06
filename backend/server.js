@@ -182,7 +182,10 @@ app.post('/api/orders', async (req, res) => {
                 const product = data.products[pIndex];
                 // Remove specific color if it exists
                 if (item.color && product.colors) {
-                    product.colors = product.colors.filter(c => c !== item.color);
+                    product.colors = product.colors.filter(c => {
+                        const cName = typeof c === 'object' ? c.name : c;
+                        return cName !== item.color;
+                    });
                 }
                 // Decrease total quantity
                 product.qty = Math.max(0, product.qty - (item.qty || 1));

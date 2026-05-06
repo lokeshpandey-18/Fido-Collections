@@ -370,13 +370,16 @@
 
         if (productColors.length > 0) {
             colorSec.classList.remove('hidden');
-            colorsContainer.innerHTML = productColors.map((c, i) => `
-                <div onclick="selectColor('${c}', this)" 
+            colorsContainer.innerHTML = productColors.map((c, i) => {
+                const colorName = typeof c === 'object' ? c.name : c;
+                const colorCode = typeof c === 'object' ? c.code : c;
+                return `
+                <div onclick="selectColor('${colorName}', this, '${colorCode}')" 
                      class="color-option w-10 h-10 rounded-full border-2 border-transparent cursor-pointer flex items-center justify-center transition-all hover:scale-110 shadow-sm" 
-                     title="${c}">
-                    <div class="w-7 h-7 rounded-full border border-black/10" style="background-color: ${c}"></div>
-                </div>
-            `).join('');
+                     title="${colorName}">
+                    <div class="w-7 h-7 rounded-full border border-black/10" style="background-color: ${colorCode}"></div>
+                </div>`;
+            }).join('');
             
             // Auto-select first color
             const firstColor = colorsContainer.querySelector('.color-option');
@@ -497,14 +500,14 @@
         if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = s.logo; logoImg.classList.remove('hidden'); } }
     }
 
-    function selectColor(color, el) {
+    function selectColor(colorName, el, colorCode) {
         document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('border-black', 'scale-110'));
         el.classList.add('border-black', 'scale-110');
-        document.getElementById('selected-color-input').value = color;
+        document.getElementById('selected-color-input').value = colorName;
         
         // Update image if color-specific image exists
-        if (currentProduct && currentProduct.colorImages && currentProduct.colorImages[color]) {
-            const data = currentProduct.colorImages[color];
+        if (currentProduct && currentProduct.colorImages && currentProduct.colorImages[colorName]) {
+            const data = currentProduct.colorImages[colorName];
             const colorImgs = [];
             if (data.front) colorImgs.push(data.front);
             if (data.back) colorImgs.push(data.back);

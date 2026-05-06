@@ -144,8 +144,8 @@
                                 <!-- Color 1 -->
                                 <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex flex-col justify-between">
                                     <div class="flex items-center gap-2 mb-3">
-                                        <div class="w-1.5 h-4 bg-gray-300 rounded-full"></div>
-                                        <input type="text" id="p-color-1" placeholder="COLOR 1 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none">
+                                        <input type="color" id="p-color-code-1" value="#000000" class="w-6 h-6 border-0 p-0 bg-transparent cursor-pointer rounded-full overflow-hidden" onchange="document.getElementById('p-color-1').focus()">
+                                        <input type="text" id="p-color-1" placeholder="COLOR 1 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none" oninput="syncColorPicker(1)">
                                     </div>
                                     <div class="flex items-center gap-3">
                                         <div class="flex gap-1">
@@ -164,8 +164,8 @@
                                 <!-- Color 2 -->
                                 <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex flex-col justify-between">
                                     <div class="flex items-center gap-2 mb-3">
-                                        <div class="w-1.5 h-4 bg-gray-300 rounded-full"></div>
-                                        <input type="text" id="p-color-2" placeholder="COLOR 2 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none">
+                                        <input type="color" id="p-color-code-2" value="#000000" class="w-6 h-6 border-0 p-0 bg-transparent cursor-pointer rounded-full overflow-hidden" onchange="document.getElementById('p-color-2').focus()">
+                                        <input type="text" id="p-color-2" placeholder="COLOR 2 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none" oninput="syncColorPicker(2)">
                                     </div>
                                     <div class="flex items-center gap-3">
                                         <div class="flex gap-1">
@@ -184,8 +184,8 @@
                                 <!-- Color 3 -->
                                 <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex flex-col justify-between">
                                     <div class="flex items-center gap-2 mb-3">
-                                        <div class="w-1.5 h-4 bg-gray-300 rounded-full"></div>
-                                        <input type="text" id="p-color-3" placeholder="COLOR 3 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none">
+                                        <input type="color" id="p-color-code-3" value="#000000" class="w-6 h-6 border-0 p-0 bg-transparent cursor-pointer rounded-full overflow-hidden" onchange="document.getElementById('p-color-3').focus()">
+                                        <input type="text" id="p-color-3" placeholder="COLOR 3 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none" oninput="syncColorPicker(3)">
                                     </div>
                                     <div class="flex items-center gap-3">
                                         <div class="flex gap-1">
@@ -204,8 +204,8 @@
                                 <!-- Color 4 -->
                                 <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex flex-col justify-between">
                                     <div class="flex items-center gap-2 mb-3">
-                                        <div class="w-1.5 h-4 bg-gray-300 rounded-full"></div>
-                                        <input type="text" id="p-color-4" placeholder="COLOR 4 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none">
+                                        <input type="color" id="p-color-code-4" value="#000000" class="w-6 h-6 border-0 p-0 bg-transparent cursor-pointer rounded-full overflow-hidden" onchange="document.getElementById('p-color-4').focus()">
+                                        <input type="text" id="p-color-4" placeholder="COLOR 4 NAME" class="w-full bg-transparent text-[10px] font-black uppercase outline-none" oninput="syncColorPicker(4)">
                                     </div>
                                     <div class="flex items-center gap-3">
                                         <div class="flex gap-1">
@@ -468,8 +468,10 @@
 
             for(let i=1; i<=4; i++) {
                 const cName = document.getElementById(`p-color-${i}`).value.trim();
+                const cCode = document.getElementById(`p-color-code-${i}`).value;
                 if(cName) {
-                    colors.push(cName);
+                    const colorObj = { name: cName, code: cCode };
+                    colors.push(colorObj);
                     if(colorPhotos[i].front || colorPhotos[i].back) {
                         colorImages[cName] = { 
                             front: colorPhotos[i].front, 
@@ -513,6 +515,7 @@
             document.getElementById('preview-2').style.display = "none";
             for(let i=1; i<=4; i++) {
                 document.getElementById(`p-color-${i}`).value = "";
+                document.getElementById(`p-color-code-${i}`).value = "#000000";
                 document.getElementById(`color-preview-f-${i}`).classList.add('hidden');
                 document.getElementById(`color-preview-b-${i}`).classList.add('hidden');
                 document.getElementById(`empty-state-${i}`).classList.remove('hidden');
@@ -536,7 +539,8 @@
                                 const colorImg = p.colorImages ? p.colorImages[colorName] : '';
                                 return `
                                 <div class="flex items-center gap-1 border-b border-gray-50 pb-1">
-                                    <input type="text" id="color${num}-${p.id}" value="${colorName}" class="w-12 border rounded text-[8px] uppercase font-bold p-1">
+                                    <input type="color" id="color-code-${num}-${p.id}" value="${typeof colorName === 'object' ? colorName.code : (num === 1 ? (p.colorCode || '#000000') : '#000000')}" class="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer rounded-full overflow-hidden">
+                                    <input type="text" id="color${num}-${p.id}" value="${typeof colorName === 'object' ? colorName.name : colorName}" class="w-10 border rounded text-[8px] uppercase font-bold p-1">
                                     <div class="flex items-center gap-1">
                                         <div class="relative group">
                                             <input type="file" id="color-file-f-${num}-${p.id}" class="hidden" onchange="updateColorPhoto(${p.id}, ${num}, 'front', this)">
@@ -582,8 +586,9 @@
 
             for(let i=1; i<=4; i++) {
                 const cName = document.getElementById(`color${i}-${id}`).value.trim();
+                const cCode = document.getElementById(`color-code-${i}-${id}`).value;
                 if(cName) {
-                    newColors.push(cName);
+                    newColors.push({ name: cName, code: cCode });
                     const previewF = document.getElementById(`color-img-preview-f-${i}-${id}`);
                     const previewB = document.getElementById(`color-img-preview-b-${i}-${id}`);
                     
@@ -696,6 +701,26 @@
             if(globalData.settings.heroBanner) {
                 document.getElementById('hero-preview-img').src = globalData.settings.heroBanner;
                 document.getElementById('hero-preview-img').classList.remove('hidden');
+            }
+        }
+
+        function syncColorPicker(num) {
+            const name = document.getElementById(`p-color-${num}`).value.toLowerCase().replace(/ /g, '');
+            const picker = document.getElementById(`p-color-code-${num}`);
+            const temp = document.createElement("div");
+            temp.style.color = name;
+            if (temp.style.color !== "") {
+                // Get computed hex code
+                document.body.appendChild(temp);
+                const rgb = window.getComputedStyle(temp).color;
+                document.body.removeChild(temp);
+                const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+                if (match) {
+                    const hex = "#" + ("0" + parseInt(match[1]).toString(16)).slice(-2) +
+                                ("0" + parseInt(match[2]).toString(16)).slice(-2) +
+                                ("0" + parseInt(match[3]).toString(16)).slice(-2);
+                    picker.value = hex;
+                }
             }
         }
 
