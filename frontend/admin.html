@@ -423,7 +423,7 @@
             }, 10000);
             
             showToast("Charge Updated! ✅"); 
-            await fetchGlobalData(); // Refresh data without re-rendering everything if possible, but refreshAll is safer
+            refreshAll();
         }
 
         async function deletePincode(pin) {
@@ -630,7 +630,7 @@
             }, 10000);
 
             showToast("Updated! ✅"); 
-            await fetchGlobalData();
+            refreshAll();
         }
 
         async function deleteProduct(id) {

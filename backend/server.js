@@ -2,7 +2,7 @@ const express = require('express'); // Updated: 2026-05-05 13:03
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 
@@ -15,7 +15,12 @@ const { createClient } = require('@supabase/supabase-js');
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
+
+if (!supabaseUrl || !supabaseKey) {
+    console.error("CRITICAL: SUPABASE_URL or SUPABASE_KEY missing in .env");
+}
+
+const supabase = createClient(supabaseUrl || 'https://placeholder.supabase.co', supabaseKey || 'placeholder');
 
 const DEFAULT_DATA = {
     products: [],
@@ -89,24 +94,7 @@ app.get('/api/data', async (req, res) => {
 // =========================
 // MIGRATION ENDPOINT (Temporary)
 // =========================
-app.get('/api/migrate', async (req, res) => {
-    try {
-        if (!fs.existsSync(DB_FILE)) {
-            return res.status(404).json({ message: "No local data.json found" });
-        }
-        const localData = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-        
-        if (isSupabaseMode) {
-            await writeData(localData);
-            return res.json({ message: "Migration successful!", count: localData.products?.length });
-        } else {
-            return res.status(400).json({ message: "Supabase not configured, migration skipped." });
-        }
-    } catch (err) {
-        console.error("Migration error:", err);
-        res.status(500).json({ error: err.message });
-    }
-});
+// Removed broken migration endpoint
 
 // =========================
 // PRODUCTS ENDPOINTS
