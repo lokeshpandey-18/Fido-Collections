@@ -18,6 +18,8 @@ const supabaseKey = process.env.SUPABASE_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
     console.error("CRITICAL: SUPABASE_URL or SUPABASE_KEY missing in .env");
+} else {
+    console.log("Supabase Configured:", supabaseUrl.substring(0, 15) + "...");
 }
 
 const supabase = createClient(supabaseUrl || 'https://placeholder.supabase.co', supabaseKey || 'placeholder');
@@ -34,46 +36,85 @@ let serverCache = null;
 let lastCacheUpdate = 0;
 const CACHE_DURATION = 60000; // 60 seconds
 
+const LOCAL_DB = path.join(__dirname, 'data.json');
+
 async function readData() {
-    // Check if cache is valid
+    // 1. Memory Cache
     if (serverCache && (Date.now() - lastCacheUpdate < CACHE_DURATION)) {
         return serverCache;
     }
 
-    const { data, error } = await supabase
-        .from('global_state')
-        .select('data')
-        .eq('id', 'main')
-        .single();
-    
-    if (error || !data) {
-        if (error && error.code === 'PGRST116') {
-            await writeData(DEFAULT_DATA);
-            serverCache = DEFAULT_DATA;
-            lastCacheUpdate = Date.now();
-            return DEFAULT_DATA;
+    try {
+        const fetchPromise = supabase
+            .from('global_state')
+            .select('data')
+            .eq('id', 'main')
+            .single();
+
+        const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error("Supabase Timeout")), 15000)
+        );
+
+        const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);
+        
+        if (error || !data) {
+            if (error && error.code === 'PGRST116') {
+                console.log("No data found, using local fallback...");
+            } else {
+                console.error("Supabase Error:", error?.message || error);
+            }
+            throw new Error("Supabase Fetch Failed");
         }
-        console.error("Error reading from Supabase:", error);
+
+        serverCache = data.data || DEFAULT_DATA;
+        lastCacheUpdate = Date.now();
+        
+        // Update local fallback file in background
+        fs.writeFile(LOCAL_DB, JSON.stringify(serverCache), (err) => {
+            if (err) console.error("Local Save Error:", err);
+        });
+
+        return serverCache;
+    } catch (err) {
+        console.warn("Using Local Fallback:", err.message);
+        
+        // Try to load from local file
+        if (fs.existsSync(LOCAL_DB)) {
+            try {
+                const localData = JSON.parse(fs.readFileSync(LOCAL_DB, 'utf8'));
+                serverCache = localData;
+                lastCacheUpdate = Date.now();
+                return serverCache;
+            } catch (e) {
+                console.error("Local Parse Error:", e);
+            }
+        }
+        
         return serverCache || DEFAULT_DATA;
     }
-
-    serverCache = data.data || DEFAULT_DATA;
-    lastCacheUpdate = Date.now();
-    return serverCache;
 }
 
 async function writeData(jsonData) {
-    // Update cache immediately for responsiveness
+    // 1. Update Memory Cache
     serverCache = jsonData;
     lastCacheUpdate = Date.now();
 
-    const { error } = await supabase
-        .from('global_state')
-        .upsert({ id: 'main', data: jsonData });
-    
-    if (error) {
-        console.error("Error writing to Supabase:", error);
+    // 2. Update Local File (Fast)
+    try {
+        fs.writeFileSync(LOCAL_DB, JSON.stringify(jsonData));
+    } catch (err) {
+        console.error("Local Write Error:", err);
     }
+
+    // 3. Update Supabase (Async/Background)
+    supabase
+        .from('global_state')
+        .upsert({ id: 'main', data: jsonData })
+        .then(({ error }) => {
+            if (error) console.error("Supabase Sync Error:", error);
+            else console.log("Supabase Synced Successfully");
+        })
+        .catch(err => console.error("Supabase Sync Fatal Error:", err));
 }
 
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
