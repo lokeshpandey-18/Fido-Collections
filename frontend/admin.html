@@ -400,18 +400,30 @@
                     <td class="p-4 text-center"><input type="checkbox" onchange="toggleCodBlock('${pin}', this.checked)" ${data[pin].codBlocked ? 'checked' : ''}></td>
                     <td class="p-4 text-center"><input type="checkbox" onchange="toggleOnlineBlock('${pin}', this.checked)" ${data[pin].onlineBlocked ? 'checked' : ''}></td>
                     <td class="p-4 text-right space-x-2">
-                        <button onclick="updatePinPrice('${pin}')" class="bg-black text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase border-0 cursor-pointer">Update</button>
+                        <button onclick="updatePinPrice('${pin}', this)" class="bg-black text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase border-0 cursor-pointer min-w-[60px]">Update</button>
                         <button onclick="deletePincode('${pin}')" class="bg-red-500 text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase border-0 cursor-pointer">Remove</button>
                     </td>
                 </tr>`).join('');
         }
 
-        async function updatePinPrice(pin) {
+        async function updatePinPrice(pin, btn) {
+            const originalText = btn.innerText;
+            btn.innerText = "Updating...";
+            btn.disabled = true;
+
             const newCharge = document.getElementById(`pin-charge-${pin}`).value;
             const data = globalData.pincodes[pin];
             data.charge = parseInt(newCharge);
             await fetch(`${API_URL}/pincodes`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ [pin]: data }) });
-            showToast("Charge Updated! ✅"); refreshAll();
+            
+            btn.innerText = "Updated!";
+            setTimeout(() => { 
+                btn.innerText = originalText; 
+                btn.disabled = false;
+            }, 10000);
+            
+            showToast("Charge Updated! ✅"); 
+            await fetchGlobalData(); // Refresh data without re-rendering everything if possible, but refreshAll is safer
         }
 
         async function deletePincode(pin) {
@@ -540,7 +552,7 @@
                                 return `
                                 <div class="flex items-center gap-1 border-b border-gray-50 pb-1">
                                     <input type="color" id="color-code-${num}-${p.id}" value="${typeof colorName === 'object' ? colorName.code : (num === 1 ? (p.colorCode || '#000000') : '#000000')}" class="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer rounded-full overflow-hidden">
-                                    <input type="text" id="color${num}-${p.id}" value="${typeof colorName === 'object' ? colorName.name : colorName}" class="w-10 border rounded text-[8px] uppercase font-bold p-1">
+                                    <input type="text" id="color${num}-${p.id}" value="${typeof colorName === 'object' ? colorName.name : colorName}" class="w-10 border rounded text-[8px] uppercase font-bold p-1" oninput="syncStockColorPicker(${num}, ${p.id})">
                                     <div class="flex items-center gap-1">
                                         <div class="relative group">
                                             <input type="file" id="color-file-f-${num}-${p.id}" class="hidden" onchange="updateColorPhoto(${p.id}, ${num}, 'front', this)">
@@ -560,7 +572,7 @@
                     <td class="px-6 py-4 text-center"><input type="number" id="qty-${p.id}" value="${p.qty}" class="w-12 border rounded text-center p-1 font-bold"></td>
                     <td class="px-6 py-4 text-center"><input type="checkbox" onchange="toggleExclusive(${p.id}, this.checked)" ${p.isExclusive ? 'checked' : ''}></td>
                     <td class="px-6 py-4 text-right space-x-2">
-                        <button onclick="updateStock(${p.id})" class="bg-black text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase border-0 cursor-pointer">Update</button>
+                        <button onclick="updateStock(${p.id}, this)" class="bg-black text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase border-0 cursor-pointer min-w-[60px]">Update</button>
                         <button onclick="deleteProduct(${p.id})" class="bg-red-500 text-white text-[8px] px-2 py-1.5 rounded font-bold uppercase border-0 cursor-pointer">Remove</button>
                     </td>
                 </tr>`).join('');
@@ -576,7 +588,11 @@
             }
         }
 
-        async function updateStock(id) {
+        async function updateStock(id, btn) {
+            const originalText = btn.innerText;
+            btn.innerText = "Updating...";
+            btn.disabled = true;
+
             const p = parseInt(document.getElementById(`price-${id}`).value);
             const q = parseInt(document.getElementById(`qty-${id}`).value);
             
@@ -606,7 +622,15 @@
                 headers:{'Content-Type':'application/json'}, 
                 body: JSON.stringify({ price: p, qty: q, colors: newColors, colorImages: newColorImages }) 
             });
-            showToast("Updated! ✅"); refreshAll();
+
+            btn.innerText = "Updated!";
+            setTimeout(() => { 
+                btn.innerText = originalText; 
+                btn.disabled = false;
+            }, 10000);
+
+            showToast("Updated! ✅"); 
+            await fetchGlobalData();
         }
 
         async function deleteProduct(id) {
@@ -711,6 +735,25 @@
             temp.style.color = name;
             if (temp.style.color !== "") {
                 // Get computed hex code
+                document.body.appendChild(temp);
+                const rgb = window.getComputedStyle(temp).color;
+                document.body.removeChild(temp);
+                const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+                if (match) {
+                    const hex = "#" + ("0" + parseInt(match[1]).toString(16)).slice(-2) +
+                                ("0" + parseInt(match[2]).toString(16)).slice(-2) +
+                                ("0" + parseInt(match[3]).toString(16)).slice(-2);
+                    picker.value = hex;
+                }
+            }
+        }
+
+        function syncStockColorPicker(num, id) {
+            const name = document.getElementById(`color${num}-${id}`).value.toLowerCase().replace(/ /g, '');
+            const picker = document.getElementById(`color-code-${num}-${id}`);
+            const temp = document.createElement("div");
+            temp.style.color = name;
+            if (temp.style.color !== "") {
                 document.body.appendChild(temp);
                 const rgb = window.getComputedStyle(temp).color;
                 document.body.removeChild(temp);
