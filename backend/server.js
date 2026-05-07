@@ -44,7 +44,8 @@ const DEFAULT_DATA = {
     orders: [],
     pincodes: {},
     settings: {},
-    carts: {}
+    carts: {},
+    visitors: { total: 0, emails: [] }
 };
 
 let serverCache = null;
@@ -353,6 +354,34 @@ app.delete('/api/pincodes/:pin', async (req, res) => {
 app.get('/api/settings', async (req, res) => {
     const data = await readData();
     res.json(data.settings || {});
+});
+
+// Visitor Tracking
+app.post('/api/track-visit', async (req, res) => {
+    try {
+        const { email } = req.body;
+        const data = await readData();
+        if (!data.visitors) data.visitors = { total: 0, emails: [] };
+        
+        data.visitors.total++;
+        
+        if (email && email.includes('@')) {
+            const existing = data.visitors.emails.find(v => v.email === email);
+            if (existing) {
+                existing.lastVisit = new Date().toISOString();
+                existing.count = (existing.count || 1) + 1;
+            } else {
+                data.visitors.emails.unshift({ email, lastVisit: new Date().toISOString(), count: 1 });
+            }
+            // Keep only latest 1000 unique email records
+            if (data.visitors.emails.length > 1000) data.visitors.emails.pop();
+        }
+        
+        await writeData(data);
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ success: false });
+    }
 });
 
 app.post('/api/settings', async (req, res) => {

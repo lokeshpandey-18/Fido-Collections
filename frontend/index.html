@@ -526,6 +526,13 @@
         window.onload = async () => {
             updateAuthUI();
             
+            // Track Visit
+            fetch(`${API_URL}/track-visit`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: localStorage.getItem('currentUserEmail') })
+            }).catch(e => console.error("Tracking error", e));
+
             // 1. Instant Load from Cache
             const cachedData = localStorage.getItem('fido_data_cache');
             if (cachedData) {
