@@ -224,6 +224,7 @@
         let deliveryCost = 0;
         let currentOrderData = null;
         let globalProducts = [];
+        let globalSettings = {};
 
         function getUserId() {
             let id = localStorage.getItem('currentUserEmail');
@@ -258,12 +259,14 @@
             if (cached) {
                 const data = JSON.parse(cached);
                 globalProducts = data.products || [];
+                globalSettings = data.settings || {};
                 if (data.settings) applySettings(data.settings);
             }
             try {
                 // Fetch settings first for logo, then products in background
                 const sRes = await fetch(`${API_URL}/settings`);
                 const settings = await sRes.json();
+                globalSettings = settings;
                 applySettings(settings);
 
                 const pRes = await fetch(`${API_URL}/products`);
@@ -391,7 +394,7 @@
         }
 
         function initUpiPayment() {
-            const upiId = (globalData.settings && globalData.settings.upiId) || "lokeshpandey18@okaxis";
+            const upiId = globalSettings.upiId || "lokeshpandey18@okaxis";
             const amount = currentOrderData.total;
             const name = "FidoCollections";
             const upiString = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR&tn=Order_Fido`;
