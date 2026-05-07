@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const startKeepAlive = require('./keep_alive');
+const Razorpay = require('razorpay');
 
 const app = express();
 
@@ -24,6 +25,12 @@ if (!supabaseUrl || !supabaseKey) {
 }
 
 const supabase = createClient(supabaseUrl || 'https://placeholder.supabase.co', supabaseKey || 'placeholder');
+
+// Initialize Razorpay
+const razorpay = new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder',
+    key_secret: process.env.RAZORPAY_KEY_SECRET || 'placeholder_secret'
+});
 
 const DEFAULT_DATA = {
     products: [],
@@ -465,6 +472,55 @@ app.post('/api/auth/admin-login', (req, res) => {
 // =========================
 // AUTH ENDPOINTS (UPDATE END)
 // =========================
+
+// =========================
+// RAZORPAY ENDPOINTS
+// =========================
+
+// 1. Create Razorpay Order
+app.post('/api/razorpay/create-order', async (req, res) => {
+    try {
+        const { amount, currency = 'INR', receipt } = req.body;
+        
+        if (!amount) {
+            return res.status(400).json({ success: false, message: "Amount is required" });
+        }
+
+        const options = {
+            amount: Math.round(amount * 100), // Razorpay expects amount in paise (e.g. 500.00 -> 50000)
+            currency,
+            receipt: receipt || `receipt_${Date.now()}`,
+        };
+
+        const order = await razorpay.orders.create(options);
+        res.json({ success: true, order });
+    } catch (error) {
+        console.error("Razorpay Order Error:", error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+// 2. Verify Razorpay Payment
+app.post('/api/razorpay/verify-payment', async (req, res) => {
+    try {
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+        
+        const crypto = require('crypto');
+        const hmac = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || 'placeholder_secret');
+        
+        hmac.update(razorpay_order_id + "|" + razorpay_payment_id);
+        const generated_signature = hmac.digest('hex');
+        
+        if (generated_signature === razorpay_signature) {
+            res.json({ success: true, message: "Payment verified successfully" });
+        } else {
+            res.status(400).json({ success: false, message: "Invalid payment signature" });
+        }
+    } catch (error) {
+        console.error("Razorpay Verification Error:", error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
 
 // Final Fallback for SPA routing: serve index.html for all other non-API routes
 app.use((req, res) => {

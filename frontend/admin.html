@@ -69,15 +69,24 @@
 
         <section class="mb-12">
             <h3 class="text-lg font-bold uppercase tracking-widest mb-6 flex items-center text-left">
-                <i class="fas fa-wallet mr-3"></i> Payment Settings (UPI)
+                <i class="fas fa-credit-card mr-3"></i> Payment Settings
             </h3>
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-wrap items-center gap-6 text-left">
-                <div class="flex flex-col gap-1 flex-1 min-w-[200px]">
-                    <label class="text-[9px] font-black uppercase text-gray-400">Business UPI ID</label>
-                    <input type="text" id="upi-id-input" placeholder="e.g. shop@upi" class="w-full border border-gray-100 p-3 rounded-lg text-sm font-bold outline-none focus:border-black transition-all bg-gray-50/30">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- UPI Settings -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4 text-left">
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[9px] font-black uppercase text-gray-400">Business UPI ID (Legacy/COD)</label>
+                        <input type="text" id="upi-id-input" placeholder="e.g. shop@upi" class="w-full border border-gray-100 p-3 rounded-lg text-sm font-bold outline-none focus:border-black transition-all bg-gray-50/30">
+                    </div>
+                    <button onclick="updateUpiId()" class="w-full bg-gray-100 text-black px-6 py-3 rounded-lg font-bold uppercase text-[10px] border-0 cursor-pointer hover:bg-black hover:text-white transition">Update UPI</button>
                 </div>
-                <div class="flex gap-2">
-                    <button onclick="updateUpiId()" class="bg-black text-white px-6 py-3 rounded-lg font-bold uppercase text-[10px] border-0 cursor-pointer">Update UPI ID</button>
+                <!-- Razorpay Settings -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4 text-left">
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[9px] font-black uppercase text-blue-400">Razorpay Key ID (Live/Test)</label>
+                        <input type="text" id="razorpay-key-id-input" placeholder="rzp_live_..." class="w-full border border-gray-100 p-3 rounded-lg text-sm font-bold outline-none focus:border-blue-500 transition-all bg-blue-50/10">
+                    </div>
+                    <button onclick="updateRazorpayKey()" class="w-full bg-blue-600 text-white px-6 py-3 rounded-lg font-bold uppercase text-[10px] border-0 cursor-pointer hover:bg-blue-700 transition shadow-lg shadow-blue-100">Update Razorpay Key</button>
                 </div>
             </div>
         </section>
@@ -400,6 +409,14 @@
             if(!upi) return showToast("Please enter a valid UPI ID!");
             await fetch(`${API_URL}/settings`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ upiId: upi }) });
             showToast("UPI ID updated! ✅"); 
+            refreshAll();
+        }
+
+        async function updateRazorpayKey() {
+            const key = document.getElementById('razorpay-key-id-input').value.trim();
+            if(!key) return showToast("Please enter a valid Razorpay Key ID!");
+            await fetch(`${API_URL}/settings`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ razorpayKeyId: key }) });
+            showToast("Razorpay Key Updated! ✅"); 
             refreshAll();
         }
 
@@ -759,6 +776,10 @@
                 if(globalData.settings && globalData.settings.defaultDeliveryCharge) {
                     const chargeInput = document.getElementById('default-charge-input');
                     if(chargeInput) chargeInput.value = globalData.settings.defaultDeliveryCharge;
+                }
+                if(globalData.settings && globalData.settings.razorpayKeyId) {
+                    const rzpInput = document.getElementById('razorpay-key-id-input');
+                    if(rzpInput) rzpInput.value = globalData.settings.razorpayKeyId;
                 }
             } catch (err) {
                 console.error("Refresh failed:", err);
