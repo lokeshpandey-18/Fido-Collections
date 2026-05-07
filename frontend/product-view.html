@@ -14,13 +14,34 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        /* Offline Banner */
+        #offline-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ff4757;
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 9999;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #offline-banner.visible {
+            transform: translateY(0);
+        }
+
+        /* Professional Typography */
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap');
         
         body { 
-            font-family: 'Inter', sans-serif; 
-            background-attachment: fixed;
-            background-size: cover;
-            background-position: center;
+            font-family: 'Outfit', sans-serif; 
             background-color: #ffffff;
             transition: background 0.5s ease;
             overflow-x: hidden;
@@ -28,6 +49,13 @@
 
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-thumb { background: #000; border-radius: 10px; }
+        
+        .premium-blur {
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
         .cart-open { transform: translateX(0) !important; }
         .size-btn.active { background: black !important; color: white !important; border-color: black !important; }
         
@@ -44,10 +72,14 @@
         @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
         .skeleton-img-view { width: 100%; aspect-ratio: 3/4; border-radius: 16px; }
         .skeleton-text-view { height: 20px; border-radius: 4px; margin-bottom: 12px; }
+    
     </style>
     <link rel="manifest" href="manifest.json">
 </head>
 <body class="overflow-x-hidden">
+
+    <div id="offline-banner">Connection Lost - Viewing Offline Mode</div>
+
 
     <!-- Header Announcement -->
     <div class="bg-white/60 backdrop-blur-md text-[10px] md:text-[11px] py-2 border-b border-gray-100 text-center tracking-widest uppercase font-bold relative z-[70]">
@@ -55,12 +87,13 @@
     </div>
 
     <!-- Navigation -->
-    <header class="sticky top-0 z-[60] transition-all duration-300">
+    <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-4">
-                <img id="main-logo-img" src="" class="w-16 h-16 object-cover rounded-full border-2 border-gray-100 shadow-md hidden">
-                <a href="index.html" class="text-2xl font-bold tracking-tighter italic text-black no-underline uppercase">Fido Collections</a>
+                <img id="main-logo-img" src="" class="w-12 h-12 object-cover rounded-full border border-gray-200 shadow-sm hidden">
+                <a href="index.html" class="text-xl md:text-2xl font-black tracking-tighter text-black no-underline uppercase">Fido <span class="text-gray-400">Collections</span></a>
             </div>
+
             <nav class="hidden md:flex space-x-10 text-[12px] font-semibold uppercase tracking-[0.2em]">
                 <a href="index.html" class="hover:text-gray-500 transition no-underline text-black">Home</a>
                 <a href="shop.html" class="hover:text-gray-500 transition no-underline text-black">Shop</a>
@@ -224,7 +257,17 @@
                     <li><a href="refund.html"
                             class="hover:text-white transition no-underline text-gray-300">Refund/Cancellation</a></li>
                     <li><a href="contact.html" class="hover:text-white transition no-underline text-gray-300">Contact Us</a></li>
-                    <li><a href="#" id="install-app-link" class="hover:text-white transition no-underline text-[#4caf50] font-black uppercase tracking-tighter text-sm border-2 border-[#4caf50] px-3 py-1 rounded-md inline-block mt-2">Download & Install App</a></li>
+                    <li id="apk-download-container">
+                        <a href="assets/fido.apk" download="fido.apk" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all no-underline mt-4">
+                            <div class="bg-green-500 p-2 rounded-lg group-hover:scale-110 transition-transform">
+                                <i class="fab fa-android text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-400 uppercase font-bold m-0 leading-none">Download Now</p>
+                                <p class="text-xs text-white font-black m-0 mt-1">Fido App v1.0 (30MB)</p>
+                            </div>
+                        </a>
+                    </li>
                 </ul>
             </div>
             <div class="space-y-6">
@@ -847,7 +890,28 @@
 
     function handleSignOut() { localStorage.clear(); window.location.reload(); }
 
+    // APK Detection & UI Logic
+    function checkAppMode() {
+        const isInsideApp = navigator.userAgent.includes('FidoApp');
+        const apkContainer = document.getElementById('apk-download-container');
+        if (isInsideApp && apkContainer) {
+            apkContainer.style.display = 'none';
+            console.log("FIDO: Running inside APK - Download hidden");
+        }
+    }
+
+    // Offline Logic
+    window.addEventListener('online', () => {
+        document.getElementById('offline-banner').classList.remove('visible');
+        showToast("Back Online! ⚡");
+    });
+    window.addEventListener('offline', () => {
+        document.getElementById('offline-banner').classList.add('visible');
+        showToast("You are offline 📶");
+    });
+
     window.onload = async () => {
+        checkAppMode();
         updateAuthUI();
 
         // Track Visit
@@ -862,26 +926,11 @@
     };
 
     // PWA Logic
-    let deferredPrompt;
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Error', err));
         });
     }
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-    });
-    document.getElementById('install-app-link')?.addEventListener('click', async (e) => {
-        e.preventDefault();
-        if (deferredPrompt) {
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            deferredPrompt = null;
-        } else {
-            showToast("Already installed or not supported. Use browser menu.");
-        }
-    });
 </script>
 <script src="toast.js"></script>
 </body>
