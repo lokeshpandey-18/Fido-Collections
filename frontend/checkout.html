@@ -88,6 +88,20 @@
                                 </div>
                                 <i class="fas fa-chevron-right text-gray-300 text-[10px]"></i>
                             </a>
+                            <a id="link-navi" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://play-lh.googleusercontent.com/6_S_S_S_placeholder" class="h-4 rounded" onerror="this.src='https://cdn-icons-png.flaticon.com/512/10543/10543306.png'">
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-black">Navi</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-300 text-[10px]"></i>
+                            </a>
+                            <a id="link-supermoney" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://www.super.money/favicon.ico" class="h-4 rounded">
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-black">super.money</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-300 text-[10px]"></i>
+                            </a>
                         </div>
                         <p class="text-[9px] font-bold text-gray-400 uppercase">Or scan this QR</p>
                         <img id="upi-qr-mobile" src="" class="w-32 h-32 mx-auto opacity-50">
@@ -411,6 +425,8 @@
             document.getElementById('link-gpay').href = upiString;
             document.getElementById('link-phonepe').href = upiString;
             document.getElementById('link-paytm').href = upiString;
+            document.getElementById('link-navi').href = upiString;
+            document.getElementById('link-supermoney').href = upiString;
 
             // Show UI based on device
             const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
