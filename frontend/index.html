@@ -54,7 +54,12 @@
 
         body {
             font-family: 'Outfit', sans-serif;
-            background-color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            margin: 0;
+            padding: 0;
             transition: background 0.5s ease;
         }
 
@@ -65,8 +70,16 @@
         .premium-blur {
             backdrop-filter: blur(15px) saturate(160%);
             -webkit-backdrop-filter: blur(15px) saturate(160%);
-            background-color: rgba(255, 255, 255, 0.6);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            background-color: rgba(255, 255, 255, 0.4);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
         }
 
         .cart-open {
@@ -178,7 +191,7 @@
     </header>
 
     <!-- Hero Section -->
-    <section class="hero-bg min-h-[85vh] w-full flex flex-col items-center justify-center text-center px-4 relative">
+    <section class="hero-bg min-h-screen w-full flex flex-col items-center justify-center text-center px-4 relative">
         <h3 class="text-[10px] md:text-sm tracking-[0.4em] uppercase mb-2 text-neutral-600 font-bold">Summer Special</h3>
         <h1 class="text-4xl md:text-8xl font-black mb-4 uppercase tracking-tighter text-black leading-none">Biggest Sale Ever</h1>
         <div class="bg-black text-white px-6 py-2 text-sm md:text-xl font-bold uppercase tracking-widest mb-4">
@@ -192,7 +205,7 @@
     </section>
 
     <!-- Best Sellers Section -->
-    <main id="best-sellers" class="max-w-7xl mx-auto py-16 px-6 md:px-8">
+    <main id="best-sellers" class="max-w-7xl mx-auto py-16 px-6 md:px-8 glass-card my-12">
         <h2 class="text-xl font-light tracking-[0.3em] uppercase mb-10 border-b-2 border-black pb-4 inline-block">Best
             Sellers</h2>
         <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10 mt-8">
@@ -227,7 +240,7 @@
         </div>
     </main>
 
-    <footer class="bg-[#4b4453] text-white pt-16 pb-8 px-6 md:px-20 mt-20">
+    <footer class="bg-black/80 backdrop-blur-xl text-white pt-16 pb-8 px-6 md:px-20 mt-20">
         <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
             <div class="space-y-6">
                 <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Quick
@@ -605,7 +618,7 @@
                             if(logoImg) { logoImg.src = data.settings.logo; logoImg.classList.remove('hidden'); }
                         }
                 if (data.settings.heroBanner) {
-                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)), url(${data.settings.heroBanner})`;
+                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)), url(${data.settings.heroBanner})`;
                 }
                     }
                     renderProducts();
