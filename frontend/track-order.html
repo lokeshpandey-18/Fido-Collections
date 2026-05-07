@@ -80,14 +80,14 @@
                         <div class="flex items-center justify-between relative mb-4">
                             ${stages.map((stage, i) => `
                                 <div class="flex flex-col items-center relative z-10 w-1/4">
-                                    <div class="w-10 h-10 rounded-full flex items-center justify-center border-2 ${i <= currentIndex ? 'bg-black border-black text-white' : 'bg-white border-gray-200 text-gray-200'} transition-all duration-500">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center border-2 ${i <= currentIndex ? (status === 'Delivered' ? 'bg-green-600 border-green-600 text-white' : 'bg-black border-black text-white') : 'bg-white border-gray-200 text-gray-200'} transition-all duration-500 ${i === currentIndex ? 'ring-4 ring-offset-2 ' + (status === 'Delivered' ? 'ring-green-100' : 'ring-gray-100') : ''}">
                                         <i class="fas ${getStageIcon(stage)} text-xs"></i>
                                     </div>
-                                    <p class="text-[8px] font-black uppercase tracking-widest mt-3 ${i <= currentIndex ? 'text-black' : 'text-gray-300'}">${stage === 'Out for Delivery' ? 'Dispatched' : stage}</p>
+                                    <p class="text-[8px] font-black uppercase tracking-widest mt-3 ${i <= currentIndex ? (status === 'Delivered' ? 'text-green-600' : 'text-black') : 'text-gray-300'}">${stage === 'Out for Delivery' ? 'Dispatched' : stage}</p>
                                     <p class="text-[7px] font-bold text-gray-400 mt-1">
                                         ${stage === 'Pending' ? formatDate(orderDate) : (stage === 'Packed' ? formatDate(packedDate) : '')}
                                     </p>
-                                    ${i <= currentIndex && i < stages.length - 1 && i === currentIndex ? '<span class="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-ping"></span>' : ''}
+                                    ${i <= currentIndex && i < stages.length - 1 && i === currentIndex && status !== 'Delivered' ? '<span class="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-ping"></span>' : ''}
                                 </div>
                             `).join('')}
                             
@@ -117,30 +117,58 @@
 
 
 
-                    <!-- Order Details -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
-                            <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 border-b pb-2">Items</h4>
+                    <!-- Proper Bill Section -->
+                    <div class="bg-white rounded-[32px] border border-gray-100 shadow-xl overflow-hidden mb-12">
+                        <div class="bg-gray-50 px-8 py-6 border-b border-gray-100 flex justify-between items-center">
+                            <h4 class="text-[10px] font-black uppercase tracking-[0.2em]">Order Bill Summary</h4>
+                            <span class="text-[10px] font-bold text-gray-400">${formatDate(orderDate)}</span>
+                        </div>
+                        
+                        <div class="p-8 space-y-8">
+                            <!-- Items -->
                             <div class="space-y-4">
                                 ${order.items.map(item => `
-                                    <div class="flex gap-4">
-                                        <img src="${item.image}" class="w-12 h-16 object-cover rounded-xl bg-gray-50">
-                                        <div>
-                                            <p class="text-[10px] font-black uppercase tracking-wider">${item.name}</p>
-                                            <p class="text-[9px] text-gray-400 font-bold uppercase mt-1">QTY: ${item.qty || item.quantity} | ${item.color || 'No Color'}</p>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex gap-4 items-center">
+                                            <img src="${item.image}" class="w-10 h-12 object-cover rounded-lg">
+                                            <div>
+                                                <p class="text-[10px] font-black uppercase tracking-wider">${item.name}</p>
+                                                <p class="text-[8px] text-gray-400 font-bold uppercase mt-0.5">QTY: ${item.qty || item.quantity} | ${item.color || 'Default'}</p>
+                                            </div>
                                         </div>
+                                        <span class="text-[11px] font-black">₹${item.price}</span>
                                     </div>
                                 `).join('')}
                             </div>
-                        </div>
 
-                        <div class="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
-                            <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 border-b pb-2">Delivery Details</h4>
-                            <div class="space-y-3">
-                                <p class="text-[10px] font-black uppercase tracking-widest">${order.customerName}</p>
-                                <p class="text-[9px] text-gray-400 font-bold leading-relaxed uppercase">${order.address}</p>
-                                <p class="text-[9px] text-gray-400 font-bold uppercase">PIN: ${order.pincode}</p>
-                                <p class="text-[9px] text-gray-400 font-bold uppercase">Phone: ${order.phone}</p>
+                            <div class="border-t border-dashed border-gray-200 pt-6 space-y-3">
+                                <div class="flex justify-between text-[10px] font-bold text-gray-500 uppercase tracking-widest">
+                                    <span>Subtotal</span>
+                                    <span>₹${order.totalAmount || order.total}</span>
+                                </div>
+                                <div class="flex justify-between text-[10px] font-bold text-green-600 uppercase tracking-widest">
+                                    <span>Shipping</span>
+                                    <span>FREE</span>
+                                </div>
+                                <div class="flex justify-between text-sm font-black pt-3 border-t border-gray-100">
+                                    <span class="uppercase tracking-tighter">Total Paid</span>
+                                    <span>₹${order.totalAmount || order.total}</span>
+                                </div>
+                            </div>
+
+                            <!-- Customer Info -->
+                            <div class="bg-gray-50 rounded-2xl p-6 grid grid-cols-2 gap-8 mt-6">
+                                <div>
+                                    <h5 class="text-[8px] font-black uppercase text-gray-400 tracking-widest mb-3">Billed To</h5>
+                                    <p class="text-[10px] font-black uppercase mb-1">${order.customerName}</p>
+                                    <p class="text-[9px] text-gray-500 font-bold leading-relaxed uppercase">${order.address}</p>
+                                    <p class="text-[9px] text-gray-500 font-bold uppercase mt-1">PIN: ${order.pincode}</p>
+                                </div>
+                                <div>
+                                    <h5 class="text-[8px] font-black uppercase text-gray-400 tracking-widest mb-3">Contact</h5>
+                                    <p class="text-[9px] text-gray-500 font-bold uppercase">${order.phone}</p>
+                                    <p class="text-[9px] text-gray-500 font-bold lowercase mt-1">${order.userEmail || ''}</p>
+                                </div>
                             </div>
                         </div>
                     </div>
