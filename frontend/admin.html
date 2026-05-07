@@ -710,43 +710,62 @@
             }
         }
 
-        function syncColorPicker(num) {
-            const name = document.getElementById(`p-color-${num}`).value.toLowerCase().replace(/ /g, '');
-            const picker = document.getElementById(`p-color-code-${num}`);
+        function getHexForColorName(name) {
+            const cleanName = name.toLowerCase().replace(/ /g, '');
+            const colorMap = {
+                "mustardyellow": "#e1ad01",
+                "mustard": "#e1ad01",
+                "wine": "#722f37",
+                "winered": "#722f37",
+                "burgundy": "#800020",
+                "navy": "#000080",
+                "navyblue": "#000080",
+                "teal": "#008080",
+                "olive": "#808000",
+                "peach": "#ffcba4",
+                "sky": "#87ceeb",
+                "skyblue": "#87ceeb",
+                "lavender": "#e6e6fa",
+                "maroon": "#800000",
+                "charcoal": "#36454f",
+                "cream": "#fffdd0",
+                "beige": "#f5f5dc",
+                "rust": "#b7410e",
+                "terracotta": "#e2725b",
+                "emerald": "#50c878"
+            };
+
+            if (colorMap[cleanName]) return colorMap[cleanName];
+
             const temp = document.createElement("div");
-            temp.style.color = name;
-            if (temp.style.color !== "") {
-                // Get computed hex code
-                document.body.appendChild(temp);
-                const rgb = window.getComputedStyle(temp).color;
-                document.body.removeChild(temp);
-                const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+            temp.style.color = cleanName;
+            document.body.appendChild(temp);
+            const computedColor = window.getComputedStyle(temp).color;
+            document.body.removeChild(temp);
+
+            if (computedColor && computedColor !== 'rgba(0, 0, 0, 0)' && computedColor !== 'rgb(0, 0, 0)') {
+                const match = computedColor.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
                 if (match) {
-                    const hex = "#" + ("0" + parseInt(match[1]).toString(16)).slice(-2) +
+                    return "#" + ("0" + parseInt(match[1]).toString(16)).slice(-2) +
                                 ("0" + parseInt(match[2]).toString(16)).slice(-2) +
                                 ("0" + parseInt(match[3]).toString(16)).slice(-2);
-                    picker.value = hex;
                 }
             }
+            return null;
+        }
+
+        function syncColorPicker(num) {
+            const name = document.getElementById(`p-color-${num}`).value;
+            const picker = document.getElementById(`p-color-code-${num}`);
+            const hex = getHexForColorName(name);
+            if (hex) picker.value = hex;
         }
 
         function syncStockColorPicker(num, id) {
-            const name = document.getElementById(`color${num}-${id}`).value.toLowerCase().replace(/ /g, '');
+            const name = document.getElementById(`color${num}-${id}`).value;
             const picker = document.getElementById(`color-code-${num}-${id}`);
-            const temp = document.createElement("div");
-            temp.style.color = name;
-            if (temp.style.color !== "") {
-                document.body.appendChild(temp);
-                const rgb = window.getComputedStyle(temp).color;
-                document.body.removeChild(temp);
-                const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-                if (match) {
-                    const hex = "#" + ("0" + parseInt(match[1]).toString(16)).slice(-2) +
-                                ("0" + parseInt(match[2]).toString(16)).slice(-2) +
-                                ("0" + parseInt(match[3]).toString(16)).slice(-2);
-                    picker.value = hex;
-                }
-            }
+            const hex = getHexForColorName(name);
+            if (hex) picker.value = hex;
         }
 
         function handleSignOut() { localStorage.clear(); window.location.href = "index.html"; }
