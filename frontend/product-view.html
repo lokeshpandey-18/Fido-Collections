@@ -51,9 +51,10 @@
         ::-webkit-scrollbar-thumb { background: #000; border-radius: 10px; }
         
         .premium-blur {
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(15px) saturate(160%);
+            -webkit-backdrop-filter: blur(15px) saturate(160%);
+            background-color: rgba(255, 255, 255, 0.6);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
         }
 
         .cart-open { transform: translateX(0) !important; }
@@ -82,32 +83,35 @@
 
 
     <!-- Header Announcement -->
-    <div class="bg-black/80 backdrop-blur-md text-[10px] md:text-[11px] py-2 border-b border-white/10 text-center tracking-widest uppercase font-bold relative z-[70] text-white/90">
-        New Season Sale is Live! | Partial COD Available | <b>Discount On Prepaid Order</b>
+    <div class="bg-white text-[10px] md:text-[11px] py-2 border-b border-gray-100 text-center tracking-widest uppercase font-bold relative z-[70] text-black">
+        NEW SEASON SALE IS LIVE! | PARTIAL COD AVAILABLE | <b>DISCOUNT ON PREPAID ORDER</b>
     </div>
 
     <!-- Navigation -->
     <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3">
                 <img id="main-logo-img" src=""
-                    class="w-16 h-16 object-cover rounded-full border-2 border-white/20 shadow-xl hidden">
-                <a href="index.html" class="text-xl md:text-3xl font-black tracking-tighter text-white no-underline uppercase">Fido <span class="opacity-60 font-medium">Collections</span></a>
+                    class="w-16 h-16 object-cover rounded-full border border-gray-100 shadow-md hidden">
+                <a href="index.html" class="flex flex-col leading-none no-underline">
+                    <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
+                    <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
+                </a>
             </div>
 
             <nav class="hidden md:flex space-x-10 text-[12px] font-semibold uppercase tracking-[0.2em]">
-                <a href="index.html" class="hover:text-gray-300 transition no-underline text-white">Home</a>
-                <a href="shop.html" class="hover:text-gray-300 transition no-underline text-white">Shop</a>
+                <a href="index.html" class="hover:text-gray-600 transition no-underline text-black">Home</a>
+                <a href="shop.html" class="hover:text-gray-600 transition no-underline text-black">Shop</a>
             </nav>
             <div class="flex items-center space-x-6">
                 <!-- Mobile Home Button -->
                 <a href="index.html" class="text-xl md:hidden hover:opacity-60 transition border-0 bg-transparent cursor-pointer no-underline text-black">🏠</a>
                 
-                <button onclick="toggleCart()" class="relative text-xl bg-transparent border-0 cursor-pointer text-white">
+                <button onclick="toggleCart()" class="relative text-xl bg-transparent border-0 cursor-pointer text-black">
                     🛒 <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center">0</span>
                 </button>
                 <div class="relative group">
-                    <button class="text-xl flex items-center focus:outline-none bg-transparent border-0 cursor-pointer text-white">👤</button>
+                    <button class="text-xl flex items-center focus:outline-none bg-transparent border-0 cursor-pointer text-black">👤</button>
                     <div class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-gray-100 shadow-xl rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[120]">
                         <div class="py-2 text-left" id="user-options"></div>
                     </div>
