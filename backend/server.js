@@ -46,6 +46,9 @@ const CACHE_DURATION = 60000; // 60 seconds
 
 const LOCAL_DB = path.join(__dirname, 'data.json');
 
+let syncTimeout = null;
+const SYNC_DEBOUNCE_TIME = 2000; // 2 seconds
+
 async function readData() {
     // 1. Memory Cache
     if (serverCache && (Date.now() - lastCacheUpdate < CACHE_DURATION)) {
@@ -114,15 +117,24 @@ async function writeData(jsonData) {
         console.error("Local Write Error:", err);
     }
 
-    // 3. Update Supabase (Async/Background)
-    supabase
-        .from('global_state')
-        .upsert({ id: 'main', data: jsonData })
-        .then(({ error }) => {
-            if (error) console.error("Supabase Sync Error:", error);
-            else console.log("Supabase Synced Successfully");
-        })
-        .catch(err => console.error("Supabase Sync Fatal Error:", err));
+    // 3. Update Supabase (Debounced/Background)
+    if (syncTimeout) clearTimeout(syncTimeout);
+    
+    syncTimeout = setTimeout(() => {
+        console.log("🔄 Syncing to Supabase...");
+        supabase
+            .from('global_state')
+            .upsert({ id: 'main', data: jsonData })
+            .then(({ error }) => {
+                if (error) {
+                    console.error("❌ Supabase Sync Error:", error.message || error);
+                    // If timeout, we could retry here, but debounce already helps prevent flooding
+                } else {
+                    console.log("✅ Supabase Synced Successfully");
+                }
+            })
+            .catch(err => console.error("⚠️ Supabase Sync Fatal Error:", err));
+    }, SYNC_DEBOUNCE_TIME);
 }
 
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
