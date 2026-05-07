@@ -62,6 +62,13 @@
                 const stages = ['Pending', 'Packed', 'Out for Delivery', 'Delivered'];
                 const currentIndex = stages.indexOf(status);
 
+                // Date logic
+                const orderDate = new Date(order.createdAt || order.date);
+                const packedDate = new Date(orderDate);
+                packedDate.setDate(orderDate.getDate() + 1);
+
+                const formatDate = (date) => date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
                 container.innerHTML = `
                     <div class="text-center mb-12">
                         <h1 class="text-4xl font-black uppercase tracking-tighter mb-2">Track Order</h1>
@@ -103,6 +110,39 @@
                                 </p>
                             </div>
                         ` : ''}
+                    </div>
+
+                    <!-- Timeline Details -->
+                    <div class="bg-white rounded-[32px] p-8 shadow-sm border border-gray-100 mb-8">
+                        <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 border-b pb-2">Order Timeline</h4>
+                        <div class="space-y-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-2 h-2 bg-black rounded-full"></div>
+                                <div class="flex-1">
+                                    <p class="text-[10px] font-black uppercase tracking-widest">Order Placed</p>
+                                    <p class="text-[9px] text-gray-400 font-bold mt-1">${formatDate(orderDate)}</p>
+                                </div>
+                                <span class="text-[9px] font-black text-green-600 uppercase">Confirmed</span>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-2 h-2 ${currentIndex >= 1 ? 'bg-black' : 'bg-gray-200'} rounded-full"></div>
+                                <div class="flex-1">
+                                    <p class="text-[10px] font-black uppercase tracking-widest ${currentIndex >= 1 ? 'text-black' : 'text-gray-300'}">Order Packed</p>
+                                    <p class="text-[9px] text-gray-400 font-bold mt-1">${formatDate(packedDate)}</p>
+                                </div>
+                                ${currentIndex >= 1 ? '<span class="text-[9px] font-black text-green-600 uppercase">Completed</span>' : '<span class="text-[9px] font-black text-gray-300 uppercase">Next Step</span>'}
+                            </div>
+                            ${status === 'Out for Delivery' || status === 'Delivered' ? `
+                            <div class="flex items-center gap-4">
+                                <div class="w-2 h-2 bg-black rounded-full"></div>
+                                <div class="flex-1">
+                                    <p class="text-[10px] font-black uppercase tracking-widest">Order Dispatched</p>
+                                    <p class="text-[9px] text-gray-400 font-bold mt-1">Store to Courier Handover</p>
+                                </div>
+                                <span class="text-[9px] font-black text-blue-600 uppercase">In Transit</span>
+                            </div>
+                            ` : ''}
+                        </div>
                     </div>
 
                     <!-- Order Details -->

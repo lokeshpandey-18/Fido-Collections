@@ -211,6 +211,7 @@ app.post('/api/orders', async (req, res) => {
     const newOrder = {
         orderId: `ORD-${Math.floor(100000 + Math.random() * 900000)}`,
         date: new Date().toLocaleDateString(),
+        createdAt: new Date().toISOString(),
         ...req.body
     };
     data.orders.push(newOrder);
