@@ -14,6 +14,7 @@
         .step-inactive { color: #cbd5e1; }
         .line-active { background: #000; transition: all 1s ease; }
         .line-active.delivered { background: #16a34a; }
+        .line-active.cancelled { background: #ef4444; }
         .line-inactive { background: #e2e8f0; }
         .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
@@ -60,7 +61,12 @@
                 const order = await res.json();
 
                 const status = order.status || 'Pending';
-                const stages = ['Pending', 'Packed', 'Out for Delivery', 'Delivered'];
+                let stages = ['Pending', 'Packed', 'Out for Delivery', 'Delivered'];
+                
+                if (status === 'Cancelled') {
+                    stages = ['Pending', 'Cancelled'];
+                }
+                
                 const currentIndex = stages.indexOf(status);
 
                 // Date logic
@@ -81,10 +87,10 @@
                         <div class="flex items-center justify-between relative mb-4">
                             ${stages.map((stage, i) => `
                                 <div class="flex flex-col items-center relative z-10 w-1/4">
-                                    <div class="w-10 h-10 rounded-full flex items-center justify-center border-2 ${i <= currentIndex ? (status === 'Delivered' ? 'bg-green-600 border-green-600 text-white' : 'bg-black border-black text-white') : 'bg-white border-gray-200 text-gray-200'} transition-all duration-500 ${i === currentIndex ? 'ring-4 ring-offset-2 ' + (status === 'Delivered' ? 'ring-green-100' : 'ring-gray-100') : ''}">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center border-2 ${i <= currentIndex ? (status === 'Delivered' ? 'bg-green-600 border-green-600 text-white' : (status === 'Cancelled' ? 'bg-red-600 border-red-600 text-white' : 'bg-black border-black text-white')) : 'bg-white border-gray-200 text-gray-200'} transition-all duration-500 ${i === currentIndex ? 'ring-4 ring-offset-2 ' + (status === 'Delivered' ? 'ring-green-100' : (status === 'Cancelled' ? 'ring-red-100' : 'ring-gray-100')) : ''}">
                                         <i class="fas ${getStageIcon(stage)} text-xs"></i>
                                     </div>
-                                    <p class="text-[8px] font-black uppercase tracking-widest mt-3 ${i <= currentIndex ? (status === 'Delivered' ? 'text-green-600' : 'text-black') : 'text-gray-300'}">${stage === 'Out for Delivery' ? 'Dispatched' : stage}</p>
+                                    <p class="text-[8px] font-black uppercase tracking-widest mt-3 ${i <= currentIndex ? (status === 'Delivered' ? 'text-green-600' : (status === 'Cancelled' ? 'text-red-600' : 'text-black')) : 'text-gray-300'}">${stage === 'Out for Delivery' ? 'Dispatched' : stage}</p>
                                     <p class="text-[7px] font-bold text-gray-400 mt-1">
                                         ${stage === 'Pending' ? formatDate(orderDate) : (stage === 'Packed' ? formatDate(packedDate) : '')}
                                     </p>
@@ -94,7 +100,7 @@
                             
                             <!-- Connecting Lines -->
                             <div class="absolute top-5 left-[12.5%] right-[12.5%] h-[2px] flex">
-                                <div class="h-full line-active ${status === 'Delivered' ? 'delivered' : ''}" style="width: ${(currentIndex / (stages.length - 1)) * 100}%"></div>
+                                <div class="h-full line-active ${status === 'Delivered' ? 'delivered' : (status === 'Cancelled' ? 'cancelled' : '')}" style="width: ${(currentIndex / (stages.length - 1)) * 100}%"></div>
                                 <div class="h-full line-inactive flex-1"></div>
                             </div>
                         </div>
@@ -111,6 +117,14 @@
                             <div class="mt-10 bg-green-50 text-green-800 p-6 rounded-2xl border border-green-100 text-center">
                                 <p class="text-[11px] font-black uppercase tracking-widest">
                                     Order Delivered Successfully!
+                                </p>
+                            </div>
+                        ` : ''}
+                        
+                        ${status === 'Cancelled' ? `
+                            <div class="mt-10 bg-red-50 text-red-800 p-6 rounded-2xl border border-red-100 text-center">
+                                <p class="text-[11px] font-black uppercase tracking-widest">
+                                    This order has been cancelled.
                                 </p>
                             </div>
                         ` : ''}
@@ -187,6 +201,7 @@
                 case 'Packed': return 'fa-box';
                 case 'Out for Delivery': return 'fa-truck-fast';
                 case 'Delivered': return 'fa-house-circle-check';
+                case 'Cancelled': return 'fa-circle-xmark';
                 default: return 'fa-circle';
             }
         }

@@ -186,9 +186,26 @@
         }
 
         async function fetchCart() {
+            // 1. Instant Load from Local Cache
+            const localCartKey = `fido_cart_${getUserId()}`;
+            const cachedCart = localStorage.getItem(localCartKey);
+            if (cachedCart) {
+                try {
+                    cart = JSON.parse(cachedCart);
+                    renderSummary();
+                } catch(e) { console.error("Local cart error", e); }
+            }
+
             try {
                 const res = await fetch(`${API_URL}/carts/${getUserId()}`);
-                cart = await res.json() || [];
+                const serverCart = await res.json() || [];
+                
+                // Only update if server data is different to avoid unnecessary re-renders
+                if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
+                    cart = serverCart;
+                    renderSummary();
+                    localStorage.setItem(localCartKey, JSON.stringify(cart));
+                }
                 
                 // 1. Render summary immediately with what we have
                 renderSummary();
