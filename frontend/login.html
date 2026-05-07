@@ -49,14 +49,32 @@
                 </button>
             </form>
 
-            <!-- Step 2: Password Entry -->
+            <!-- Step 2: Choice (Returning Users) -->
+            <div id="choice-step" class="hidden">
+                <div class="text-center mb-6">
+                    <p class="text-xs font-black uppercase tracking-widest text-black">Welcome Back!</p>
+                    <p class="text-[9px] text-gray-400 uppercase mt-1">Choose your login method</p>
+                </div>
+                <div class="flex flex-col gap-3">
+                    <button onclick="showStep('password-step')" class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl flex items-center justify-center gap-3">
+                        <i class="fas fa-key text-xs"></i>
+                        <span>Login with Password</span>
+                    </button>
+                    <button onclick="sendOTP()" class="w-full bg-white border-2 border-black text-black py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-gray-50 transition-all flex items-center justify-center gap-3">
+                        <i class="fas fa-paper-plane text-xs"></i>
+                        <span>Login with OTP</span>
+                    </button>
+                </div>
+                <button type="button" onclick="location.reload()" class="text-[9px] font-bold text-gray-400 uppercase mt-6 underline decoration-gray-200 underline-offset-4">Not your account? Switch Email</button>
+            </div>
+
+            <!-- Step 3: Password Entry -->
             <form id="password-step" class="hidden" onsubmit="event.preventDefault(); loginWithPassword();">
                 <div class="text-left mb-6">
-                    <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Enter Password</label>
+                    <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Password</label>
                     <input type="password" id="user-password" placeholder="••••••••" required
                         class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
-                    <div class="flex justify-between mt-2 px-1">
-                        <button type="button" onclick="switchToOTP()" class="text-[9px] font-bold text-black uppercase underline underline-offset-4">Login via OTP</button>
+                    <div class="flex justify-end mt-2 px-1">
                         <button type="button" onclick="switchToOTP(true)" class="text-[9px] font-bold text-gray-400 uppercase">Forgot Password?</button>
                     </div>
                 </div>
@@ -64,9 +82,10 @@
                     class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl">
                     Login
                 </button>
+                <button type="button" onclick="showStep('choice-step')" class="text-[9px] font-bold text-black uppercase underline underline-offset-4 mt-6 block mx-auto">Other Methods</button>
             </form>
 
-            <!-- Step 3: OTP Entry -->
+            <!-- Step 4: OTP Entry -->
             <form id="otp-step" class="hidden" onsubmit="event.preventDefault(); verifyOTP();">
                 <div class="bg-gray-50 text-gray-600 text-[9px] font-black py-2 px-4 rounded-full mb-6 inline-block uppercase tracking-widest">
                     Verification code sent
@@ -165,6 +184,14 @@
             }, 1000);
         }
 
+        function showStep(stepId) {
+            ['email-step', 'choice-step', 'password-step', 'otp-step', 'set-password-step'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.add('hidden');
+            });
+            document.getElementById(stepId).classList.remove('hidden');
+        }
+
         async function handleEmailSubmit() {
             const email = document.getElementById('user-email').value.trim();
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email!");
@@ -174,9 +201,8 @@
             try {
                 const res = await fetch(`${API_URL}/auth/check-user?email=${email}`);
                 const data = await res.json();
-                document.getElementById('email-step').classList.add('hidden');
                 if (data.hasPassword) {
-                    document.getElementById('password-step').classList.remove('hidden');
+                    showStep('choice-step');
                 } else {
                     sendOTP();
                 }
@@ -184,7 +210,6 @@
         }
 
         function switchToOTP(isForgot = false) {
-            document.getElementById('password-step').classList.add('hidden');
             if(isForgot) showToast("Verify with OTP to reset password");
             sendOTP();
         }
@@ -218,9 +243,7 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    document.getElementById('email-step').classList.add('hidden');
-                    document.getElementById('password-step').classList.add('hidden');
-                    document.getElementById('otp-step').classList.remove('hidden');
+                    showStep('otp-step');
                     startTimer();
                 } else { showToast(data.message); }
             } catch (err) { showToast("Error sending OTP"); }
@@ -243,8 +266,7 @@
                 if (data.success) {
                     if (data.hasPassword) { completeLogin(email); }
                     else {
-                        document.getElementById('otp-step').classList.add('hidden');
-                        document.getElementById('set-password-step').classList.remove('hidden');
+                        showStep('set-password-step');
                     }
                 } else { showToast(data.message); btn.disabled = false; btn.innerText = "Verify & Continue"; }
             } catch (err) { showToast("Verification error"); }
