@@ -12,7 +12,8 @@
         .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); }
         .step-active { color: #000; font-weight: 900; }
         .step-inactive { color: #cbd5e1; }
-        .line-active { background: #000; }
+        .line-active { background: #000; transition: all 1s ease; }
+        .line-active.delivered { background: #16a34a; }
         .line-inactive { background: #e2e8f0; }
         .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
@@ -92,8 +93,8 @@
                             `).join('')}
                             
                             <!-- Connecting Lines -->
-                            <div class="absolute top-5 left-0 w-full h-[2px] flex px-10">
-                                <div class="h-full line-active transition-all duration-1000" style="width: ${(currentIndex / (stages.length - 1)) * 100}%"></div>
+                            <div class="absolute top-5 left-[12.5%] right-[12.5%] h-[2px] flex">
+                                <div class="h-full line-active ${status === 'Delivered' ? 'delivered' : ''}" style="width: ${(currentIndex / (stages.length - 1)) * 100}%"></div>
                                 <div class="h-full line-inactive flex-1"></div>
                             </div>
                         </div>
