@@ -26,48 +26,87 @@
         <h1 class="text-4xl font-black italic uppercase tracking-tighter mb-2">Fido</h1>
         <p class="text-gray-400 text-[10px] font-bold uppercase tracking-[0.3em] mb-8">Secure Access</p>
 
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full login-card p-10 rounded-[2.5rem] shadow-2xl text-center">
+        <!-- Brand Header -->
+        <h1 class="text-4xl font-black italic uppercase tracking-tighter mb-2">Fido</h1>
+        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-[0.3em] mb-8">Secure Access</p>
+
         <!-- Role Selector (From Hand-drawn Sketch) -->
         <div class="flex justify-center gap-10 mb-10 border-b border-gray-100 pb-2">
             <button onclick="switchRole('customer')" id="role-customer" class="role-btn active text-[10px] uppercase tracking-widest text-gray-400">Customer</button>
             <button onclick="switchRole('admin')" id="role-admin" class="role-btn text-[10px] uppercase tracking-widest text-gray-400">Admin</button>
         </div>
 
-        <!-- Section 1: Customer OTP Flow -->
+        <!-- Section 1: Customer Flow -->
         <div id="customer-flow">
-            <!-- Step 1: Email -->
-            <form id="email-step" onsubmit="event.preventDefault(); sendOTP();">
+            <!-- Step 1: Email (Shared) -->
+            <form id="email-step" onsubmit="event.preventDefault(); handleEmailSubmit();">
                 <div class="text-left mb-6">
                     <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Email Address</label>
-                    <input type="email" id="user-email" placeholder="name@example.com" autocomplete="email"
+                    <input type="email" id="user-email" placeholder="name@example.com" required
                         class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
                 </div>
-                <button type="submit" id="send-btn" 
+                <button type="submit" id="email-next-btn" 
                     class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl flex items-center justify-center gap-3">
-                    <span>Get OTP</span>
+                    <span>Continue</span>
                     <i class="fas fa-arrow-right text-xs"></i>
                 </button>
             </form>
 
-            <!-- Step 2: OTP Entry -->
+            <!-- Step 2: Password Entry -->
+            <form id="password-step" class="hidden" onsubmit="event.preventDefault(); loginWithPassword();">
+                <div class="text-left mb-6">
+                    <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Enter Password</label>
+                    <input type="password" id="user-password" placeholder="••••••••" required
+                        class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+                    <div class="flex justify-between mt-2 px-1">
+                        <button type="button" onclick="switchToOTP()" class="text-[9px] font-bold text-black uppercase underline underline-offset-4">Login via OTP</button>
+                        <button type="button" onclick="switchToOTP(true)" class="text-[9px] font-bold text-gray-400 uppercase">Forgot Password?</button>
+                    </div>
+                </div>
+                <button type="submit" id="pass-login-btn" 
+                    class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl">
+                    Login
+                </button>
+            </form>
+
+            <!-- Step 3: OTP Entry -->
             <form id="otp-step" class="hidden" onsubmit="event.preventDefault(); verifyOTP();">
-                <div class="bg-green-50 text-green-700 text-[10px] font-bold py-2 px-4 rounded-full mb-6 inline-block uppercase tracking-wider">
-                    Code sent to email!
+                <div class="bg-gray-50 text-gray-600 text-[9px] font-black py-2 px-4 rounded-full mb-6 inline-block uppercase tracking-widest">
+                    Verification code sent
                 </div>
                 <div class="text-left mb-6">
-                    <label class="text-[10px] font-black uppercase text-gray-500 text-center block w-full">Verification Code</label>
-                    <input type="text" id="otp-input" placeholder="······" maxlength="6" autocomplete="one-time-code"
+                    <label class="text-[10px] font-black uppercase text-gray-500 text-center block w-full">6-Digit Code</label>
+                    <input type="text" id="otp-input" placeholder="······" maxlength="6"
                         class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none text-center font-black text-2xl tracking-[0.5em] bg-gray-50/50">
                 </div>
                 <button type="submit" id="verify-btn" 
                     class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl mb-4">
-                    Verify & Login
+                    Verify & Continue
                 </button>
-                <div class="flex flex-col gap-2">
-                    <button type="button" id="resend-btn" onclick="sendOTP(true)" disabled class="text-[10px] font-bold text-gray-400 uppercase disabled-btn">
-                        Resend OTP <span id="timer"></span>
-                    </button>
-                    <button type="button" onclick="location.reload()" class="text-[10px] font-bold text-black uppercase underline decoration-gray-300 underline-offset-4">Change Email</button>
+                <button type="button" id="resend-btn" onclick="sendOTP(true)" disabled class="text-[10px] font-bold text-gray-400 uppercase w-full">
+                    Resend Code <span id="timer"></span>
+                </button>
+            </form>
+
+            <!-- Step 4: Set Password (New Users) -->
+            <form id="set-password-step" class="hidden" onsubmit="event.preventDefault(); setPassword();">
+                <div class="text-center mb-6">
+                    <p class="text-xs font-black uppercase tracking-widest text-black">Secure Your Account</p>
+                    <p class="text-[9px] text-gray-400 uppercase mt-1">Create a password for faster login next time</p>
                 </div>
+                <div class="text-left mb-6">
+                    <label class="text-[10px] font-black uppercase text-gray-500 ml-1">New Password</label>
+                    <input type="password" id="new-password" placeholder="Min 6 characters" required minlength="6"
+                        class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+                </div>
+                <button type="submit" id="set-pass-btn" 
+                    class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl">
+                    Set Password & Login
+                </button>
             </form>
         </div>
 
@@ -89,7 +128,7 @@
             </button>
         </form>
 
-                <p class="mt-12 text-[9px] text-gray-400 font-medium leading-relaxed uppercase tracking-tighter">
+        <p class="mt-12 text-[9px] text-gray-400 font-medium leading-relaxed uppercase tracking-tighter">
             By continuing, you agree to our terms <i class="fas fa-shield-alt ml-1"></i>
         </p>
     </div>
@@ -97,128 +136,6 @@
     <script>
         const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
             ? 'http://localhost:5000/api' 
-            : (window.location.origin.includes('onrender.com') ? '/api' : 'https://fido-collections.onrender.com/api');
-        let countdown;
-
-        // Role Switcher Logic
-        function switchRole(role) {
-            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(`role-${role}`).classList.add('active');
-
-            if (role === 'admin') {
-                document.getElementById('customer-flow').classList.add('hidden');
-                document.getElementById('admin-flow').classList.remove('hidden');
-            } else {
-                document.getElementById('customer-flow').classList.remove('hidden');
-                document.getElementById('admin-flow').classList.add('hidden');
-            }
-        }
-
-        // Timer Logic for OTP
-        function startTimer() {
-            let seconds = 30;
-            const timerDisplay = document.getElementById('timer');
-            const resendBtn = document.getElementById('resend-btn');
-            resendBtn.disabled = true;
-            resendBtn.classList.add('disabled-btn');
-            
-            clearInterval(countdown);
-            countdown = setInterval(() => {
-                seconds--;
-                timerDisplay.innerText = `in ${seconds}s`;
-                if (seconds <= 0) {
-                    clearInterval(countdown);
-                    timerDisplay.innerText = "";
-                    resendBtn.disabled = false;
-                    resendBtn.classList.remove('disabled-btn');
-                    resendBtn.classList.add('text-black', 'hover:underline');
-                    resendBtn.innerHTML = 'RESEND OTP <span id="timer"></span>';
-                }
-            }, 1000);
-        }
-
-        // Customer: Send OTP
-        async function sendOTP(isResend = false) {
-            const email = document.getElementById('user-email').value.trim();
-            const btn = isResend ? document.getElementById('resend-btn') : document.getElementById('send-btn');
-            
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                showToast("Enter a valid email!");
-                return;
-            }
-
-            const originalContent = btn.innerHTML;
-            btn.innerHTML = `<div class="w-4 h-4 border-2 loader rounded-full border-white mx-auto"></div>`;
-            btn.disabled = true;
-
-            try {
-                const res = await fetch(`${API_URL}/auth/send-otp`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    if (data.message) showToast(data.message);
-                    document.getElementById('email-step').classList.add('hidden');
-                    document.getElementById('otp-step').classList.remove('hidden');
-                    btn.innerHTML = originalContent; // Restore button content
-                    startTimer();
-                } else {
-                    showToast(data.message || "Error sending OTP");
-                    btn.innerHTML = originalContent;
-                    btn.disabled = false;
-                }
-            } catch (err) {
-                showToast("Backend connection failed!");
-                btn.innerHTML = originalContent;
-                btn.disabled = false;
-            }
-        }
-
-        // Customer: Verify OTP
-        async function verifyOTP() {
-            const email = document.getElementById('user-email').value;
-            const otp = document.getElementById('otp-input').value;
-            const btn = document.getElementById('verify-btn');
-
-            if (otp.length !== 6) {
-                showToast("Enter 6-digit code");
-                return;
-            }
-
-            btn.innerText = "VERIFYING...";
-            btn.disabled = true;
-
-            try {
-                const res = await fetch(`${API_URL}/auth/verify-otp`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, otp })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    localStorage.setItem('isLoggedIn', 'true');
-                    localStorage.setItem('userRole', 'customer');
-                    localStorage.setItem('currentUserEmail', email);
-                    showToast("Welcome! ✅");
-                    window.location.href = 'index.html';
-                } else {
-                    showToast(data.message || "Invalid OTP");
-                    btn.innerText = "Verify & Login";
-                    btn.disabled = false;
-                }
-            } catch (err) {
-                showToast("Verification error");
-                btn.innerText = "Verify & Login";
-                btn.disabled = false;
-            }
-        }
-
-        // Admin: Password Login
-        async function handleAdminLogin() {
-            const email = document.getElementById('admin-email').value;
-            const password = document.getElementById('admin-password').value;
             const btn = document.getElementById('admin-btn');
 
             if (!email || !password) {

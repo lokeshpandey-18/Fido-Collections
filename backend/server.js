@@ -405,30 +405,58 @@ app.post('/api/auth/send-otp', async (req, res) => {
     }
 });
 
-app.post('/api/auth/verify-otp', (req, res) => {
+app.post('/api/auth/verify-otp', async (req, res) => {
     let { email, otp } = req.body;
     if (email) email = email.trim().toLowerCase();
     const record = otpStorage[email];
 
     if (record && record.otp == otp && Date.now() < record.expires) {
         delete otpStorage[email];
-        res.json({ success: true, message: 'Login Success' });
+        const data = await readData();
+        if (!data.users) data.users = {};
+        const user = data.users[email] || {};
+        const hasPassword = !!user.password;
+        res.json({ success: true, message: 'OTP Verified', hasPassword });
     } else {
         res.status(400).json({ success: false, message: 'Invalid or Expired OTP' });
     }
 });
 
+app.get('/api/auth/check-user', async (req, res) => {
+    let { email } = req.query;
+    if (email) email = email.trim().toLowerCase();
+    const data = await readData();
+    const user = data.users && data.users[email];
+    res.json({ hasPassword: !!(user && user.password) });
+});
+
+app.post('/api/auth/set-password', async (req, res) => {
+    let { email, password } = req.body;
+    if (email) email = email.trim().toLowerCase();
+    const data = await readData();
+    if (!data.users) data.users = {};
+    data.users[email] = { ...data.users[email], password: password };
+    await writeData(data);
+    res.json({ success: true, message: 'Password set successfully' });
+});
+
+app.post('/api/auth/login-password', async (req, res) => {
+    let { email, password } = req.body;
+    if (email) email = email.trim().toLowerCase();
+    const data = await readData();
+    const user = data.users && data.users[email];
+    if (user && user.password === password) {
+        res.json({ success: true, message: 'Login success' });
+    } else {
+        res.status(401).json({ success: false, message: 'Invalid email or password' });
+    }
+});
+
 app.post('/api/auth/admin-login', (req, res) => {
     const { email, password } = req.body;
-    
-    // Check against secure environment variables (trimming to avoid space issues)
     const adminEmail = process.env.ADMIN_EMAIL ? process.env.ADMIN_EMAIL.trim().toLowerCase() : '';
     const adminPass = process.env.ADMIN_PASS ? process.env.ADMIN_PASS.trim() : '';
-
-    const inputEmail = email ? email.trim().toLowerCase() : '';
-    const inputPass = password ? password.trim() : '';
-
-    if (inputEmail === adminEmail && inputPass === adminPass) {
+    if (email.trim().toLowerCase() === adminEmail && password === adminPass) {
         res.json({ success: true, role: 'admin' });
     } else {
         res.status(401).json({ success: false, message: "Invalid Admin Credentials" });
