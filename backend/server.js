@@ -283,16 +283,24 @@ app.put('/api/orders/:id', async (req, res) => {
 // =========================
 app.get('/api/pincodes/:pin', async (req, res) => {
     const data = await readData();
-    const pinInfo = data.pincodes[req.params.pin];
+    const pin = req.params.pin;
+    const pinInfo = data.pincodes[pin];
+    
+    // Strict Rule: COD only for 262402
+    const isLocal = (pin === "262402");
+
     if (pinInfo) {
-        res.json(pinInfo);
+        res.json({
+            ...pinInfo,
+            codBlocked: !isLocal || pinInfo.codBlocked // Block COD if not local, or if explicitly blocked
+        });
     } else {
         // Pan-India Logic: Default charge if not found
         const defaultCharge = data.settings.defaultDeliveryCharge || 80;
         res.json({ 
             charge: defaultCharge, 
             blocked: false, 
-            codBlocked: false, 
+            codBlocked: !isLocal, // Block COD if not 262402
             onlineBlocked: false,
             isDefault: true 
         });
