@@ -559,7 +559,6 @@
                 const data = await res.json();
                 
                 clearTimeout(timeoutId);
-                clearTimeout(wakeUpTimer);
                 if (statusEl) statusEl.classList.add('hidden');
 
                 try {
@@ -580,7 +579,6 @@
                 }
                 renderProducts();
             } catch (err) {
-                clearTimeout(wakeUpTimer);
                 if (statusEl) statusEl.classList.add('hidden');
                 console.error("Failed to load data", err);
                 if (!globalProducts.length) {

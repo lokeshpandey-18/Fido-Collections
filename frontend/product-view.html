@@ -500,7 +500,6 @@
             ]);
 
             clearTimeout(timeoutId);
-            clearTimeout(wakeUpTimer);
             if (statusEl) statusEl.classList.add('hidden');
 
             if (freshProduct && freshProduct.id) {
@@ -528,7 +527,7 @@
             }
             applySettings(freshSettings);
         } catch (err) {
-            clearTimeout(wakeUpTimer);
+            if (statusEl) statusEl.classList.add('hidden');
             if (statusEl) statusEl.classList.add('hidden');
             console.error("Failed to load fresh data", err);
             
