@@ -85,7 +85,7 @@ async function readData() {
             throw new Error("Supabase Fetch Failed");
         }
 
-        serverCache = data.data || DEFAULT_DATA;
+        serverCache = { ...DEFAULT_DATA, ...(data.data || {}) };
         lastCacheUpdate = Date.now();
         
         // Update local fallback file in background
@@ -101,7 +101,7 @@ async function readData() {
         if (fs.existsSync(LOCAL_DB)) {
             try {
                 const localData = JSON.parse(fs.readFileSync(LOCAL_DB, 'utf8'));
-                serverCache = localData;
+                serverCache = { ...DEFAULT_DATA, ...localData };
                 lastCacheUpdate = Date.now();
                 return serverCache;
             } catch (e) {

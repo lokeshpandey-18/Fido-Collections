@@ -48,7 +48,7 @@
                     <p class="text-[10px] font-bold uppercase tracking-[0.3em] opacity-60 mb-2">Total Site Visits</p>
                     <h2 id="total-visits-display" class="text-5xl font-black tracking-tighter">0</h2>
                 </div>
-                <div class="md:col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-gray-100 flex flex-col h-[160px]">
+                <div class="md:col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-gray-100 flex flex-col min-h-[160px] max-h-[300px]">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-sm font-black uppercase tracking-widest flex items-center">
                             <i class="fas fa-users mr-3 text-blue-500"></i> Recent Visitors (Gmail)
@@ -357,7 +357,7 @@
         const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
             ? 'http://localhost:5000/api' 
             : (window.location.origin.includes('onrender.com') ? '/api' : 'https://fido-collections.onrender.com/api');
-        let globalData = { products: [], orders: [], pincodes: {}, settings: {} };
+        let globalData = { products: [], orders: [], pincodes: {}, settings: {}, visitors: { total: 0, emails: [] } };
 
         async function processImage(file) {
             return new Promise((resolve) => {
@@ -783,7 +783,7 @@
         async function refreshAll() { 
             try {
                 await fetchGlobalData();
-                if (!globalData || !globalData.products) {
+                if (!globalData) {
                     console.error("No data received from server");
                     return;
                 }
@@ -840,7 +840,7 @@
                 }
 
                 // Show Logged In Admin User
-                const adminEmail = localStorage.getItem('adminEmail') || 'Administrator';
+                const adminEmail = localStorage.getItem('currentUserEmail') || 'Administrator';
                 document.getElementById('admin-user-display').innerText = adminEmail;
             } catch (err) {
                 console.error("Refresh failed:", err);
