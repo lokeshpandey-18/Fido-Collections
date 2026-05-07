@@ -67,23 +67,23 @@
                     <!-- Mobile View: App Links -->
                     <div id="mobile-payment" class="hidden space-y-4">
                         <div class="grid grid-cols-1 gap-3">
-                            <a id="link-gpay" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4">
+                            <a id="link-gpay" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4 hover:border-black transition-all">
                                 <div class="flex items-center gap-3">
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Google_Pay_Logo_%282020%29.svg/512px-Google_Pay_Logo_%282020%29.svg.png" class="h-4">
+                                    <img src="https://static-00.iconduck.com/assets.00/google-pay-icon-2048x820-7vpept0s.png" class="h-5">
                                     <span class="text-[10px] font-black uppercase tracking-widest text-black">Google Pay</span>
                                 </div>
                                 <i class="fas fa-chevron-right text-gray-300 text-[10px]"></i>
                             </a>
-                            <a id="link-phonepe" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4">
+                            <a id="link-phonepe" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4 hover:border-black transition-all">
                                 <div class="flex items-center gap-3">
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/PhonePe_Logo.svg/512px-PhonePe_Logo.svg.png" class="h-4">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/PhonePe_Logo.svg/512px-PhonePe_Logo.svg.png" class="h-5">
                                     <span class="text-[10px] font-black uppercase tracking-widest text-black">PhonePe</span>
                                 </div>
                                 <i class="fas fa-chevron-right text-gray-300 text-[10px]"></i>
                             </a>
-                            <a id="link-paytm" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4">
+                            <a id="link-paytm" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4 hover:border-black transition-all">
                                 <div class="flex items-center gap-3">
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Paytm_Logo_%28standalone%29.svg/512px-Paytm_Logo_%28standalone%29.svg.png" class="h-4">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Paytm_Logo_%28standalone%29.svg/512px-Paytm_Logo_%28standalone%29.svg.png" class="h-5">
                                     <span class="text-[10px] font-black uppercase tracking-widest text-black">Paytm</span>
                                 </div>
                                 <i class="fas fa-chevron-right text-gray-300 text-[10px]"></i>
@@ -495,10 +495,9 @@
             } catch (err) { showToast("Error placing order."); }
         }
 
-        window.onload = () => {
-            // Run in parallel for speed
-            fetchGlobalData();
-            fetchCart();
+        window.onload = async () => {
+            // Parallel load for maximum speed
+            await Promise.all([fetchGlobalData(), fetchCart()]);
         };
     </script>
     <script src="toast.js"></script>
