@@ -296,7 +296,7 @@ app.get('/api/pincodes/:pin', async (req, res) => {
         });
     } else {
         // Pan-India Logic: Default charge if not found
-        const defaultCharge = data.settings.defaultDeliveryCharge || 80;
+        const defaultCharge = data.settings.defaultDeliveryCharge || 99;
         res.json({ 
             charge: defaultCharge, 
             blocked: false, 
