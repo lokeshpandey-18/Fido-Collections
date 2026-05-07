@@ -287,7 +287,15 @@ app.get('/api/pincodes/:pin', async (req, res) => {
     if (pinInfo) {
         res.json(pinInfo);
     } else {
-        res.status(404).json({ message: "Pincode not found" });
+        // Pan-India Logic: Default charge if not found
+        const defaultCharge = data.settings.defaultDeliveryCharge || 80;
+        res.json({ 
+            charge: defaultCharge, 
+            blocked: false, 
+            codBlocked: false, 
+            onlineBlocked: false,
+            isDefault: true 
+        });
     }
 });
 
