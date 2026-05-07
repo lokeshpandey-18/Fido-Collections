@@ -37,37 +37,79 @@
 </head>
 <body class="overflow-x-hidden">
 
-    <!-- Fake Gateway UI -->
-    <div id="fake-gateway">
-        <div class="gateway-box" id="gateway-content">
+    <!-- UPI Payment Gateway UI -->
+    <div id="fake-gateway" class="p-4">
+        <div class="gateway-box !max-w-md" id="gateway-content">
             <div id="step-select">
-                <div class="bg-gray-100 p-4 text-center font-black text-[10px] uppercase tracking-widest text-gray-500">Secure Payment Gateway</div>
-                <div class="p-6">
-                    <p class="text-center font-bold text-lg mb-4 text-black" id="gw-amt">Rs. 0</p>
-                    <div class="space-y-2">
-                        <button onclick="startFakePay('Google Pay')" class="pay-btn flex items-center bg-transparent border-0 w-full cursor-pointer">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Google_Pay_Logo_%282020%29.svg/512px-Google_Pay_Logo_%282020%29.svg.png" class="h-4">
-                            <span class="text-xs font-bold uppercase ml-3">Google Pay</span>
-                        </button>
-                        <button onclick="startFakePay('PhonePe')" class="pay-btn flex items-center bg-transparent border-0 w-full cursor-pointer">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/PhonePe_Logo.svg/512px-PhonePe_Logo.svg.png" class="h-4">
-                            <span class="text-xs font-bold uppercase ml-3">PhonePe</span>
-                        </button>
-                        <button onclick="startFakePay('Paytm')" class="pay-btn flex items-center bg-transparent border-0 w-full cursor-pointer">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Paytm_Logo_%28standalone%29.svg/512px-Paytm_Logo_%28standalone%29.svg.png" class="h-4">
-                            <span class="text-xs font-bold uppercase ml-3">Paytm</span>
-                        </button>
+                <div class="bg-black p-4 text-center font-black text-[10px] uppercase tracking-widest text-white flex justify-between items-center">
+                    <span>UPI Secure Payment</span>
+                    <button onclick="closeGateway()" class="bg-transparent border-0 text-white cursor-pointer hover:opacity-70"><i class="fas fa-times"></i></button>
+                </div>
+                
+                <div class="p-6 text-center">
+                    <p class="font-bold text-2xl mb-1 text-black" id="gw-amt">Rs. 0</p>
+                    <p class="text-[9px] font-black uppercase text-gray-400 tracking-[0.2em] mb-6">Total Amount Payable</p>
+
+                    <!-- Desktop View: QR Code -->
+                    <div id="desktop-payment" class="hidden space-y-6">
+                        <div class="bg-gray-50 p-6 rounded-2xl inline-block border-2 border-dashed border-gray-200">
+                            <img id="upi-qr" src="" class="w-48 h-48 mx-auto shadow-sm rounded-lg">
+                        </div>
+                        <div class="space-y-3">
+                            <p class="text-[10px] font-bold text-gray-500 uppercase">Scan QR with any UPI App</p>
+                            <div class="flex items-center justify-center gap-2 bg-gray-100 p-3 rounded-xl">
+                                <span id="display-upi-id" class="text-xs font-black lowercase">fido@upi</span>
+                                <button onclick="copyUpi()" class="text-[10px] bg-black text-white px-3 py-1 rounded-full font-bold uppercase border-0 cursor-pointer">Copy</button>
+                            </div>
+                        </div>
                     </div>
-                    <button onclick="closeGateway()" class="w-full mt-4 text-[10px] font-bold text-gray-400 uppercase bg-transparent border-0 cursor-pointer">Cancel Payment</button>
+
+                    <!-- Mobile View: App Links -->
+                    <div id="mobile-payment" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 gap-3">
+                            <a id="link-gpay" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Google_Pay_Logo_%282020%29.svg/512px-Google_Pay_Logo_%282020%29.svg.png" class="h-4">
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-black">Google Pay</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-300 text-[10px]"></i>
+                            </a>
+                            <a id="link-phonepe" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/PhonePe_Logo.svg/512px-PhonePe_Logo.svg.png" class="h-4">
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-black">PhonePe</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-300 text-[10px]"></i>
+                            </a>
+                            <a id="link-paytm" href="#" class="pay-btn no-underline flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Paytm_Logo_%28standalone%29.svg/512px-Paytm_Logo_%28standalone%29.svg.png" class="h-4">
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-black">Paytm</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-300 text-[10px]"></i>
+                            </a>
+                        </div>
+                        <p class="text-[9px] font-bold text-gray-400 uppercase">Or scan this QR</p>
+                        <img id="upi-qr-mobile" src="" class="w-32 h-32 mx-auto opacity-50">
+                    </div>
+
+                    <!-- Step 2: Verification -->
+                    <div id="utr-section" class="mt-8 pt-6 border-t border-gray-100 hidden">
+                        <label class="text-[9px] font-black uppercase text-gray-400 block mb-2">Enter Transaction ID / UTR</label>
+                        <input type="text" id="utr-input" placeholder="12 Digit Transaction ID" maxlength="12" class="w-full border-2 border-gray-100 p-4 rounded-2xl text-center font-black tracking-widest outline-none focus:border-black transition-all">
+                        <p class="text-[8px] text-gray-400 mt-2 font-bold uppercase">Required to verify your payment</p>
+                        <button onclick="confirmUpiPayment()" class="w-full bg-black text-white py-4 mt-4 rounded-xl font-black uppercase tracking-widest text-[11px] border-0 cursor-pointer">Submit & Place Order</button>
+                    </div>
+
+                    <div id="verify-prompt" class="mt-8">
+                        <button onclick="showUtrSection()" class="w-full bg-green-600 text-white py-4 rounded-xl font-black uppercase tracking-widest text-[11px] border-0 cursor-pointer shadow-lg shadow-green-200">I Have Paid</button>
+                    </div>
                 </div>
             </div>
+            
             <div id="step-process" class="hidden p-12 flex flex-col items-center gap-4">
                 <div class="loader-circle"></div>
-                <p class="text-xs font-black uppercase tracking-widest animate-pulse">Connecting to Bank...</p>
-            </div>
-            <div id="step-success" class="hidden p-12 flex flex-col items-center gap-4 text-green-600">
-                <i class="fas fa-check-circle text-5xl"></i>
-                <p class="text-xs font-black uppercase tracking-widest text-center">Payment Successful!<br><span class="text-[8px] text-gray-400">Redirecting to Order Confirmation...</span></p>
+                <p class="text-xs font-black uppercase tracking-widest animate-pulse">Verifying Transaction...</p>
             </div>
         </div>
     </div>
@@ -344,22 +386,59 @@
             currentOrderData = { name, pincode, phone, address, total: subtotal + deliveryCost };
 
             if(paymentMethod === "Online") {
-                document.getElementById('fake-gateway').style.display = 'flex';
-                document.getElementById('gw-amt').innerText = "Rs. " + currentOrderData.total;
+                initUpiPayment();
             } else { processFinalOrder("COD"); }
         }
 
-        function startFakePay(app) {
+        function initUpiPayment() {
+            const upiId = (globalData.settings && globalData.settings.upiId) || "lokeshpandey18@okaxis";
+            const amount = currentOrderData.total;
+            const name = "FidoCollections";
+            const upiString = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR&tn=Order_Fido`;
+            
+            document.getElementById('display-upi-id').innerText = upiId;
+            document.getElementById('gw-amt').innerText = "Rs. " + amount;
+
+            // Generate QR Code URL (using a free QR API)
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(upiString)}`;
+            document.getElementById('upi-qr').src = qrUrl;
+            document.getElementById('upi-qr-mobile').src = qrUrl;
+
+            // Setup Mobile App Links
+            document.getElementById('link-gpay').href = upiString;
+            document.getElementById('link-phonepe').href = upiString;
+            document.getElementById('link-paytm').href = upiString;
+
+            // Show UI based on device
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            document.getElementById('desktop-payment').classList.toggle('hidden', isMobile);
+            document.getElementById('mobile-payment').classList.toggle('hidden', !isMobile);
+
+            document.getElementById('fake-gateway').style.display = 'flex';
+        }
+
+        function showUtrSection() {
+            document.getElementById('utr-section').classList.remove('hidden');
+            document.getElementById('verify-prompt').classList.add('hidden');
+        }
+
+        function copyUpi() {
+            const upiId = document.getElementById('display-upi-id').innerText;
+            navigator.clipboard.writeText(upiId);
+            showToast("UPI ID Copied! ✅");
+        }
+
+        function confirmUpiPayment() {
+            const utr = document.getElementById('utr-input').value.trim();
+            if(utr.length < 10) return showToast("Enter a valid Transaction ID!");
+            
             document.getElementById('step-select').classList.add('hidden');
             document.getElementById('step-process').classList.remove('hidden');
+            
             setTimeout(() => {
-                document.getElementById('step-process').classList.add('hidden');
-                document.getElementById('step-success').classList.remove('hidden');
-                setTimeout(() => {
-                    closeGateway();
-                    processFinalOrder("Online (" + app + ")");
-                }, 2000);
-            }, 3000);
+                closeGateway();
+                processFinalOrder("Online (UPI - " + utr + ")");
+            }, 2000);
         }
 
         function closeGateway() { document.getElementById('fake-gateway').style.display = 'none'; }

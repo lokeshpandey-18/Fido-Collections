@@ -68,6 +68,21 @@
         </section>
 
         <section class="mb-12">
+            <h3 class="text-lg font-bold uppercase tracking-widest mb-6 flex items-center text-left">
+                <i class="fas fa-wallet mr-3"></i> Payment Settings (UPI)
+            </h3>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-wrap items-center gap-6 text-left">
+                <div class="flex flex-col gap-1 flex-1 min-w-[200px]">
+                    <label class="text-[9px] font-black uppercase text-gray-400">Business UPI ID</label>
+                    <input type="text" id="upi-id-input" placeholder="e.g. shop@upi" class="w-full border border-gray-100 p-3 rounded-lg text-sm font-bold outline-none focus:border-black transition-all bg-gray-50/30">
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="updateUpiId()" class="bg-black text-white px-6 py-3 rounded-lg font-bold uppercase text-[10px] border-0 cursor-pointer">Update UPI ID</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
             <h3 class="text-xl font-black uppercase tracking-widest mb-8 flex items-center text-black text-left">
                 <i class="fas fa-plus-circle mr-3"></i> Add New Product
             </h3>
@@ -365,6 +380,14 @@
             }
         }
 
+        async function updateUpiId() {
+            const upi = document.getElementById('upi-id-input').value.trim();
+            if(!upi) return showToast("Please enter a valid UPI ID!");
+            await fetch(`${API_URL}/settings`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ upiId: upi }) });
+            showToast("UPI ID updated! ✅"); 
+            refreshAll();
+        }
+
         async function addPincode() {
             const pin = document.getElementById('pin-input').value;
             const charge = document.getElementById('charge-input').value;
@@ -635,6 +658,7 @@
                             <div class="space-y-1">
                                 <p class="text-black text-sm">${order.customerName}</p>
                                 <p>Phone: ${order.phone} | PIN: ${order.pincode}</p>
+                                <p class="text-[9px] text-blue-600 font-black">PAYMENT: ${order.paymentMethod || 'N/A'}</p>
                                 <p class="text-[10px] text-gray-500 normal-case">${order.address}</p>
                             </div>
                             <div class="space-y-3">
@@ -704,6 +728,10 @@
                 if(globalData.settings && globalData.settings.heroBanner) {
                     const hero = document.getElementById('hero-preview-img');
                     if(hero) { hero.src = globalData.settings.heroBanner; hero.classList.remove('hidden'); }
+                }
+                if(globalData.settings && globalData.settings.upiId) {
+                    const upiInput = document.getElementById('upi-id-input');
+                    if(upiInput) upiInput.value = globalData.settings.upiId;
                 }
             } catch (err) {
                 console.error("Refresh failed:", err);
