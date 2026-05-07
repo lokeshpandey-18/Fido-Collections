@@ -343,6 +343,13 @@
         function closeGateway() { document.getElementById('payment-overlay').classList.add('hidden'); }
 
         async function initRazorpayPayment() {
+            if (!globalSettings.razorpayKeyId || globalSettings.razorpayKeyId.includes('placeholder')) {
+                showToast("⚠️ Payment system not configured. Please contact admin.");
+                const btn = document.getElementById('place-order-btn');
+                btn.disabled = false;
+                btn.innerText = "Complete Purchase";
+                return;
+            }
             const overlay = document.getElementById('payment-overlay');
             overlay.classList.remove('hidden');
             

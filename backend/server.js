@@ -32,6 +32,13 @@ const razorpay = new Razorpay({
     key_secret: process.env.RAZORPAY_KEY_SECRET || 'placeholder_secret'
 });
 
+if (!process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID.includes('YOUR_KEY_ID')) {
+    console.warn("⚠️ WARNING: Razorpay Key ID is missing or using placeholder in .env");
+}
+if (!process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET.includes('YOUR_KEY_SECRET')) {
+    console.warn("⚠️ WARNING: Razorpay Key Secret is missing or using placeholder in .env");
+}
+
 const DEFAULT_DATA = {
     products: [],
     orders: [],
