@@ -443,12 +443,6 @@
             
             // 3. Background Refresh for Products & Settings
             const statusEl = document.getElementById('loading-status');
-            const wakeUpTimer = setTimeout(() => {
-                if (statusEl) {
-                    statusEl.classList.remove('hidden');
-                    statusEl.innerHTML = `<span class="inline-block animate-pulse">The server is waking up... this might take 30-60 seconds on the first visit.</span>`;
-                }
-            }, 3000);
 
             try {
                 const controller = new AbortController();

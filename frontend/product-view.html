@@ -482,12 +482,6 @@
 
         // 2. Background update for the specific product and settings
         const statusEl = document.getElementById('loading-status');
-        const wakeUpTimer = setTimeout(() => {
-            if (statusEl) {
-                statusEl.classList.remove('hidden');
-                statusEl.innerHTML = `<span class="inline-block animate-pulse">Connecting to secure server... this may take a moment.</span>`;
-            }
-        }, 3000);
 
         try {
             const controller = new AbortController();
