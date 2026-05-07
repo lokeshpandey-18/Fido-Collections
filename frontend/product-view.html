@@ -849,6 +849,14 @@
 
     window.onload = async () => {
         updateAuthUI();
+
+        // Track Visit
+        fetch(`${API_URL}/track-visit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: localStorage.getItem('currentUserEmail') })
+        }).catch(e => console.error("Tracking error", e));
+
         fetchCart();
         fetchLatestData();
     };

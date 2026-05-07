@@ -108,8 +108,8 @@ async function readData() {
                 console.error("Local Parse Error:", e);
             }
         }
-        
-        return serverCache || DEFAULT_DATA;
+        if (!serverCache.visitors) serverCache.visitors = { total: 0, emails: [] };
+        return serverCache;
     }
 }
 
