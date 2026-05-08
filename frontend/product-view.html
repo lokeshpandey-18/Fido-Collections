@@ -40,11 +40,9 @@
         /* Professional Typography */
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap');
         
-        body { 
-            font-family: 'Outfit', sans-serif; 
-            background-color: #ffffff;
         body {
             font-family: 'Outfit', sans-serif;
+            background-color: #ffffff;
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -106,8 +104,8 @@
     <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <img id="main-logo-img" src=""
-                    class="w-16 h-16 object-cover rounded-full border border-gray-100 shadow-md hidden">
+                <img id="main-logo-img" src="assets/icon.png"
+                    class="w-12 h-12 object-cover rounded-full border border-gray-100 shadow-sm">
                 <a href="index.html" class="flex flex-col leading-none no-underline">
                     <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
                     <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
@@ -604,8 +602,8 @@
     }
 
     function applySettings(s) {
-        if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + s.heroBanner + ')';
-        if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = s.logo; logoImg.classList.remove('hidden'); } }
+        if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(' + s.heroBanner + ')';
+        if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { /* logoImg.src = s.logo; */ logoImg.classList.remove('hidden'); } }
     }
 
     function selectColor(colorName, el, colorCode) {

@@ -42,6 +42,7 @@
         
         body {
             font-family: 'Outfit', sans-serif;
+            background-color: #ffffff;
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -103,8 +104,8 @@
    <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
         <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <img id="main-logo-img" src=""
-                    class="w-16 h-16 object-cover rounded-full border border-gray-100 shadow-md hidden">
+                <img id="main-logo-img" src="assets/icon.png"
+                    class="w-12 h-12 object-cover rounded-full border border-gray-100 shadow-sm">
                 <div class="flex flex-col leading-none">
                     <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
                     <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
@@ -188,156 +189,72 @@
         </div>
     </main>
 
-    <footer class="bg-black/80 backdrop-blur-xl text-white pt-16 pb-8 px-6 md:px-20 mt-20">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
-            <div class="space-y-6">
-                <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Quick
-                    links</h4>
-                <ul class="space-y-3 text-[13px] text-gray-300 list-none p-0 text-left">
-                    <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
-                    <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Shop</a></li>
-                </ul>
-            </div>
-            <div class="space-y-6">
-                <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Info
-                </h4>
-                <ul class="space-y-3 text-[13px] text-gray-300 uppercase list-none p-0">
-                    <li><a href="privacy-policy.html"
-                            class="hover:text-white transition no-underline text-gray-300">Privacy Policy</a></li>
-                    <li><a href="terms.html" class="hover:text-white transition no-underline text-gray-300">Terms &
-                            Conditions</a></li>
-                    <li><a href="shipping.html" class="hover:text-white transition no-underline text-gray-300">Shipping
-                            Policy</a></li>
-                    <li><a href="refund.html"
-                            class="hover:text-white transition no-underline text-gray-300">Refund/Cancellation</a></li>
-                    <li><a href="contact.html" class="hover:text-white transition no-underline text-gray-300">Contact Us</a></li>
-                    <li id="apk-download-container">
-                        <a href="assets/fido.apk" download="fido.apk" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all no-underline mt-4">
-                            <div class="bg-green-500 p-2 rounded-lg group-hover:scale-110 transition-transform">
-                                <i class="fab fa-android text-white text-xl"></i>
-                            </div>
-                            <div>
-                                <p class="text-[10px] text-gray-400 uppercase font-bold m-0 leading-none">Download Now</p>
-                                <p class="text-xs text-white font-black m-0 mt-1">Fido App v1.0 (30MB)</p>
-                            </div>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            <div class="space-y-6">
-                <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">
-                    Contact Us</h4>
-                <div class="text-[13px] text-gray-300 space-y-4">
-                    <p>Email Us :- <a href="mailto:help@fido.in"
-                            class="underline hover:text-white text-gray-300">help@fido.in</a></p>
-                    <p>Contact Us : +91 8077863627</p>
+    <footer class="mt-20 bg-black text-white">
+        <!-- First Footer Section: Navigation & Links -->
+        <div class="pt-16 pb-16 px-6 md:px-20">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Quick links</h4>
+                    <ul class="space-y-3 text-[13px] text-gray-300 list-none p-0 text-left">
+                        <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
+                        <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Shop</a></li>
+                    </ul>
                 </div>
-            </div>
-        </div>
-
-        <div
-            class="max-w-7xl mx-auto border-t border-gray-600 pt-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
-            <div class="w-full max-sm:max-w-sm">
-                <h4 class="text-sm font-bold uppercase mb-4 tracking-widest">Subscribe to our emails</h4>
-                <div id="newsletter-form" class="flex border border-gray-400 p-1 bg-transparent">
-                    <input type="email" id="newsletter-email" placeholder="Email"
-                        class="bg-transparent flex-1 px-3 py-2 outline-none text-sm placeholder:text-gray-400 text-white border-0">
-                    <button onclick="subscribeNewsletter()"
-                        class="px-4 text-xl hover:translate-x-1 transition bg-transparent border-0 text-white cursor-pointer">→</button>
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Info</h4>
+                    <ul class="space-y-3 text-[13px] text-gray-300 uppercase list-none p-0">
+                        <li><a href="privacy-policy.html" class="hover:text-white transition no-underline text-gray-300">Privacy Policy</a></li>
+                        <li><a href="terms.html" class="hover:text-white transition no-underline text-gray-300">Terms & Conditions</a></li>
+                        <li><a href="shipping.html" class="hover:text-white transition no-underline text-gray-300">Shipping Policy</a></li>
+                        <li><a href="refund.html" class="hover:text-white transition no-underline text-gray-300">Refund/Cancellation</a></li>
+                        <li><a href="contact.html" class="hover:text-white transition no-underline text-gray-300">Contact Us</a></li>
+                    </ul>
                 </div>
-                <p id="subscribe-msg" class="text-[10px] mt-2 font-bold uppercase tracking-widest hidden"></p>
-            </div>
-
-            <!-- Updated Social Icons -->
-            <div class="flex space-x-6 text-xl opacity-80 pb-2">
-                <a href="https://fidocollections.vercel.app" class="text-white hover:opacity-100 transition" title="Website"><i class="fas fa-globe"></i></a>
-                <a href="https://www.instagram.com/fido__collections?igsh=MThpaGZmaWoyNTdmcw==" target="_blank"
-                    class="text-white hover:opacity-100 transition" title="Instagram">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="instagram-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                                <stop offset="0%" style="stop-color:#f09433" />
-                                <stop offset="25%" style="stop-color:#e6683c" />
-                                <stop offset="50%" style="stop-color:#dc2743" />
-                                <stop offset="75%" style="stop-color:#cc2366" />
-                                <stop offset="100%" style="stop-color:#bc1888" />
-                            </linearGradient>
-                        </defs>
-                        <path fill="url(#instagram-gradient)"
-                            d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.919-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-                    </svg>
-                </a>
-                <!-- Exact WhatsApp Icon Button -->
-                <a href="https://wa.me/917533912631" target="_blank" class="hover:opacity-100 transition inline-block" title="WhatsApp">
-                    <svg width="24" height="24" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="256" cy="256" r="240" fill="none" stroke="#e0e4e5" stroke-width="12" />
-                        <path d="M256 50c-113.7 0-206 92.3-206 206 0 38.4 10.5 74.4 28.7 105.1L45 467l108.8-33.5c29.4 17.1 63.3 27 99.6 27 113.7 0 206-92.3 206-206S369.7 50 256 50z" fill="#4caf50" />
-                        <path d="M369.4 316.3c-5.9-3-34.9-17.2-40.3-19.2-5.4-2-9.3-3-13.3 3s-15.3 19.2-18.7 23.1-6.9 4.4-12.8 1.5c-5.9-3-24.8-9.1-47.3-29.2-17.5-15.6-29.3-34.8-32.7-40.8s-.4-9.2 2.6-12.1c2.7-2.6 5.9-6.9 8.9-10.3 2.9-3.4 3.9-5.9 5.9-9.8s1-7.4-.5-10.3-13.3-32-18.2-43.8c-4.8-11.5-9.6-9.9-13.3-10.1-3.4-.2-7.4-.2-11.3-.2s-10.3 1.5-15.8 7.4-20.7 20.2-20.7 49.2 21.2 57.1 24.1 61c3 3.9 41.7 63.7 101.1 89.4 14.1 6.1 25.1 9.8 33.7 12.5 14.2 4.5 27.1 3.9 37.3 2.4 11.4-1.7 34.9-14.3 39.8-28s4.9-25.6 3.4-28-5.3-4.4-11.3-7.4z" fill="white" />
-                    </svg>
-                </a>
-            </div>
-        </div>
-
-        <div class="text-center mt-16 text-[10px] text-gray-500 tracking-[0.4em] uppercase">
-            &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
-        </div>
-    </footer>
-
-    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-[100] hidden backdrop-blur-sm"></div>
-    <div id="cart-sidebar" class="fixed top-0 right-0 w-80 md:w-96 bg-white/95 backdrop-blur-2xl h-full z-[110] shadow-2xl translate-x-full transition-transform duration-500 flex flex-col">
-        <div class="p-6 border-b flex justify-between items-center font-bold uppercase tracking-widest">
-            <span>Your Cart</span>
-            <button onclick="toggleCart()" class="text-3xl border-0 bg-transparent cursor-pointer">&times;</button>
-        </div>
-        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
-        <div class="p-6 border-t bg-gray-50/50">
-            <div class="flex justify-between font-black mb-6 uppercase tracking-widest text-sm">
-                <span>Total:</span>
-                <span id="cart-total">Rs. 0</span>
-            </div>
-            <button onclick="handleCheckout()" class="w-full bg-black text-white py-4 font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition border-0 cursor-pointer">Checkout</button>
-        </div>
-    </div>
-
-    <footer class="bg-black/80 backdrop-blur-xl text-white pt-16 pb-8 px-6 md:px-20 mt-20">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
-            <div class="space-y-6">
-                <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Quick links</h4>
-                <ul class="space-y-3 text-[13px] text-gray-300 list-none p-0 text-left">
-                    <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
-                    <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Shop</a></li>
-                </ul>
-            </div>
-            <div class="space-y-6">
-                <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Info</h4>
-                <ul class="space-y-3 text-[13px] text-gray-300 uppercase list-none p-0">
-                    <li><a href="privacy-policy.html" class="hover:text-white transition no-underline text-gray-300">Privacy Policy</a></li>
-                    <li><a href="terms.html" class="hover:text-white transition no-underline text-gray-300">Terms & Conditions</a></li>
-                    <li><a href="shipping.html" class="hover:text-white transition no-underline text-gray-300">Shipping Policy</a></li>
-                    <li><a href="refund.html" class="hover:text-white transition no-underline text-gray-300">Refund/Cancellation</a></li>
-                    <li><a href="contact.html" class="hover:text-white transition no-underline text-gray-300">Contact Us</a></li>
-                    <li id="apk-download-container">
-                        <a href="assets/fido.apk" download="fido.apk" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all no-underline mt-4">
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Get Our App</h4>
+                    <div id="apk-download-container">
+                        <a href="assets/fido.apk" download="fido.apk" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all no-underline mt-2">
                             <div class="bg-white text-black p-2 rounded-lg group-hover:scale-110 transition-transform">📲</div>
                             <div>
                                 <p class="text-[10px] font-bold m-0 leading-tight">DOWNLOAD APP</p>
-                                <p class="text-[8px] opacity-60 m-0">OFFICIAL FIDO APK (30MB)</p>
+                                <p class="text-[8px] opacity-60 m-0 uppercase">Official Fido APK (30MB)</p>
                             </div>
                         </a>
-                    </li>
-                </ul>
-            </div>
-            <div class="space-y-6">
-                <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Newsletter</h4>
-                <p class="text-gray-400 text-xs">Join our FIDO community for exclusive early access and style updates.</p>
-                <div class="flex gap-2">
-                    <input type="email" placeholder="YOUR EMAIL" class="bg-white/5 border border-white/20 px-4 py-3 text-[10px] w-full focus:outline-none focus:border-white transition text-white">
-                    <button class="bg-white text-black px-6 py-3 text-[10px] font-black uppercase tracking-widest hover:bg-gray-200 transition">Join</button>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="text-center mt-16 text-[10px] text-gray-500 tracking-[0.4em] uppercase pb-10">
-            &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
+
+        <!-- Second Footer Section: Newsletter & Socials -->
+        <div class="py-12 px-6 md:px-20 border-t border-white/10">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+                <div class="w-full md:w-1/2">
+                    <h4 class="text-sm font-bold uppercase mb-4 tracking-widest">Subscribe for Updates</h4>
+                    <div id="newsletter-form" class="flex border border-white/20 p-1 bg-white/5 rounded-lg">
+                        <input type="email" id="newsletter-email" placeholder="Enter your email"
+                            class="bg-transparent flex-1 px-4 py-2 outline-none text-sm placeholder:text-gray-500 text-white border-0">
+                        <button onclick="subscribeNewsletter()"
+                            class="px-6 py-2 bg-white text-black rounded-md font-bold text-xs uppercase tracking-widest hover:bg-gray-200 transition border-0 cursor-pointer">Join</button>
+                    </div>
+                    <p id="subscribe-msg" class="text-[10px] mt-2 font-bold uppercase tracking-widest hidden"></p>
+                </div>
+
+                <div class="flex flex-col items-start md:items-end gap-4">
+                    <div class="flex space-x-6 text-xl">
+                        <a href="https://fidocollections.vercel.app" class="text-white/60 hover:text-white transition" title="Website"><i class="fas fa-globe"></i></a>
+                        <a href="https://www.instagram.com/fido__collections?igsh=MThpaGZmaWoyNTdmcw==" target="_blank"
+                            class="text-white/60 hover:text-white transition" title="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/917533912631" target="_blank" class="text-white/60 hover:text-white transition" title="WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                    <div class="text-[10px] text-gray-500 tracking-[0.2em] uppercase">
+                        &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
+                    </div>
+                </div>
+            </div>
         </div>
     </footer>
 
@@ -616,8 +533,8 @@
         });
 
         function applySettings(s) {
-            if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url(' + s.heroBanner + ')';
-            if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { logoImg.src = s.logo; logoImg.classList.remove('hidden'); } }
+            if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(' + s.heroBanner + ')';
+            if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { /* logoImg.src = s.logo; */ logoImg.classList.remove('hidden'); } }
         }
 
         // PWA Logic
