@@ -145,7 +145,7 @@ app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
 });
 
 // Serve Frontend Static Files
-// Static files are handled by Vercel rewrites at the root level
+// Static files are handled by Vercel
 // app.use(express.static(path.join(__dirname, '..')));
 
 
@@ -571,7 +571,7 @@ app.use((req, res) => {
     if (req.path.startsWith('/api/')) {
         return res.status(404).json({ message: "API route not found" });
     }
-    // Static files are handled by Vercel rewrites, so we just 404 here for unknown API calls
+    // Static files are handled by Vercel, so we just 404 here for unknown API calls
     res.status(404).json({ message: "Not Found" });
 });
 
