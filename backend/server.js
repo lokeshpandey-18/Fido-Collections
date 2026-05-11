@@ -52,7 +52,7 @@ let serverCache = null;
 let lastCacheUpdate = 0;
 const CACHE_DURATION = 60000; // 60 seconds
 
-const LOCAL_DB = path.join(__dirname, 'data.json');
+const LOCAL_DB = process.env.VERCEL ? '/tmp/data.json' : path.join(__dirname, 'data.json');
 
 let syncTimeout = null;
 const SYNC_DEBOUNCE_TIME = 2000; // 2 seconds
@@ -125,24 +125,19 @@ async function writeData(jsonData) {
         console.error("Local Write Error:", err);
     }
 
-    // 3. Update Supabase (Debounced/Background)
-    if (syncTimeout) clearTimeout(syncTimeout);
-    
-    syncTimeout = setTimeout(() => {
-        console.log("🔄 Syncing to Supabase...");
-        supabase
-            .from('global_state')
-            .upsert({ id: 'main', data: jsonData })
-            .then(({ error }) => {
-                if (error) {
-                    console.error("❌ Supabase Sync Error:", error.message || error);
-                    // If timeout, we could retry here, but debounce already helps prevent flooding
-                } else {
-                    console.log("✅ Supabase Synced Successfully");
-                }
-            })
-            .catch(err => console.error("⚠️ Supabase Sync Fatal Error:", err));
-    }, SYNC_DEBOUNCE_TIME);
+    // 3. Update Supabase
+    // Vercel Serverless requires awaiting the background task before responding
+    console.log("🔄 Syncing to Supabase...");
+    try {
+        const { error } = await supabase.from('global_state').upsert({ id: 'main', data: jsonData });
+        if (error) {
+            console.error("❌ Supabase Sync Error:", error.message || error);
+        } else {
+            console.log("✅ Supabase Synced Successfully");
+        }
+    } catch (err) {
+        console.error("⚠️ Supabase Sync Fatal Error:", err);
+    }
 }
 
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
@@ -578,8 +573,12 @@ app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    startKeepAlive();
-});
+if (require.main === module) {
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => {
+        console.log(`🚀 Server running on http://localhost:${PORT}`);
+        startKeepAlive();
+    });
+}
+
+module.exports = app;
