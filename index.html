@@ -596,7 +596,7 @@
                             if(logoImg) { logoImg.src = data.settings.logo; logoImg.classList.remove('hidden'); }
                         }
                 if (data.settings.heroBanner) {
-                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(${data.settings.heroBanner})`;
+                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${data.settings.heroBanner})`;
                 }
                     }
                     renderProducts();
@@ -633,7 +633,7 @@
                 }
 
                 if (data.settings && data.settings.heroBanner) {
-                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(${data.settings.heroBanner})`;
+                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${data.settings.heroBanner})`;
                 }
                 renderProducts();
             } catch (err) {

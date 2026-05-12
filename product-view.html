@@ -451,7 +451,12 @@
         const productColors = p.colors || (p.color ? [p.color] : []);
 
         if (productColors.length > 0) {
-            colorSec.classList.remove('hidden');
+            if (productColors.length > 1) {
+                colorSec.classList.remove('hidden');
+            } else {
+                colorSec.classList.add('hidden');
+            }
+
             colorsContainer.innerHTML = productColors.map((c, i) => {
                 const colorName = typeof c === 'object' ? c.name : c;
                 const colorCode = typeof c === 'object' ? c.code : c;
@@ -463,16 +468,18 @@
                 </div>`;
             }).join('');
             
-            // Auto-select first color
+            // Auto-select first color (always needed to initialize images)
             const firstColor = colorsContainer.querySelector('.color-option');
             if(firstColor) firstColor.click();
         } else {
             colorSec.classList.add('hidden');
         }
 
-        // Force QTY to 1 as per requirement
-        currentQty = 1;
-        document.getElementById('qty-value').innerText = currentQty;
+        // Force QTY to 1 as per requirement (Except for Pents)
+        if (p.category !== 'Pent') {
+            currentQty = 1;
+            document.getElementById('qty-value').innerText = currentQty;
+        }
 
         const tagContainer = document.getElementById('stock-tag-container');
         const addBtn = document.getElementById('add-to-cart-btn');
@@ -604,7 +611,7 @@
     }
 
     function applySettings(s) {
-        if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(' + s.heroBanner + ')';
+        if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(' + s.heroBanner + ')';
         if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { /* logoImg.src = s.logo; */ logoImg.classList.remove('hidden'); } }
     }
 
@@ -636,9 +643,11 @@
             initSwiper(defaultImgs);
         }
 
-        // Limit quantity to 1 for colors as requested
-        currentQty = 1;
-        document.getElementById('qty-value').innerText = currentQty;
+        // Limit quantity to 1 for colors as requested (Except for Pents)
+        if (currentProduct.category !== 'Pent') {
+            currentQty = 1;
+            document.getElementById('qty-value').innerText = currentQty;
+        }
 
         checkCartStatus();
     }
@@ -669,9 +678,9 @@
     function changeQty(val) {
         if(!currentProduct) return;
         
-        // User requested: "only one quantityis available in every color"
+        // User requested: "only one quantity is available in every color" (Except for Pents)
         const productColors = currentProduct.colors || (currentProduct.color ? [currentProduct.color] : []);
-        if (productColors.length > 0) {
+        if (productColors.length > 0 && currentProduct.category !== 'Pent') {
             showToast("Only 1 piece available per color!", 1000);
             return;
         }

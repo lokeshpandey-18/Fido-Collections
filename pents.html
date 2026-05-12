@@ -154,7 +154,7 @@
         </div>
 
         <div id="shop-grid" class="flex flex-col items-center justify-center py-20 text-center">
-            <h1 class="text-4xl md:text-7xl font-black uppercase tracking-tighter text-[#ff6b81] blink mb-4">Opening soon!</h1>
+            <h1 class="text-4xl md:text-7xl font-black uppercase tracking-tighter text-[#ff4d4d] blink mb-4">Opening soon!</h1>
             <p class="text-[10px] md:text-xs tracking-[0.4em] uppercase text-gray-500 font-bold">New collection of premium pents is arriving soon</p>
         </div>
 
@@ -238,6 +238,8 @@
             ? 'http://localhost:5000/api' 
         : '/api';
         
+        let globalProducts = [];
+        let globalSettings = {};
         let cart = [];
 
         function getUserId() {
@@ -271,6 +273,50 @@
             if (countEl) countEl.innerText = count;
         }
 
+        function renderShop() {
+            const grid = document.getElementById('shop-grid');
+            let filtered = globalProducts.filter(p => p.category === 'Pent');
+            
+            const avail = document.getElementById('availability-filter').value;
+            if (avail === 'instock') {
+                filtered = filtered.filter(p => p.qty > 0);
+            } else if (avail === 'outofstock') {
+                filtered = filtered.filter(p => p.qty <= 0);
+            }
+
+            const sort = document.getElementById('sort-filter').value;
+            if (sort === 'low-high') filtered.sort((a, b) => a.price - b.price);
+            else if (sort === 'high-low') filtered.sort((a, b) => b.price - a.price);
+            else filtered.sort((a, b) => b.id - a.id); 
+
+            if (filtered.length === 0) { 
+                grid.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-20 text-center w-full col-span-full">
+                        <h1 class="text-4xl md:text-7xl font-black uppercase tracking-tighter text-[#ff4d4d] blink mb-4">Opening soon!</h1>
+                        <p class="text-[10px] md:text-xs tracking-[0.4em] uppercase text-gray-500 font-bold">New collection of premium pents is arriving soon</p>
+                    </div>`;
+                document.getElementById('product-count').innerText = '0 Products';
+                return; 
+            }
+
+            grid.className = "grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10";
+            grid.innerHTML = filtered.map(p => `
+                <div class="group border border-white/20 p-3 hover:shadow-2xl transition-all duration-300 bg-white/40 backdrop-blur-sm relative rounded-lg text-left">
+                    <a href="product-view.html?id=${p.id}" class="block relative overflow-hidden aspect-[3/4] bg-gray-100 mb-4 no-underline rounded-md">
+                        ${p.qty <= 0 ? `<div class="stock-tag tag-sold" style="position: absolute; top: 10px; right: 10px; padding: 4px 10px; font-size: 9px; font-weight: 900; text-transform: uppercase; border-radius: 4px; z-index: 20; background: #2f3542; color: white;">SOLD OUT</div>` : (p.qty <= 2 ? `<div class="stock-tag tag-low" style="position: absolute; top: 10px; right: 10px; padding: 4px 10px; font-size: 9px; font-weight: 900; text-transform: uppercase; border-radius: 4px; z-index: 20; background: #ff4757; color: white; animation: pulse 1.5s infinite;">ONLY ${p.qty} LEFT!</div>` : '')}
+                        <img src="${p.image}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${p.qty <= 0 ? 'opacity-40 grayscale' : ''}">
+                    </a>
+                    <div class="text-center px-2">
+                        <h3 class="text-[11px] font-bold uppercase truncate tracking-wider text-black">${p.name}</h3>
+                        <p class="text-sm font-black mt-1 text-black">Rs.${p.price} <span class="text-gray-500 line-through font-normal text-[10px] ml-2">Rs.${p.price + 500}</span></p>
+                    </div>
+                    <a href="product-view.html?id=${p.id}" class="mt-4 w-full border border-black py-2 text-[10px] font-bold uppercase transition duration-300 no-underline inline-block text-center hover:bg-black hover:text-white cursor-pointer">
+                        SHOW DETAILS
+                    </a>
+                </div>`).join('');
+            document.getElementById('product-count').innerText = filtered.length + ' Products';
+        }
+
         function updateAuthUI() {
             const userOptions = document.getElementById('user-options');
             const userEmail = localStorage.getItem('currentUserEmail');
@@ -290,31 +336,31 @@
         function handleSignOut() { localStorage.clear(); window.location.reload(); }
         function toggleUserMenu() { const dropdown = document.getElementById('user-dropdown'); dropdown.classList.toggle('opacity-0'); dropdown.classList.toggle('invisible'); dropdown.classList.toggle('opacity-100'); dropdown.classList.toggle('visible'); }
 
+        function applySettings(s) {
+            if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(' + s.heroBanner + ')';
+        }
+
         window.onload = async () => {
             updateAuthUI();
             fetchCart();
 
-            // Load Settings for Background
-            const cachedData = localStorage.getItem('fido_data_cache');
-            if (cachedData) {
-                try {
-                    const data = JSON.parse(cachedData);
-                    if (data.settings && data.settings.heroBanner) {
-                        document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(${data.settings.heroBanner})`;
-                    }
-                } catch(e) {}
-            }
+            // Setup filters
+            document.getElementById('availability-filter').onchange = renderShop;
+            document.getElementById('sort-filter').onchange = renderShop;
 
             try {
-                const res = await fetch(`${API_URL}/settings`);
-                const settings = await res.json();
-                if (settings && settings.heroBanner) {
-                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(${settings.heroBanner})`;
-                }
-            } catch (err) {}
+                const [pRes, sRes] = await Promise.all([
+                    fetch(`${API_URL}/products`),
+                    fetch(`${API_URL}/settings`)
+                ]);
+                globalProducts = await pRes.json();
+                globalSettings = await sRes.json();
+                applySettings(globalSettings);
+                renderShop();
+            } catch (err) { console.error(err); }
         };
 
-        function toggleCart() { window.location.href = 'shop.html'; } // Simple redirect if they want to see cart
+        function toggleCart() { window.location.href = 'shop.html'; }
     </script>
     <script src="toast.js"></script>
 </body>

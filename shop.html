@@ -376,7 +376,7 @@
 
         function renderShop() {
             const grid = document.getElementById('shop-grid');
-            let filtered = [...globalProducts];
+            let filtered = globalProducts.filter(p => !p.category || p.category === 'Short Kurtis');
             
             const avail = document.getElementById('availability-filter').value;
             if (avail === 'instock') {
@@ -535,7 +535,7 @@
         });
 
         function applySettings(s) {
-            if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(' + s.heroBanner + ')';
+            if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(' + s.heroBanner + ')';
             if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { /* logoImg.src = s.logo; */ logoImg.classList.remove('hidden'); } }
         }
 
