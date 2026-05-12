@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opening Soon | Fido Collections</title>
+    <meta name="description" content="Fido Collections is opening soon! Stay tuned for our latest collection of premium ethnic wear and fashion.">
+    
+    <link href="css/tailwind.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Professional Typography */
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            margin: 0;
+            padding: 0;
+            transition: background 0.5s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .premium-blur {
+            backdrop-filter: blur(15px) saturate(160%);
+            -webkit-backdrop-filter: blur(15px) saturate(160%);
+            background-color: rgba(255, 255, 255, 0.4);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.2; }
+            100% { opacity: 1; }
+        }
+        .blink {
+            animation: blink 1.5s infinite ease-in-out;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #000; border-radius: 10px; }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Header Announcement -->
+    <div class="bg-white text-[10px] md:text-[11px] py-2 border-b border-gray-100 text-center tracking-widest uppercase font-bold relative z-[70] text-black">
+        NEW SEASON SALE IS COMING SOON! | EXCLUSIVE DESIGNS | <b>GET READY</b>
+    </div>
+
+    <!-- Navigation -->
+   <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img id="main-logo-img" src="assets/icon.png"
+                    class="w-12 h-12 object-cover rounded-full border border-gray-100 shadow-sm">
+                <div class="flex flex-col leading-none">
+                    <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
+                    <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex space-x-10 text-[12px] font-semibold uppercase tracking-[0.2em]">
+                <a href="#" class="text-black border-b border-black pb-1">Opening Soon</a>
+            </nav>
+
+            <div class="flex items-center space-x-6">
+                <div class="flex space-x-4 text-lg">
+                    <a href="https://www.instagram.com/fido__collections" target="_blank" class="text-black hover:opacity-60 transition"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/917533912631" target="_blank" class="text-black hover:opacity-60 transition"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-32 px-6 md:px-8 glass-card my-12 flex-1 flex items-center justify-center text-center">
+        <div class="space-y-8">
+            <h3 class="text-[10px] md:text-sm tracking-[0.5em] uppercase text-gray-500 font-black">Fido Collections</h3>
+            <h1 class="text-5xl md:text-8xl font-black uppercase tracking-tighter text-[#ff6b81] blink">Opening soon!</h1>
+            <p class="text-[11px] md:text-sm tracking-[0.3em] uppercase text-black font-bold max-w-md mx-auto leading-relaxed">
+                We are curating the finest ethnic wear for your next special occasion. 
+                <br><span class="opacity-60">Something beautiful is coming your way.</span>
+            </p>
+            <div class="pt-8">
+                <a href="https://www.instagram.com/fido__collections" target="_blank" 
+                   class="bg-black text-white px-10 py-4 rounded-full text-xs font-black uppercase tracking-[0.2em] hover:scale-105 transition-all shadow-xl no-underline inline-block">
+                    Follow Updates
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-black text-white py-12 px-6 md:px-20">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center gap-3">
+                <img src="assets/icon.png" class="w-8 h-8 rounded-full invert brightness-0">
+                <span class="font-black uppercase tracking-tighter">Fido Collections</span>
+            </div>
+            <div class="text-[10px] text-gray-500 tracking-[0.2em] uppercase">
+                &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
+            </div>
+            <div class="flex space-x-6 text-lg">
+                <a href="https://www.instagram.com/fido__collections" target="_blank" class="text-white/60 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                <a href="https://wa.me/917533912631" target="_blank" class="text-white/60 hover:text-white transition"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? 'http://localhost:5000/api' 
+            : '/api';
+
+        window.onload = async () => {
+            // Try to load the background from cache or server
+            const cachedData = localStorage.getItem('fido_data_cache');
+            if (cachedData) {
+                try {
+                    const data = JSON.parse(cachedData);
+                    if (data.settings && data.settings.heroBanner) {
+                        document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(${data.settings.heroBanner})`;
+                    }
+                } catch(e) {}
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/settings`);
+                const settings = await res.json();
+                if (settings && settings.heroBanner) {
+                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url(${settings.heroBanner})`;
+                }
+            } catch (err) {
+                console.log("Settings load fallback");
+            }
+        };
+    </script>
+</body>
+</html>

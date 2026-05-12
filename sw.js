@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fido-cache-v3'; // Incremented version
+const CACHE_NAME = 'fido-cache-v4'; // Incremented version to force refresh
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  const isApiRequest = url.pathname.includes('/api/') || url.origin.includes('onrender.com');
+  const isApiRequest = url.pathname.includes('/api/');
   const isImageRequest = url.hostname.includes('res.cloudinary.com') || 
                         url.pathname.match(/\.(png|jpg|jpeg|gif|webp|svg)$/);
 

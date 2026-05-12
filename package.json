@@ -1,18 +1,30 @@
 {
-  "name": "frontend",
+  "name": "fido-collections",
   "version": "1.0.0",
-  "description": "",
-  "main": "toast.js",
+  "description": "Fido Collections Store",
+  "main": "api/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "npx @tailwindcss/cli -i ./css/input.css -o ./css/tailwind.css --minify"
+    "tw-build": "npx @tailwindcss/cli -i ./css/input.css -o ./css/tailwind.css --minify",
+    "start": "node api/index.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.105.1",
+    "cloudinary": "^1.41.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "firebase": "^12.12.1",
+    "helmet": "^8.1.0",
+    "mongodb": "3.6",
+    "mongoose": "^9.6.1",
+    "multer": "^2.1.1",
+    "multer-storage-cloudinary": "^4.0.0",
+    "razorpay": "^2.9.6"
+  },
   "devDependencies": {
     "@tailwindcss/cli": "^4.2.4",
-    "tailwindcss": "^4.2.4"
-  }
+    "tailwindcss": "^4.2.4",
+    "nodemon": "^3.1.14"
+  },
+  "type": "commonjs"
 }

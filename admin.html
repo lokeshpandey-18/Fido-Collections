@@ -356,7 +356,7 @@
         };
         const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
             ? 'http://localhost:5000/api' 
-            : (window.location.origin.includes('onrender.com') ? '/api' : 'https://fido-collections.onrender.com/api');
+            : '/api';
         let globalData = { products: [], orders: [], pincodes: {}, settings: {}, visitors: { total: 0, emails: [] } };
 
         async function processImage(file) {
@@ -731,7 +731,7 @@
                             <div class="space-y-3">
                                 ${order.items.map(i => `
                                     <div class="flex items-center gap-3 border-b border-gray-50 pb-2 last:border-0">
-                                        <img src="${i.image}" class="w-8 h-10 object-cover rounded shadow-sm">
+                                        <img src="${i.image}" class="w-12 h-16 object-cover rounded shadow-sm">
                                         <div class="flex-1">
                                             <div class="flex justify-between items-start">
                                                 <span class="text-black">${i.name}</span>
