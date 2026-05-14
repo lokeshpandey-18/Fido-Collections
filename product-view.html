@@ -103,16 +103,16 @@
     <!-- Navigation -->
     <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 md:gap-3 shrink-0">
                 <img id="main-logo-img" src="assets/icon.png"
-                    class="w-12 h-12 object-cover rounded-full border border-gray-100 shadow-sm">
+                    class="w-10 h-10 md:w-12 md:h-12 object-cover rounded-full border border-gray-100 shadow-sm">
                 <a href="index.html" class="flex flex-col leading-none no-underline">
-                    <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
-                    <div class="text-xl md:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
                 </a>
             </div>
 
-            <nav class="hidden md:flex space-x-10 text-[12px] font-semibold uppercase tracking-[0.2em]">
+            <nav class="hidden md:flex space-x-4 lg:space-x-10 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.2em]">
                 <a href="index.html" class="hover:text-gray-600 transition no-underline text-black">Home</a>
                 <a href="shop.html" class="hover:text-gray-600 transition no-underline text-black">Short Kurtis</a>
                 <a href="pents.html" class="hover:text-gray-600 transition no-underline text-black">Pents</a>
@@ -276,9 +276,10 @@
                             <div class="bg-white text-black p-2 rounded-lg group-hover:scale-110 transition-transform">📲</div>
                             <div>
                                 <p class="text-[10px] font-bold m-0 leading-tight">DOWNLOAD APP</p>
-                                <p class="text-[8px] opacity-60 m-0">OFFICIAL FIDO APK (30MB)</p>
+                                <p class="text-[8px] opacity-60 m-0 uppercase">Official Fido APK (30MB)</p>
                             </div>
                         </a>
+                        <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Safe Direct Download • Standard security warning may appear</p>
                     </li>
                 </ul>
             </div>
@@ -614,6 +615,21 @@
         if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(' + s.heroBanner + ')';
         if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { /* logoImg.src = s.logo; */ logoImg.classList.remove('hidden'); } }
     }
+
+    // APK Detection & UI Logic
+    function checkAppMode() {
+        const isInsideApp = navigator.userAgent.includes('FidoApp') || window.matchMedia('(display-mode: standalone)').matches;
+        const apkContainer = document.getElementById('apk-download-container');
+        if (isInsideApp && apkContainer) {
+            apkContainer.style.display = 'none';
+            console.log("FIDO: App detected - Download link hidden");
+        }
+    }
+
+    window.addEventListener('appinstalled', () => {
+        const apkContainer = document.getElementById('apk-download-container');
+        if (apkContainer) apkContainer.style.display = 'none';
+    });
 
     function selectColor(colorName, el, colorCode) {
         document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('border-black', 'scale-110'));

@@ -61,10 +61,15 @@
     <!-- Header -->
     <header class="sticky top-0 z-[100] glass border-b border-gray-100">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <div class="flex items-center space-x-4">
-                <a href="index.html" class="text-2xl font-black tracking-tighter text-black no-underline uppercase">Fido Collections</a>
+            <div class="flex items-center gap-2 md:gap-3 shrink-0">
+                <img id="main-logo-img" src="assets/icon.png"
+                    class="w-10 h-10 md:w-12 md:h-12 object-cover rounded-full border border-gray-100 shadow-sm">
+                <div class="flex flex-col leading-none">
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
+                </div>
             </div>
-            <nav class="hidden md:flex space-x-10 text-[12px] font-semibold uppercase tracking-[0.2em]">
+            <nav class="hidden md:flex space-x-4 lg:space-x-10 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.2em]">
                 <a href="index.html" class="hover:text-gray-500 transition no-underline text-black">Home</a>
                 <a href="shop.html" class="hover:text-gray-500 transition no-underline text-black">Short Kurtis</a>
                 <a href="pents.html" class="hover:text-gray-500 transition no-underline text-black">Pents</a>
@@ -116,10 +121,17 @@
                 </ul>
             </div>
             <div class="space-y-6 text-left">
-                <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">
-                    Follow Us</h4>
-                <p class="text-[13px] text-gray-300 tracking-wide">Stay updated with our latest collections and offers.
-                </p>
+                <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Get Our App</h4>
+                <div id="apk-download-container">
+                    <a href="assets/fido.apk" download="fido.apk" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all no-underline mt-2">
+                        <div class="bg-white text-black p-2 rounded-lg group-hover:scale-110 transition-transform">📲</div>
+                        <div>
+                            <p class="text-[10px] font-bold m-0 leading-tight">DOWNLOAD APP</p>
+                            <p class="text-[8px] opacity-60 m-0 uppercase">Official Fido APK (30MB)</p>
+                        </div>
+                    </a>
+                    <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Safe Direct Download • Standard security warning may appear</p>
+                </div>
             </div>
         </div>
         <div class="max-w-7xl mx-auto pt-8 border-t border-white/10 text-center">
@@ -229,7 +241,25 @@
             return 'bg-orange-50 text-orange-700';
         }
 
-        window.onload = loadOrderHistory;
+        // APK Detection & UI Logic
+        function checkAppMode() {
+            const isInsideApp = navigator.userAgent.includes('FidoApp') || window.matchMedia('(display-mode: standalone)').matches;
+            const apkContainer = document.getElementById('apk-download-container');
+            if (isInsideApp && apkContainer) {
+                apkContainer.style.display = 'none';
+                console.log("FIDO: App detected - Download link hidden");
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            const apkContainer = document.getElementById('apk-download-container');
+            if (apkContainer) apkContainer.style.display = 'none';
+        });
+
+        window.onload = () => {
+            checkAppMode();
+            loadOrderHistory();
+        };
     </script>
 </body>
 

@@ -4,7 +4,7 @@
             "outputFile": "com.fidocollection.app-mergeDebugResources-26:/values-sw600dp-v13/values-sw600dp-v13.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\lokes\\.gradle\\caches\\8.11.1\\transforms\\22bdfc140fa61c9b9ce71035fa6a7bc8\\transformed\\appcompat-1.6.1\\res\\values-sw600dp-v13\\values-sw600dp-v13.xml",
+                    "source": "C:\\Users\\lokes\\.gradle\\caches\\8.12\\transforms\\ad345822c3793e321c08dea4fb0555d2\\transformed\\appcompat-1.6.1\\res\\values-sw600dp-v13\\values-sw600dp-v13.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",
@@ -14,7 +14,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\lokes\\.gradle\\caches\\8.11.1\\transforms\\ebe2e948c9c8671d614c0471d6b25b41\\transformed\\material-1.9.0\\res\\values-sw600dp-v13\\values-sw600dp-v13.xml",
+                    "source": "C:\\Users\\lokes\\.gradle\\caches\\8.12\\transforms\\a50b8127d14877a06dc8aaa1b0e8c678\\transformed\\material-1.9.0\\res\\values-sw600dp-v13\\values-sw600dp-v13.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,10,11,12,13,14",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4",

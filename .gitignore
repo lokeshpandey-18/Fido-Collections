@@ -1,1 +1,13 @@
 .vercel
+node_modules/
+.env*
+*.log
+.DS_Store
+
+# Android/Gradle
+apk/.gradle/
+apk/build/
+apk/app/build/
+apk/local.properties
+apk/.idea/
+*.apk

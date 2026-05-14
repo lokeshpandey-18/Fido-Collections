@@ -9,5 +9,6 @@ color teal_700
 color white
 id webview
 layout activity_main
+mipmap ic_launcher
 string app_name
 style Theme.FidoCollection
