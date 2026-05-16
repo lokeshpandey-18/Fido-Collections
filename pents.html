@@ -475,7 +475,12 @@
                 globalProducts = await pRes.json();
                 globalSettings = await sRes.json();
 
-                localStorage.setItem('fido_data_cache', JSON.stringify({ products: globalProducts, settings: globalSettings }));
+                try {
+                    localStorage.setItem('fido_data_cache', JSON.stringify({ products: globalProducts, settings: globalSettings }));
+                } catch (e) {
+                    console.warn("Cache save failed:", e.name);
+                    localStorage.removeItem('fido_data_cache');
+                }
                 applySettings(globalSettings);
                 renderShop();
             } catch (err) { console.error(err); }

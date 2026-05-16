@@ -637,8 +637,18 @@
                 clearTimeout(timeoutId);
                 if (statusEl) statusEl.classList.add('hidden');
 
-                localStorage.setItem('fido_data_cache', JSON.stringify(data));
-                globalProducts = data.products || [];
+                const cacheData = { 
+                    products: data.products || [], 
+                    settings: data.settings || {} 
+                };
+                
+                try {
+                    localStorage.setItem('fido_data_cache', JSON.stringify(cacheData));
+                } catch (e) {
+                    console.warn("Cache save failed:", e.name);
+                    localStorage.removeItem('fido_data_cache');
+                }
+                globalProducts = cacheData.products;
                 
                 if (data.settings && data.settings.heroBanner) {
                     document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${data.settings.heroBanner})`;

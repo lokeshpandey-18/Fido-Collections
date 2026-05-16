@@ -72,9 +72,11 @@ self.addEventListener('fetch', event => {
   if (isImageRequest) {
     event.respondWith(
       caches.match(event.request).then(cachedResponse => {
-        return cachedResponse || fetch(event.request).then(networkResponse => {
+        if (cachedResponse) return cachedResponse;
+        return fetch(event.request).then(networkResponse => {
           if (networkResponse && networkResponse.status === 200) {
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, networkResponse.clone()));
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
           }
           return networkResponse;
         });

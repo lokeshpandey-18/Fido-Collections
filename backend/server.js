@@ -375,7 +375,8 @@ app.post('/api/track-visit', async (req, res) => {
         await writeData(data);
         res.json({ success: true });
     } catch (err) {
-        res.status(500).json({ success: false });
+        console.error("Track Visit Error:", err);
+        res.status(500).json({ success: false, message: err.message });
     }
 });
 
