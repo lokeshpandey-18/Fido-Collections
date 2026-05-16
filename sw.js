@@ -11,8 +11,11 @@ const ASSETS_TO_CACHE = [
   './css/tailwind.css',
   './toast.js',
   './manifest.json',
-  './assets/icon.png'
+  './offline.html',
+  './assets/app_icon.png'
 ];
+
+const OFFLINE_URL = './offline.html';
 
 // Install Event
 self.addEventListener('install', event => {
@@ -92,6 +95,17 @@ self.addEventListener('fetch', event => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedResponse = await cache.match(event.request);
+        if (cachedResponse) return cachedResponse;
+
+        // Navigation fallback to offline.html
+        if (event.request.mode === 'navigate') {
+          return cache.match(OFFLINE_URL);
+        }
+        
+        return null;
+      })
   );
 });
