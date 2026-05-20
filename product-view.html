@@ -820,17 +820,34 @@
         
         // If no reviews, add some mock ones for a premium look
         if (reviews.length === 0) {
-            const allNames = ["Kavita Roy", "Megha Sharma", "Ishani Patel", "Ritu Malhotra", "Sana Khan", "Deepika P.", "Aisha Gupta", "Nisha Varma", "Tanvi Singh", "Pooja Kapoor", "Shreya Mishra", "Neha Luthra"];
-            const allComments = [
-                "Absolutely loved the quality! The cotton is so soft and perfect for summer.",
-                "Beautiful kurti, fits perfectly. The color is exactly as shown in the images.",
-                "I've been looking for something like this for a long time. Great value for money!",
-                "The delivery was super fast and the packaging was very premium.",
-                "Very stylish and comfortable. Highly recommended!",
-                "Quality is top-notch. Will definitely buy more from Fido Collections.",
-                "Elegant design and the fit is perfect. Loved it!",
-                "The fabric is breathable and perfect for office wear."
-            ];
+            let allNames = [];
+            let allComments = [];
+
+            if (currentProduct && currentProduct.category === 'Pent') {
+                allNames = ["Rahul Sharma", "Vikram Singh", "Amit Patel", "Rohan Gupta", "Karan Malhotra", "Suresh Kumar", "Aditya Verma", "Neeraj Tiwari", "Ravi Joshi", "Gaurav Chawla", "Manish Rajput", "Varun Das"];
+                allComments = [
+                    "Absolutely loved the quality! The fabric is so soft and perfect for daily wear.",
+                    "Great fit. The color is exactly as shown in the images.",
+                    "I've been looking for trousers like this for a long time. Great value for money!",
+                    "The delivery was super fast and the packaging was very premium.",
+                    "Very stylish and comfortable. Highly recommended!",
+                    "Quality is top-notch. Will definitely buy more from Fido Collections.",
+                    "Elegant design and the fit is perfect. Loved it!",
+                    "The fabric is breathable and perfect for office wear."
+                ];
+            } else {
+                allNames = ["Kavita Roy", "Megha Sharma", "Ishani Patel", "Ritu Malhotra", "Sana Khan", "Deepika P.", "Aisha Gupta", "Nisha Varma", "Tanvi Singh", "Pooja Kapoor", "Shreya Mishra", "Neha Luthra"];
+                allComments = [
+                    "Absolutely loved the quality! The cotton is so soft and perfect for summer.",
+                    "Beautiful kurti, fits perfectly. The color is exactly as shown in the images.",
+                    "I've been looking for something like this for a long time. Great value for money!",
+                    "The delivery was super fast and the packaging was very premium.",
+                    "Very stylish and comfortable. Highly recommended!",
+                    "Quality is top-notch. Will definitely buy more from Fido Collections.",
+                    "Elegant design and the fit is perfect. Loved it!",
+                    "The fabric is breathable and perfect for office wear."
+                ];
+            }
             
             // Use product ID to pick unique names/comments for this product
             const pid = parseInt(currentProduct.id) || 0;
