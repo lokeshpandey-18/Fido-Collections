@@ -43,7 +43,7 @@
     <script>
         const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
             ? 'http://localhost:5000/api' 
-            : (window.location.origin.includes('onrender.com') ? '/api' : 'https://fido-collections.onrender.com/api');
+            : '/api';
 
         async function loadTracking() {
             const urlParams = new URLSearchParams(window.location.search);
