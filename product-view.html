@@ -274,14 +274,14 @@
                     <li><a href="refund.html" class="hover:text-white transition no-underline text-gray-300">Refund/Cancellation</a></li>
                     <li><a href="contact.html" class="hover:text-white transition no-underline text-gray-300">Contact Us</a></li>
                     <li id="apk-download-container">
-                        <a href="assets/fidocollection.apk" download="fidocollection.apk" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all no-underline mt-4">
+                        <button onclick="installApp()" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all mt-2 w-full text-left cursor-pointer border-0">
                             <div class="bg-white text-black p-2 rounded-lg group-hover:scale-110 transition-transform">📲</div>
                             <div>
-                                <p class="text-[10px] font-bold m-0 leading-tight">DOWNLOAD APP</p>
-                                <p class="text-[8px] opacity-60 m-0 uppercase">Official Fido APK</p>
-                            </div>
-                        </a>
-                        <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Safe Direct Download • Standard security warning may appear</p>
+                            <p class="text-[10px] font-bold m-0 leading-tight uppercase text-white">INSTALL APP</p>
+                            <p class="text-[8px] opacity-60 m-0 uppercase text-white">For Android & iOS</p>
+                        </div>
+                    </button>
+                    <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Fast, Secure & Takes No Space</p>
                     </li>
                 </ul>
             </div>
@@ -618,7 +618,21 @@
         if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { /* logoImg.src = s.logo; */ logoImg.classList.remove('hidden'); } }
     }
 
-    // APK Detection & UI Logic
+    let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+            } else {
+                alert("To install on iOS: Tap the 'Share' button at the bottom of Safari and select 'Add to Home Screen'.\n\nOn Android: Tap the menu (⋮) and select 'Install App' or 'Add to Home screen'.");
+            }
+        }
+
+        // APK Detection & UI Logic
     function checkAppMode() {
         const isInsideApp = navigator.userAgent.includes('FidoApp') || window.matchMedia('(display-mode: standalone)').matches;
         const apkContainer = document.getElementById('apk-download-container');
@@ -948,7 +962,21 @@
 
     function handleSignOut() { localStorage.clear(); window.location.reload(); }
 
-    // APK Detection & UI Logic
+    let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+            } else {
+                alert("To install on iOS: Tap the 'Share' button at the bottom of Safari and select 'Add to Home Screen'.\n\nOn Android: Tap the menu (⋮) and select 'Install App' or 'Add to Home screen'.");
+            }
+        }
+
+        // APK Detection & UI Logic
     function checkAppMode() {
         const isInsideApp = navigator.userAgent.includes('FidoApp');
         const apkContainer = document.getElementById('apk-download-container');
