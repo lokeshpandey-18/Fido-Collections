@@ -288,7 +288,7 @@
                     </div>
 
                     <div class="mt-10">
-                        <button onclick="publishProduct()" class="w-full bg-black text-white py-5 rounded-2xl font-black uppercase tracking-[0.3em] text-xs shadow-2xl hover:bg-neutral-800 transition-all active:scale-[0.98] border-0 cursor-pointer">Publish New Collection</button>
+                        <button onclick="publishProduct(this)" class="w-full bg-black text-white py-5 rounded-2xl font-black uppercase tracking-[0.3em] text-xs shadow-2xl hover:bg-neutral-800 transition-all active:scale-[0.98] border-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Publish New Collection</button>
                     </div>
                 </div>
             </div>
@@ -568,7 +568,7 @@
             }
         }
 
-        async function publishProduct() {
+        async function publishProduct(btn) {
             const name = document.getElementById('p-name-input').value;
             const category = document.getElementById('p-category-input').value;
             const price = document.getElementById('p-price-input').value;
@@ -599,6 +599,11 @@
 
             if(!mainImage) return showToast("Please upload at least one color photo!");
 
+            if(btn) {
+                btn.innerText = "Publishing...";
+                btn.disabled = true;
+            }
+
             const product = { 
                 name, 
                 category,
@@ -610,10 +615,21 @@
                 image: mainImage, 
                 isExclusive: document.getElementById('p-exclusive').checked 
             };
-            await fetch(`${API_URL}/products`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(product) });
-            showToast("Published! ✅"); 
-            resetForm();
-            refreshAll();
+            
+            try {
+                await fetch(`${API_URL}/products`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(product) });
+                showToast("Published! ✅"); 
+                resetForm();
+                refreshAll();
+            } catch(e) {
+                showToast("Error publishing product!");
+                console.error(e);
+            } finally {
+                if(btn) {
+                    btn.innerText = "Publish New Collection";
+                    btn.disabled = false;
+                }
+            }
         }
 
         function resetForm() {
@@ -643,7 +659,8 @@
 
         function loadInventory() {
             const body = document.getElementById('stock-table-body');
-            body.innerHTML = globalData.products.map(p => `
+            const sortedProducts = [...globalData.products].reverse();
+            body.innerHTML = sortedProducts.map(p => `
                 <tr class="hover:bg-gray-50 border-b text-xs font-bold uppercase">
                     <td class="px-6 py-4 flex items-center gap-3">
                         <img src="${p.image}" class="w-10 h-12 object-cover rounded">
@@ -838,6 +855,13 @@
                     console.error("No data received from server");
                     return;
                 }
+                
+                try {
+                    localStorage.setItem('fido_data_cache', JSON.stringify({ products: globalData.products, settings: globalData.settings }));
+                } catch (e) {
+                    console.warn("Cache save failed:", e.name);
+                }
+
                 loadInventory(); renderPincodes(); loadAdminOrders();
                 if(globalData.settings && globalData.settings.logo) { 
                     const logo = document.getElementById('nav-logo-img');
