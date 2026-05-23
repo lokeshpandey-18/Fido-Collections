@@ -13,6 +13,8 @@
     <link rel="preconnect" href="https://res.cloudinary.com">
     <link rel="dns-prefetch" href="https://fido-collections.onrender.com">
 
+    <link rel="preload" href="css/tailwind.css" as="style">
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" as="style">
     <link href="css/tailwind.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -488,7 +490,7 @@
         const wrapper = document.getElementById('image-wrapper');
         wrapper.innerHTML = images.map(img => `
             <div class="swiper-slide aspect-[3/4]">
-                <img src="${img}" loading="lazy" class="w-full h-full object-cover">
+                <img src="${getOptimizedImage(img)}" loading="lazy" class="w-full h-full object-cover">
             </div>
         `).join('');
         
@@ -588,8 +590,17 @@
         }
     }
 
+    
+    function getOptimizedImage(url, width=800) {
+        if (!url) return '';
+        if (url.includes('cloudinary.com') && !url.includes('upload/f_auto,q_auto')) {
+            return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`);
+        }
+        return url;
+    }
+
     function applySettings(s) {
-        if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(' + s.heroBanner + ')';
+        if (s.heroBanner) document.body.style.backgroundImage = 'linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(' + getOptimizedImage(s.heroBanner, 1600) + ')';
         if (s.logo) { const logoImg = document.getElementById('main-logo-img'); if(logoImg) { /* logoImg.src = s.logo; */ logoImg.classList.remove('hidden'); } }
     }
 
