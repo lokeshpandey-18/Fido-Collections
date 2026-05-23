@@ -366,6 +366,7 @@
         let globalProducts = [];
         let globalSettings = {};
         let cart = [];
+        let isFetchingProducts = true;
         let lastCartUpdate = 0; // Timestamp of last local change
 
         function getUserId() {
@@ -498,6 +499,7 @@
             else filtered.sort((a, b) => b.id - a.id);
 
             if (filtered.length === 0) {
+                if (isFetchingProducts && globalProducts.length === 0) return;
                 const msg = globalProducts.length === 0 ? 'No Products Found' : 'No Products Match Filters';
                 grid.innerHTML = `<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">${msg}</p>`;
                 document.getElementById('product-count').innerText = '0 Products';
@@ -601,7 +603,8 @@
                     globalProducts = data.products || [];
                     globalSettings = data.settings || {};
                     applySettings(globalSettings);
-                    renderShop();
+                isFetchingProducts = false;
+                renderShop();
                 } catch (e) { }
             }
 
@@ -632,10 +635,12 @@
                     localStorage.removeItem('fido_data_cache');
                 }
                 applySettings(globalSettings);
+                isFetchingProducts = false;
                 renderShop();
             } catch (err) { if (err.name === 'AbortError') return;
                 if (statusEl) statusEl.classList.add('hidden');
                 console.error("Fetch error", err);
+                isFetchingProducts = false;
                 if (!globalProducts.length) {
                     document.getElementById('shop-grid').innerHTML = `
                         <div class="col-span-full text-center py-20">

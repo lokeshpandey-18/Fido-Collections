@@ -346,6 +346,7 @@
         console.log("FIDO API Init:", API_URL);
         let cart = [];
         let lastCartUpdate = 0; // Timestamp of last local change
+        let isFetchingProducts = true;
 
         // Optimization: Image Helper
         function getOptimizedImage(url, width = 600) {
@@ -434,7 +435,8 @@
             }
 
             if (displayProducts.length === 0) {
-                grid.innerHTML = `<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">Loading Collection...</p>`;
+                if (isFetchingProducts) return;
+                grid.innerHTML = `<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">No Products Found</p>`;
                 return;
             }
 
@@ -670,10 +672,12 @@
                 if (data.settings && data.settings.heroBanner) {
                     document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${data.settings.heroBanner})`;
                 }
+                isFetchingProducts = false;
                 renderProducts();
             } catch (err) { if (err.name === 'AbortError') return;
                 if (statusEl) statusEl.classList.add('hidden');
                 console.error("Failed to load data", err);
+                isFetchingProducts = false;
                 if (!globalProducts.length) {
                     document.getElementById('product-grid').innerHTML = `
                         <div class="col-span-full text-center py-20">

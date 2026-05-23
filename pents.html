@@ -286,6 +286,7 @@
         let globalProducts = [];
         let globalSettings = {};
         let cart = [];
+        let isFetchingProducts = true;
 
         function getUserId() {
             let id = localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId');
@@ -344,6 +345,7 @@
             else filtered.sort((a, b) => b.id - a.id);
 
             if (filtered.length === 0) {
+                if (isFetchingProducts && globalProducts.length === 0) return;
                 grid.innerHTML = `
                     <div class="flex flex-col items-center justify-center py-20 text-center w-full col-span-full">
                         <h1 class="text-4xl md:text-7xl font-black uppercase tracking-tighter text-[#ff4d4d] blink mb-4">Opening soon!</h1>
@@ -453,7 +455,8 @@
                     globalProducts = data.products || [];
                     globalSettings = data.settings || {};
                     applySettings(globalSettings);
-                    renderShop();
+                isFetchingProducts = false;
+                renderShop();
                 } catch (e) { }
             }
 
@@ -481,8 +484,9 @@
                     localStorage.removeItem('fido_data_cache');
                 }
                 applySettings(globalSettings);
+                isFetchingProducts = false;
                 renderShop();
-            } catch (err) { if (err.name === 'AbortError') return; console.error(err); }
+            } catch (err) { if (err.name === 'AbortError') return; console.error(err); isFetchingProducts = false; renderShop(); }
         }
 
         document.addEventListener('DOMContentLoaded', init);
