@@ -442,7 +442,18 @@
 
             colorsContainer.innerHTML = productColors.map((c, i) => {
                 const colorName = typeof c === 'object' ? c.name : c;
-                const colorCode = typeof c === 'object' ? c.code : c;
+                let colorCode = typeof c === 'object' ? c.code : c;
+                
+                // Fallback for default black color picker
+                if (colorCode === '#000000' && colorName.toLowerCase().trim() !== 'black') {
+                    const cNameLower = colorName.toLowerCase().trim();
+                    const customColors = {
+                        'pista green': '#93c572', 'mustard': '#ffdb58', 'peach': '#ffe5b4', 'cream': '#fffdd0',
+                        'navy blue': '#000080', 'maroon': '#800000', 'olive': '#808000', 'teal': '#008080',
+                        'rust': '#b7410e', 'wine': '#722f37', 'magenta': '#ff00ff', 'cyan': '#00ffff'
+                    };
+                    colorCode = customColors[cNameLower] || cNameLower.split(' ').pop();
+                }
                 return `
                 <div onclick="selectColor('${colorName}', this, '${colorCode}')" 
                      class="color-option w-10 h-10 rounded-full border-2 border-transparent cursor-pointer flex items-center justify-center transition-all hover:scale-110 shadow-sm" 
