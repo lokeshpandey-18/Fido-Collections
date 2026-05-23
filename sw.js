@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fido-cache-v4'; // Incremented version to force refresh
+const CACHE_NAME = 'fido-cache-v5'; // Incremented version to force refresh
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
