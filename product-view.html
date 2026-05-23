@@ -384,7 +384,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(cart)
             });
-        } catch (err) {
+        } catch (err) { if (err.name === 'AbortError') return;
             console.error("Failed to save cart", err);
         }
     }
@@ -412,7 +412,7 @@
                     updateUI();
                 }
             }
-        } catch (err) {
+        } catch (err) { if (err.name === 'AbortError') return;
             console.error("Failed to load cart", err);
         }
     }
@@ -584,7 +584,7 @@
                 }
             }
             applySettings(freshSettings);
-        } catch (err) {
+        } catch (err) { if (err.name === 'AbortError') return;
             if (statusEl) statusEl.classList.add('hidden');
             if (statusEl) statusEl.classList.add('hidden');
             console.error("Failed to load fresh data", err);

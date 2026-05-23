@@ -309,7 +309,7 @@
                     localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
                     updateCartCount();
                 }
-            } catch (err) { }
+            } catch (err) { if (err.name === 'AbortError') return; }
         }
 
         function updateCartCount() {
@@ -482,7 +482,7 @@
                 }
                 applySettings(globalSettings);
                 renderShop();
-            } catch (err) { console.error(err); }
+            } catch (err) { if (err.name === 'AbortError') return; console.error(err); }
         }
 
         document.addEventListener('DOMContentLoaded', init);

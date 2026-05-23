@@ -372,7 +372,7 @@
             try {
                 const res = await fetch(`${API_URL}/carts/${getUserId()}`);
                 cart = await res.json() || [];
-            } catch (err) {
+            } catch (err) { if (err.name === 'AbortError') return;
                 console.error("Failed to load cart", err);
             }
             updateUI();
@@ -389,7 +389,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(cart)
                 });
-            } catch (err) {
+            } catch (err) { if (err.name === 'AbortError') return;
                 console.error("Failed to save cart to server", err);
             }
         }
@@ -417,7 +417,7 @@
                         updateUI();
                     }
                 }
-            } catch (err) {
+            } catch (err) { if (err.name === 'AbortError') return;
                 console.error("Failed to load cart from server", err);
             }
         }
@@ -671,7 +671,7 @@
                     document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${data.settings.heroBanner})`;
                 }
                 renderProducts();
-            } catch (err) {
+            } catch (err) { if (err.name === 'AbortError') return;
                 if (statusEl) statusEl.classList.add('hidden');
                 console.error("Failed to load data", err);
                 if (!globalProducts.length) {

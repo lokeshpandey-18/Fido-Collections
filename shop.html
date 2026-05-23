@@ -379,7 +379,7 @@
             localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
             lastCartUpdate = Date.now();
             try { await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cart) }); }
-            catch (err) { console.error("Save cart error", err); }
+            catch (err) { if (err.name === 'AbortError') return; console.error("Save cart error", err); }
         }
 
         async function fetchCart() {
@@ -405,7 +405,7 @@
                         updateUI();
                     }
                 }
-            } catch (err) { console.error("Fetch cart error", err); }
+            } catch (err) { if (err.name === 'AbortError') return; console.error("Fetch cart error", err); }
         }
 
         async function addToCart(id) {
@@ -633,7 +633,7 @@
                 }
                 applySettings(globalSettings);
                 renderShop();
-            } catch (err) {
+            } catch (err) { if (err.name === 'AbortError') return;
                 if (statusEl) statusEl.classList.add('hidden');
                 console.error("Fetch error", err);
                 if (!globalProducts.length) {
