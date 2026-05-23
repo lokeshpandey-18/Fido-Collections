@@ -937,56 +937,41 @@
 
     function handleSignOut() { localStorage.clear(); window.location.reload(); }
 
-    let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-        });
-        function installApp() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
-            } else {
-                alert("To install on iOS: Tap the 'Share' button at the bottom of Safari and select 'Add to Home Screen'.\n\nOn Android: Tap the menu (⋮) and select 'Install App' or 'Add to Home screen'.");
-            }
-        }
-
-        // APK Detection & UI Logic
-    function checkAppMode() {
-        const isInsideApp = navigator.userAgent.includes('FidoApp');
-        const apkContainer = document.getElementById('apk-download-container');
-        if (isInsideApp && apkContainer) {
-            apkContainer.style.display = 'none';
-            console.log("FIDO: Running inside APK - Download hidden");
-        }
-    }
-
     // Offline Logic
     window.addEventListener('online', () => {
         document.getElementById('offline-banner').classList.remove('visible');
-        showToast("Back Online! ⚡");
+        if(typeof showToast === 'function') showToast("Back Online! ⚡");
     });
     window.addEventListener('offline', () => {
         document.getElementById('offline-banner').classList.add('visible');
-        showToast("You are offline 📶");
+        if(typeof showToast === 'function') showToast("You are offline 📶");
     });
 
-    window.onload = async () => {
+    async function init() {
         checkAppMode();
         updateAuthUI();
 
-        // Track Visit
-        fetch(`${API_URL}/track-visit`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: localStorage.getItem('currentUserEmail') })
-        }).catch(e => console.error("Tracking error", e));
+        // Track Visit (Non-blocking)
+        if (navigator.sendBeacon) {
+            const data = JSON.stringify({ email: localStorage.getItem('currentUserEmail') });
+            navigator.sendBeacon(`${API_URL}/track-visit`, data);
+        } else {
+            fetch(`${API_URL}/track-visit`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: localStorage.getItem('currentUserEmail') }),
+                keepalive: true
+            }).catch(e => console.error("Tracking error", e));
+        }
 
         fetchCart();
         fetchLatestData();
-    };
+    }
 
-    // PWA Logic
+    document.addEventListener('DOMContentLoaded', init);
+
+    // PWA Service Worker
+
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Error', err));
