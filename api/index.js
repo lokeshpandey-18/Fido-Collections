@@ -358,7 +358,7 @@ app.get('/api/settings', async (req, res) => {
 // Visitor Tracking
 app.post('/api/track-visit', async (req, res) => {
     try {
-        const { email } = req.body;
+        const { email } = req.body || {};
         const data = await readData();
         if (!data.visitors) data.visitors = { total: 0, emails: [] };
         
@@ -372,11 +372,14 @@ app.post('/api/track-visit', async (req, res) => {
             } else {
                 data.visitors.emails.unshift({ email, lastVisit: new Date().toISOString(), count: 1 });
             }
-            // Keep only latest 1000 unique email records
             if (data.visitors.emails.length > 1000) data.visitors.emails.pop();
         }
         
-        await writeData(data);
+        // ONLY update memory cache, DO NOT upload 3.6MB to Supabase on every page load!
+        if (typeof serverCache !== 'undefined') {
+            serverCache = data;
+        }
+        
         res.json({ success: true });
     } catch (err) {
         res.status(500).json({ success: false });
