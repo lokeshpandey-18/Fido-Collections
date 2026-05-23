@@ -8,6 +8,7 @@
     <meta name="description"
         content="Browse our latest collection of premium ethnic wear, cotton kurtis, and exclusive fashion at Fido Collections. High-quality designs for every occasion.">
     <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/x-icon" href="assets/app_icon.png">
     <link rel="apple-touch-icon" href="assets/app_icon.png">
     <!-- Resource Hints -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -609,7 +610,7 @@
             const statusEl = document.getElementById('loading-status');
             try {
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
+                const timeoutId = setTimeout(() => controller.abort(), 25000); // 15s timeout
 
                 const [pRes, sRes] = await Promise.all([
                     fetch(`${API_URL}/products`, { signal: controller.signal }),

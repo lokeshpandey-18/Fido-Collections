@@ -10,6 +10,7 @@
     
     <meta name="google-site-verification" content="JMcNAYkM-_C8oEC2l30cckE6mQ5fOi35fLAz-gvhTdc" />
     <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/x-icon" href="assets/app_icon.png">
     <link rel="apple-touch-icon" href="assets/app_icon.png">
     
     <!-- Open Graph / Facebook -->
@@ -643,7 +644,7 @@
             const statusEl = document.getElementById('loading-status');
             try {
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
+                const timeoutId = setTimeout(() => controller.abort(), 25000); // 15s timeout
 
                 const res = await fetch(`${API_URL}/data`, { signal: controller.signal });
                 const data = await res.json();

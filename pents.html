@@ -461,7 +461,7 @@
             // 3. Background Refresh
             try {
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
+                const timeoutId = setTimeout(() => controller.abort(), 25000); // 15s timeout
 
                 const [pRes, sRes] = await Promise.all([
                     fetch(`${API_URL}/products`, { signal: controller.signal }),
