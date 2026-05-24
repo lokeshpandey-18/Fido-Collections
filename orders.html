@@ -246,7 +246,7 @@
                         <div class="space-y-4">
                             ${order.items.map(item => `
                                 <div class="flex items-center gap-4">
-                                    <img src="${item.image}" class="w-12 h-16 object-cover rounded-lg bg-gray-100">
+                                    <img src="${item.image || (function(){try{const c=localStorage.getItem('fido_data_cache');if(c){const p=JSON.parse(c).products||[];const pr=p.find(x=>x.id==item.id);if(pr)return pr.image;}}catch(e){}return 'assets/app_icon.png';})()}" class="w-12 h-16 object-cover rounded-lg bg-gray-100">
                                     <div>
                                         <h4 class="text-xs font-bold uppercase tracking-wider">${item.name}</h4>
                                         <div class="flex gap-2 items-center mt-1">

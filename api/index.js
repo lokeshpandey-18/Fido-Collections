@@ -71,7 +71,7 @@ async function readData() {
             .single();
 
         const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error("Supabase Timeout")), 5000)
+            setTimeout(() => reject(new Error("Supabase Timeout")), 30000)
         );
 
         const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);

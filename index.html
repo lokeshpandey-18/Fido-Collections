@@ -512,17 +512,21 @@
             if (cart.length === 0) {
                 container.innerHTML = `<p class="py-10 text-gray-400 italic text-center text-xs uppercase tracking-widest">Empty Cart</p>`;
             } else {
-                container.innerHTML = cart.map((item, index) => `
+                container.innerHTML = cart.map((item, index) => {
+                    const prod = globalProducts.find(p => p.id == item.id);
+                    const imgUrl = item.image || (prod ? prod.image : 'assets/app_icon.png');
+                    return `
                     <div class="flex justify-between items-center text-xs border-b border-gray-100 pb-4 text-left">
                         <div class="flex gap-3 items-center">
-                            <img src="${item.image}" class="w-10 h-12 object-cover rounded">
+                            <img src="${imgUrl}" class="w-10 h-12 object-cover rounded">
                             <div>
                                 <p class="font-bold uppercase tracking-wider text-black mb-0">${item.name}</p>
                                 <p class="text-gray-500 mt-1 uppercase mb-0 text-[10px]">Rs.${item.price} x ${item.qty}</p>
                             </div>
                         </div>
                         <button onclick="removeFromCart(${index})" class="text-red-500 font-bold uppercase text-[10px] bg-transparent border-0 cursor-pointer">Remove</button>
-                    </div>`).join('');
+                    </div>`;
+                }).join('');
             }
             const total = cart.reduce((sum, item) => sum + (item.price * (item.qty || 1)), 0);
             document.getElementById('cart-total').innerText = 'Rs. ' + total;
