@@ -637,6 +637,9 @@
                             document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${data.settings.heroBanner})`;
                         }
                     }
+                    if (globalProducts.length > 0) {
+                        isFetchingProducts = false;
+                    }
                     renderProducts();
                 } catch(e) { console.error("Cache parse error", e); }
             }
@@ -650,15 +653,20 @@
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 25000); // 15s timeout
 
-                const res = await fetch(`${API_URL}/data`, { signal: controller.signal });
-                const data = await res.json();
+                const [pRes, sRes] = await Promise.all([
+                    fetch(`${API_URL}/products`, { signal: controller.signal }),
+                    fetch(`${API_URL}/settings`, { signal: controller.signal })
+                ]);
                 
                 clearTimeout(timeoutId);
                 if (statusEl) statusEl.classList.add('hidden');
 
+                const productsData = await pRes.json();
+                const settingsData = await sRes.json();
+
                 const cacheData = { 
-                    products: data.products || [], 
-                    settings: data.settings || {} 
+                    products: productsData || [], 
+                    settings: settingsData || {} 
                 };
                 
                 try {
@@ -669,8 +677,8 @@
                 }
                 globalProducts = cacheData.products;
                 
-                if (data.settings && data.settings.heroBanner) {
-                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${data.settings.heroBanner})`;
+                if (cacheData.settings && cacheData.settings.heroBanner) {
+                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${cacheData.settings.heroBanner})`;
                 }
                 isFetchingProducts = false;
                 renderProducts();

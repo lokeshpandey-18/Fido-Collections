@@ -345,7 +345,7 @@
             else filtered.sort((a, b) => b.id - a.id);
 
             if (filtered.length === 0) {
-                if (isFetchingProducts && globalProducts.length === 0) return;
+                if (isFetchingProducts) return;
                 grid.innerHTML = `
                     <div class="flex flex-col items-center justify-center py-20 text-center w-full col-span-full">
                         <h1 class="text-4xl md:text-7xl font-black uppercase tracking-tighter text-[#ff4d4d] blink mb-4">Opening soon!</h1>
@@ -455,8 +455,10 @@
                     globalProducts = data.products || [];
                     globalSettings = data.settings || {};
                     applySettings(globalSettings);
-                isFetchingProducts = false;
-                renderShop();
+                    if (globalProducts.length > 0) {
+                        isFetchingProducts = false;
+                    }
+                    renderShop();
                 } catch (e) { }
             }
 

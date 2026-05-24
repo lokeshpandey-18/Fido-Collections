@@ -499,7 +499,7 @@
             else filtered.sort((a, b) => b.id - a.id);
 
             if (filtered.length === 0) {
-                if (isFetchingProducts && globalProducts.length === 0) return;
+                if (isFetchingProducts) return;
                 const msg = globalProducts.length === 0 ? 'No Products Found' : 'No Products Match Filters';
                 grid.innerHTML = `<p class="col-span-full text-center text-gray-400 py-20 uppercase tracking-widest text-xs italic">${msg}</p>`;
                 document.getElementById('product-count').innerText = '0 Products';
@@ -603,8 +603,10 @@
                     globalProducts = data.products || [];
                     globalSettings = data.settings || {};
                     applySettings(globalSettings);
-                isFetchingProducts = false;
-                renderShop();
+                    if (globalProducts.length > 0) {
+                        isFetchingProducts = false;
+                    }
+                    renderShop();
                 } catch (e) { }
             }
 
