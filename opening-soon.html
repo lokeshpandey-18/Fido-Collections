@@ -176,9 +176,7 @@
     </footer>
 
     <script>
-        const API_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-            ? 'http://localhost:5000/api' 
-            : '/api';
+        const API_URL = '/api';
 
         window.onload = async () => {
             // Try to load the background from cache or server

@@ -384,9 +384,7 @@
             3: { front: "", back: "" }, 
             4: { front: "", back: "" } 
         };
-        const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
-            ? 'http://localhost:5000/api' 
-            : '/api';
+        const API_URL = '/api';
         let globalData = { products: [], orders: [], pincodes: {}, settings: {}, visitors: { total: 0, emails: [] } };
 
         let confirmActionCallback = null;

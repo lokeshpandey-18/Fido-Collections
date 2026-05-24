@@ -193,9 +193,7 @@
         </div>
     </nav>
 <script>
-        const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === ''
-            ? 'http://localhost:5000/api'
-            : '/api';
+        const API_URL = '/api';
 
         async function loadOrderHistory() {
             const container = document.getElementById('history-content');
