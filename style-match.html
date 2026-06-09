@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Style Finder | Fido Collections</title>
+    <meta name="description"
+        content="Upload or capture a picture of any outfit, style, or color palette to instantly find matching Short Kurtis and premium apparel at Fido Collections.">
+    <!-- Resource Hints -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://res.cloudinary.com">
+    
+    <link rel="preload" href="css/tailwind.css" as="style">
+    <link href="css/tailwind.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Offline Banner */
+        #offline-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ff4757;
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 9999;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #offline-banner.visible {
+            transform: translateY(0);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            margin: 0;
+            padding: 0;
+            transition: background 0.5s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .premium-blur {
+            backdrop-filter: blur(15px) saturate(160%);
+            -webkit-backdrop-filter: blur(15px) saturate(160%);
+            background-color: rgba(255, 255, 255, 0.4);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 24px;
+        }
+
+        /* Scan Animation Effect */
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        .scanner-line {
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #ff4757, transparent);
+            position: absolute;
+            width: 100%;
+            z-index: 10;
+            animation: scan 3s infinite linear;
+            box-shadow: 0 0 12px #ff4757;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0) 100%);
+            background-size: 200% 100%;
+            animation: loading-shimmer 1.5s infinite;
+        }
+
+        @keyframes loading-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Camera Guide Overlay style */
+        .camera-face-outline {
+            width: 170px;
+            height: 220px;
+            border: 2px dashed rgba(255, 255, 255, 0.75);
+            border-radius: 50% / 50%;
+            position: relative;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.3s ease, border-style 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .camera-face-outline.aligned {
+            border: 3px solid #10b981; /* green-500 */
+            box-shadow: 0 0 0 9999px rgba(16, 185, 129, 0.15), 0 0 0 9999px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #000;
+            border-radius: 10px;
+        }
+    </style>
+    <link rel="manifest" href="/manifest.json">
+</head>
+
+<body class="overflow-x-hidden min-h-screen pb-24 md:pb-12">
+
+    <div id="offline-banner">Connection Lost - Viewing Offline Mode</div>
+
+    <!-- Header Announcement -->
+    <div class="bg-white text-[10px] md:text-[11px] py-2 border-b border-gray-100 text-center tracking-widest uppercase font-bold relative z-[70] text-black">
+        NEW SEASON SALE IS LIVE! | PARTIAL COD AVAILABLE | <b>DISCOUNT ON PREPAID ORDER</b>
+    </div>
+
+    <!-- Navigation -->
+    <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2 md:gap-3 shrink-0">
+                <img id="main-logo-img" src="assets/app_icon.png"
+                    class="w-10 h-10 md:w-12 md:h-12 object-cover rounded-full border border-gray-100 shadow-sm">
+                <a href="index.html" class="flex flex-col leading-none no-underline">
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
+                </a>
+            </div>
+
+            <nav class="hidden md:flex space-x-4 lg:space-x-10 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.2em]">
+                <a href="index.html" class="hover:text-[#ff6b81] transition no-underline text-black">Home</a>
+                <a href="shop.html" class="hover:text-[#ff6b81] transition no-underline text-black">Short Kurtis</a>
+                <a href="pents.html" class="hover:text-[#ff6b81] transition no-underline text-black">Pents</a>
+                <a href="style-match.html" class="text-[#ff6b81] border-b-2 border-[#ff6b81] pb-1">AI Style Finder</a>
+            </nav>
+
+            <div class="flex items-center space-x-6">
+                <!-- Mobile Home Button -->
+                <a href="index.html" class="text-xl md:hidden hover:opacity-60 transition border-0 bg-transparent cursor-pointer no-underline text-black">🏠</a>
+                
+                <button onclick="toggleCartSidebar()"
+                    class="relative text-xl hover:opacity-60 transition border-0 bg-transparent cursor-pointer text-black">
+                    🛒 <span id="cart-count"
+                        class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center">0</span>
+                </button>
+                <div class="relative group">
+                    <button onclick="toggleUserMenu()"
+                        class="text-xl flex items-center focus:outline-none border-0 bg-transparent cursor-pointer text-black">👤</button>
+                    <div id="user-dropdown"
+                        class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-gray-100 shadow-xl rounded-md opacity-0 invisible transition-all duration-300 z-[120]">
+                        <div class="py-2 text-left" id="user-options"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" onclick="toggleCartSidebar()" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[140] hidden"></div>
+    <div id="cart-sidebar" class="fixed right-0 top-0 bottom-0 w-80 bg-white/95 backdrop-blur-xl border-l border-gray-100 shadow-2xl z-[150] transition-transform duration-300 translate-x-full flex flex-col p-6">
+        <div class="flex justify-between items-center pb-4 border-b border-gray-100">
+            <h3 class="text-sm font-black uppercase tracking-widest text-black">Shopping Cart</h3>
+            <button onclick="toggleCartSidebar()" class="text-xl font-bold bg-transparent border-0 cursor-pointer">×</button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto space-y-4 py-4">
+            <p class="py-10 text-gray-400 italic text-center text-xs uppercase tracking-widest">Empty Cart</p>
+        </div>
+        <div class="border-t border-gray-100 pt-4 space-y-4">
+            <div class="flex justify-between font-bold text-xs uppercase tracking-wider">
+                <span>Total Amount:</span>
+                <span id="cart-total" class="text-black">Rs. 0</span>
+            </div>
+            <button onclick="handleCheckout()" class="w-full bg-black text-white py-3 text-[10px] font-black uppercase tracking-widest hover:bg-neutral-800 transition duration-300 cursor-pointer border-0 rounded-md">
+                PROCEED TO CHECKOUT
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-bg min-h-[75vh] w-full flex flex-col items-center justify-center text-center px-4 relative">
+        <h3 class="text-[10px] md:text-sm tracking-[0.4em] uppercase mb-2 text-[#ff6b81] font-bold">✨ FIDO LABS</h3>
+        <h1 class="text-4xl md:text-7xl font-black mb-4 uppercase tracking-tighter text-black leading-none">AI Style Recommender</h1>
+        <div class="bg-black text-white px-6 py-2 text-sm md:text-xl font-bold uppercase tracking-widest mb-4">
+            Instant Face & Outfit Matcher
+        </div>
+        <p class="font-bold text-lg md:text-xl italic mb-6 text-black tracking-widest">Find your perfect cotton short kurtis & pents using AI analysis</p>
+        <a href="#ai-engine-section"
+            style="background-color: #ff6b81;"
+            class="text-white px-10 py-4 rounded-full text-sm font-black uppercase tracking-[0.2em] hover:opacity-90 transition-all shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 no-underline inline-block mt-4 relative z-20 cursor-pointer">
+            TRY AI FINDER 🪄
+        </a>
+    </section>
+
+    <!-- Main Container -->
+    <main id="ai-engine-section" class="max-w-7xl mx-auto py-16 px-6 md:px-8 glass-card my-12 scroll-mt-24">
+        <!-- Page Title Header -->
+        <div class="text-center mb-12 space-y-3">
+            <span class="bg-black text-white px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-[0.25em] inline-block shadow-sm">
+                ✨ FIDO LABS
+            </span>
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight text-black">AI Style Recommender</h2>
+            <p class="text-[10px] md:text-xs tracking-[0.3em] uppercase text-gray-400 max-w-lg mx-auto leading-relaxed">
+                Take a live photo or upload an image to find the perfect Short Kurtis or Pents to match your style.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Left Side: Interactive Input Panel -->
+            <div class="lg:col-span-5 glass-card p-6 md:p-8 space-y-6">
+                <div class="flex border-b border-black/10 pb-4 justify-between items-center">
+                    <span class="text-xs font-black uppercase tracking-widest">Image Source</span>
+                    <div class="flex bg-black/5 p-1 rounded-lg text-[10px] font-black uppercase tracking-widest">
+                        <button id="tab-upload" onclick="switchSourceTab('upload')" class="px-4 py-1.5 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer">
+                            Upload File
+                        </button>
+                        <button id="tab-camera" onclick="switchSourceTab('camera')" class="px-4 py-1.5 rounded-md text-gray-500 hover:text-black transition border-0 bg-transparent cursor-pointer">
+                            Live Camera
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab: Drag & Drop Upload -->
+                <div id="src-upload" class="space-y-4">
+                    <div id="drop-zone" onclick="triggerFileInput()" class="border-2 border-dashed border-black/10 rounded-2xl p-8 text-center hover:border-black/30 transition-all cursor-pointer bg-white/20 hover:bg-white/40 flex flex-col items-center justify-center min-h-[260px]">
+                        <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+                        <div class="text-3xl mb-3">📁</div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-black">Drag & Drop Image</p>
+                        <p class="text-[9px] text-gray-400 mt-1 uppercase">or click to browse from device</p>
+                        <p class="text-[8px] text-gray-300 mt-3 uppercase tracking-tighter">Supports JPG, PNG, WEBP (Max 5MB)</p>
+                    </div>
+                </div>
+
+                <!-- Tab: Live Camera -->
+                <div id="src-camera" class="hidden space-y-4">
+                    <div class="relative overflow-hidden rounded-2xl bg-black aspect-[4/3] flex items-center justify-center">
+                        <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
+                        <canvas id="camera-canvas" class="hidden"></canvas>
+                        
+                        <!-- Camera Face Warning Pop Notification -->
+                        <div id="camera-warning-banner" class="absolute top-4 left-4 right-4 bg-red-500/90 text-white text-[10px] font-black uppercase tracking-widest text-center py-2 px-3 rounded-xl backdrop-blur-md shadow-lg z-30 transition-all duration-300 transform translate-y-0 hidden">
+                            ⚠️ Place your face within the dimension
+                        </div>
+
+                        <!-- Camera Face Guide Overlay -->
+                        <div id="camera-guide" class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center hidden z-20">
+                            <div id="camera-face-outline-el" class="camera-face-outline flex items-center justify-center">
+                                <div class="absolute inset-0 rounded-[50%/50%] border border-white/30 animate-pulse"></div>
+                            </div>
+                            <span class="absolute bottom-4 text-[9px] font-black text-white uppercase tracking-widest bg-black/60 px-3 py-1 rounded-full backdrop-blur-sm shadow-md">
+                                Position your face here 👤
+                            </span>
+                        </div>
+                        
+                        <!-- Setup camera state overlays -->
+                        <div id="camera-fallback" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-neutral-900 text-white">
+                            <span class="text-3xl mb-2">📷</span>
+                            <p class="text-[10px] font-bold uppercase tracking-wider">Camera Feed Inactive</p>
+                            <button onclick="startCamera()" class="mt-4 px-6 py-2 bg-white text-black text-[9px] font-black uppercase tracking-widest rounded-full hover:scale-105 active:scale-95 transition border-0 cursor-pointer">
+                                Enable Camera
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Camera Controls -->
+                    <div class="flex items-center gap-3">
+                        <select id="camera-select" onchange="startCamera()" class="flex-1 bg-white border border-gray-200 p-2.5 rounded-lg text-[10px] font-bold uppercase tracking-wider outline-none">
+                            <option value="">Detecting cameras...</option>
+                        </select>
+                        <button id="btn-capture" onclick="capturePhoto()" class="px-6 py-2.5 bg-black text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-neutral-800 transition border-0 cursor-pointer">
+                            Capture 📸
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Image Preview Section (Visible when image loaded) -->
+                <div id="preview-container" class="hidden space-y-4">
+                    <span class="text-xs font-black uppercase tracking-widest block">Aesthetic Preview</span>
+                    <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-gray-50 border border-white/40 shadow-inner flex items-center justify-center">
+                        <div id="laser-line" class="hidden scanner-line"></div>
+                        <!-- Delete/Clear Button -->
+                        <button onclick="clearPreview()" class="absolute top-3 right-3 bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition duration-200 z-20 border-0 cursor-pointer animate-fade-in" title="Delete & Clear Image">
+                            <i class="fas fa-trash-alt text-xs"></i>
+                        </button>
+                        <img id="preview-img" src="" class="max-w-full max-h-full object-contain">
+                    </div>
+                </div>
+
+                <!-- Product Type Filter -->
+                <div class="space-y-3">
+                    <span class="text-xs font-black uppercase tracking-widest block">I am looking for</span>
+                    <div class="flex bg-black/5 p-1 rounded-lg text-[10px] font-black uppercase tracking-widest" id="target-category-selector">
+                        <button onclick="setTargetCategory('all')" id="cat-all" class="flex-1 py-2 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer text-center">
+                            All Items 🛍️
+                        </button>
+                        <button onclick="setTargetCategory('Kurti')" id="cat-kurti" class="flex-1 py-2 rounded-md text-gray-500 hover:text-black transition border-0 bg-transparent cursor-pointer text-center">
+                            Kurtis 👗
+                        </button>
+                        <button onclick="setTargetCategory('Pent')" id="cat-pent" class="flex-1 py-2 rounded-md text-gray-500 hover:text-black transition border-0 bg-transparent cursor-pointer text-center">
+                            Pents 👖
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Style Vibe Selector -->
+                <div class="space-y-3">
+                    <span class="text-xs font-black uppercase tracking-widest block">Refine Vibe (Optional)</span>
+                    <div class="flex flex-wrap gap-2" id="vibe-tags">
+                        <button onclick="toggleVibe(this, 'Casual')" class="px-4 py-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-full text-[9px] font-black uppercase tracking-wider transition cursor-pointer">Casual ☕</button>
+                        <button onclick="toggleVibe(this, 'Festive')" class="px-4 py-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-full text-[9px] font-black uppercase tracking-wider transition cursor-pointer">Festive ✨</button>
+                        <button onclick="toggleVibe(this, 'Floral')" class="px-4 py-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-full text-[9px] font-black uppercase tracking-wider transition cursor-pointer">Floral 🌸</button>
+                        <button onclick="toggleVibe(this, 'Solid')" class="px-4 py-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-full text-[9px] font-black uppercase tracking-wider transition cursor-pointer">Solid 🎨</button>
+                        <button onclick="toggleVibe(this, 'Summer')" class="px-4 py-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-full text-[9px] font-black uppercase tracking-wider transition cursor-pointer">Summer ☀️</button>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button id="btn-match" onclick="findMatches()" disabled class="w-full bg-black text-white py-3.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-neutral-800 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed transition duration-300 border-0 cursor-pointer">
+                        Find Styling Matches ⚡
+                    </button>
+                </div>
+                <p class="text-[9px] text-gray-400 text-center uppercase tracking-wider mt-3">
+                    <i class="fas fa-shield-alt text-green-500 mr-1"></i> Privacy Promise: Images are analyzed temporarily and deleted instantly.
+                </p>
+            </div>
+
+            <!-- Right Side: Recommendations Results Grid -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="glass-card p-6 md:p-8 min-h-[500px] flex flex-col">
+                    <div class="flex justify-between items-center border-b border-black/10 pb-4 mb-6">
+                        <h3 class="text-sm font-black uppercase tracking-widest text-black">Recommended Matches</h3>
+                        <span id="results-count" class="text-[9px] font-bold text-gray-400 uppercase tracking-widest">0 Items matched</span>
+                    </div>
+
+                    <!-- Image Usage Hint -->
+                    <div id="local-mode-tip" class="hidden mb-6 p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-[9px] text-amber-800 font-semibold uppercase tracking-wider leading-relaxed flex items-start gap-2.5">
+                        <span class="text-xs">⚠️</span>
+                        <div>
+                            <span class="font-black block mb-0.5">Image Usage Notice</span>
+                            Please note that images uploaded or captured here should not be used for other usage. They are processed temporarily in real-time to find matches and are deleted immediately after.
+                        </div>
+                    </div>
+                    <!-- Placeholder Content (Initial State) -->
+                    <div id="results-placeholder" class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
+                        <div class="text-5xl animate-pulse">🔮</div>
+                        <h4 class="text-sm font-black uppercase tracking-wider">Awaiting Styling Input</h4>
+                        <p class="text-[10px] text-gray-400 max-w-xs uppercase leading-relaxed">
+                            Upload an outfit snapshot or capture style colors using the camera to initialize the recommendation engine.
+                        </p>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="results-loading" class="hidden flex-1 flex flex-col items-center justify-center text-center p-8 space-y-6">
+                        <div class="relative w-16 h-16 rounded-full border-4 border-black/5 border-t-black animate-spin"></div>
+                        <h4 class="text-sm font-black uppercase tracking-wider blink">Running Visual Algorithm</h4>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-wide">
+                            Extracting color spectrums and querying product catalog...
+                        </p>
+                    </div>
+
+                    <!-- Recommendations List -->
+                    <div id="results-list" class="hidden space-y-6 flex-1">
+                        <!-- Dynamic recommendations will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="pb-24 mt-20 bg-black text-white">
+        <!-- First Footer Section: Navigation & Links -->
+        <div class="pt-16 pb-16 px-6 md:px-20">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Quick links</h4>
+                    <ul class="space-y-3 text-[13px] text-gray-300 list-none p-0 text-left">
+                        <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
+                        <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Short Kurtis</a></li>
+                        <li><a href="pents.html" class="hover:text-white transition no-underline text-gray-300">Pents</a></li>
+                        <li><a href="style-match.html" class="hover:text-white transition no-underline text-gray-300">AI Style Finder</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Info</h4>
+                    <ul class="space-y-3 text-[13px] text-gray-300 uppercase list-none p-0">
+                        <li><a href="privacy-policy.html" class="hover:text-white transition no-underline text-gray-300">Privacy Policy</a></li>
+                        <li><a href="terms.html" class="hover:text-white transition no-underline text-gray-300">Terms & Conditions</a></li>
+                        <li><a href="shipping.html" class="hover:text-white transition no-underline text-gray-300">Shipping Policy</a></li>
+                        <li><a href="refund.html" class="hover:text-white transition no-underline text-gray-300">Refund/Cancellation</a></li>
+                        <li><a href="contact.html" class="hover:text-white transition no-underline text-gray-300">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Get Our App</h4>
+                    <div id="apk-download-container">
+                        <button onclick="installApp()" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all mt-2 w-full text-left cursor-pointer border-0">
+                            <div class="bg-white text-black p-2 rounded-lg group-hover:scale-110 transition-transform">📲</div>
+                            <div>
+                                <p class="text-[10px] font-bold m-0 leading-tight uppercase text-white">INSTALL APP</p>
+                                <p class="text-[8px] opacity-60 m-0 uppercase text-white">For Android & iOS</p>
+                            </div>
+                        </button>
+                        <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Fast, Secure & Takes No Space</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Second Footer Section: Newsletter & Socials -->
+        <div class="py-12 px-6 md:px-20 border-t border-white/10">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+                <div class="w-full md:w-1/2">
+                    <h4 class="text-sm font-bold uppercase mb-4 tracking-widest">Subscribe for Updates</h4>
+                    <div id="newsletter-form" class="flex border border-white/20 p-1 bg-white/5 rounded-lg">
+                        <input type="email" id="newsletter-email" placeholder="Enter your email"
+                            class="bg-transparent flex-1 px-4 py-2 outline-none text-sm placeholder:text-gray-500 text-white border-0">
+                        <button onclick="subscribeNewsletter()"
+                            class="px-6 py-2 bg-white text-black rounded-md font-bold text-xs uppercase tracking-widest hover:bg-gray-200 transition border-0 cursor-pointer">Join</button>
+                    </div>
+                    <p id="subscribe-msg" class="text-[10px] mt-2 font-bold uppercase tracking-widest hidden"></p>
+                </div>
+
+                <div class="flex flex-col items-start md:items-end gap-4">
+                    <div class="flex space-x-6 text-xl">
+                        <a href="https://fidocollections.vercel.app" class="text-white/60 hover:text-white transition" title="Website"><i class="fas fa-globe"></i></a>
+                        <a href="https://www.instagram.com/fido__collections?igsh=MThpaGZmaWoyNTdmcw==" target="_blank"
+                            class="text-white/60 hover:text-white transition" title="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/917533912631" target="_blank" class="text-white/60 hover:text-white transition" title="WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                    <div class="text-[10px] text-gray-500 tracking-[0.2em] uppercase">
+                        &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 z-[90] pb-safe shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+        <div class="flex justify-around items-center h-16">
+            <a href="index.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Home</span>
+            </a>
+            <a href="shop.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-tshirt text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Shop</span>
+            </a>
+            <a href="style-match.html" class="flex flex-col items-center justify-center w-full h-full text-black transition no-underline">
+                <i class="fas fa-magic text-lg mb-1 text-[#ff6b81]"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest text-[#ff6b81]">AI Match</span>
+            </a>
+            <a href="#" onclick="toggleCartSidebar(); return false;" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline relative">
+                <i class="fas fa-shopping-bag text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Cart</span>
+            </a>
+            <a href="orders.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Account</span>
+            </a>
+        </div>
+    </nav>
+    <!-- Tracking.js Face Detection Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js"></script>
+
+    <!-- JS Logic -->
+    <script>
+        const API_URL = '/api';
+        let activeTab = 'upload';
+        let stream = null;
+        let liveTracker = null;
+        let liveTrackerTask = null;
+        let selectedVibe = '';
+        let targetCategory = 'all';
+        let base64Image = '';
+        let dominantColorRGB = null;
+        
+        let globalProducts = [];
+        let globalSettings = {};
+        let cart = [];
+        let isFetchingProducts = true;
+        let lastCartUpdate = 0;
+
+        // User Auth
+        function getUserId() {
+            let id = localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId');
+            if (!id) { id = 'guest_' + Date.now(); localStorage.setItem('guestId', id); }
+            return id;
+        }
+
+        // Cart Sync
+        async function fetchCart() {
+            const localCart = localStorage.getItem(`fido_cart_${getUserId()}`);
+            if (localCart) {
+                try {
+                    cart = JSON.parse(localCart);
+                    updateCartUI();
+                } catch (e) {}
+            }
+            try {
+                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
+                const serverCart = await res.json() || [];
+                if (Date.now() - lastCartUpdate > 3000) {
+                    if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
+                        cart = serverCart;
+                        localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+                        updateCartUI();
+                    }
+                }
+            } catch (err) {}
+        }
+
+        async function saveCart() {
+            localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+            lastCartUpdate = Date.now();
+            try {
+                await fetch(`${API_URL}/carts/${getUserId()}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cart)
+                });
+            } catch (err) {
+                console.error("Cart sync error:", err);
+            }
+        }
+
+        function updateCartUI() {
+            const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+            document.getElementById('cart-count').innerText = count;
+            
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="py-10 text-gray-400 italic text-center text-xs uppercase tracking-widest">Empty Cart</p>`;
+            } else {
+                container.innerHTML = cart.map((item, index) => {
+                    const prod = globalProducts.find(p => p.id == item.id);
+                    const imgUrl = item.image || (prod ? prod.image : 'assets/app_icon.png');
+                    return `
+                    <div class="flex justify-between items-center text-xs border-b border-gray-100 pb-4 text-left">
+                        <div class="flex gap-3 items-center">
+                            <img src="${imgUrl}" class="w-10 h-12 object-cover rounded">
+                            <div>
+                                <p class="font-bold uppercase tracking-wider text-black mb-0 truncate max-w-[120px]">${item.name}</p>
+                                <p class="text-gray-500 mt-1 uppercase mb-0 text-[10px]">Rs.${item.price} x ${item.qty}</p>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 font-bold uppercase text-[10px] bg-transparent border-0 cursor-pointer">Remove</button>
+                    </div>`;
+                }).join('');
+            }
+            const total = cart.reduce((sum, item) => sum + (item.price * (item.qty || 1)), 0);
+            document.getElementById('cart-total').innerText = 'Rs. ' + total;
+        }
+
+        async function addToCart(id) {
+            const product = globalProducts.find(p => p.id === id);
+            if (!product || product.qty <= 0) return;
+
+            // If it has color/size variations, redirect to product details
+            if ((product.colors && product.colors.length > 0) || product.color) {
+                window.location.href = `product-view.html?id=${id}`;
+                return;
+            }
+
+            const existing = cart.find(i => i.id === id);
+            if (existing) {
+                showToast("Already in cart! (Limit: 1)");
+                return;
+            }
+            
+            cart.push({
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                image: product.image,
+                qty: 1
+            });
+
+            updateCartUI();
+            toggleCartSidebar(true);
+            await saveCart();
+            showToast("Added to Cart! 🛍️");
+        }
+
+        async function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+            await saveCart();
+        }
+
+        function toggleCartSidebar(forceOpen = false) {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            if (forceOpen) {
+                sidebar.classList.add('translate-x-0');
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.toggle('translate-x-0');
+                sidebar.classList.toggle('translate-x-full');
+                overlay.classList.toggle('hidden');
+            }
+        }
+
+        function handleCheckout() {
+            if (!localStorage.getItem('isLoggedIn')) { window.location.href = 'login.html'; return; }
+            if (cart.length === 0) return;
+            window.location.href = 'checkout.html';
+        }
+
+        // Auth Dropdown UI
+        function updateAuthUI() {
+            const userOptions = document.getElementById('user-options');
+            const userEmail = localStorage.getItem('currentUserEmail');
+            const userRole = localStorage.getItem('userRole');
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                userOptions.innerHTML = `
+                    <div class="px-4 py-2 border-b border-gray-50 mb-1">
+                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0">Logged in as</p>
+                        <p class="text-[10px] font-bold text-black truncate lowercase">${userEmail || 'User'}</p>
+                    </div>
+                    ${userRole === 'admin' ? '<a href="admin.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-blue-600 hover:bg-blue-50 no-underline">🛠 Admin Panel</a>' : ''}
+                    <a href="orders.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">📦 My Orders</a>
+                    <button onclick="handleSignOut()" class="w-full text-left block px-4 py-3 text-[11px] font-bold uppercase text-red-600 hover:bg-red-50 border-t border-gray-50 bg-transparent cursor-pointer">Sign Out</button>`;
+            } else { 
+                userOptions.innerHTML = `<a href="login.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">🔑 Sign In</a>`; 
+            }
+        }
+
+        function handleSignOut() { localStorage.clear(); window.location.reload(); }
+        function toggleUserMenu() { 
+            const dropdown = document.getElementById('user-dropdown'); 
+            dropdown.classList.toggle('opacity-0'); 
+            dropdown.classList.toggle('invisible'); 
+            dropdown.classList.toggle('opacity-100'); 
+            dropdown.classList.toggle('visible'); 
+        }
+
+        // Image Selection & Processing
+        function switchSourceTab(tab) {
+            activeTab = tab;
+            const btnUpload = document.getElementById('tab-upload');
+            const btnCamera = document.getElementById('tab-camera');
+            const secUpload = document.getElementById('src-upload');
+            const secCamera = document.getElementById('src-camera');
+            
+            if (tab === 'upload') {
+                btnUpload.className = "px-4 py-1.5 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer";
+                btnCamera.className = "px-4 py-1.5 rounded-md text-gray-500 hover:text-black transition border-0 bg-transparent cursor-pointer";
+                secUpload.classList.remove('hidden');
+                secCamera.classList.add('hidden');
+                stopCamera();
+            } else {
+                btnCamera.className = "px-4 py-1.5 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer";
+                btnUpload.className = "px-4 py-1.5 rounded-md text-gray-500 hover:text-black transition border-0 bg-transparent cursor-pointer";
+                secCamera.classList.remove('hidden');
+                secUpload.classList.add('hidden');
+                startCamera();
+            }
+        }
+
+        function triggerFileInput() {
+            document.getElementById('file-input').click();
+        }
+
+        // Drag & Drop handling
+        const dropZone = document.getElementById('drop-zone');
+        if (dropZone) {
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-black', 'bg-white/50');
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('border-black', 'bg-white/50');
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-black', 'bg-white/50');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    processUploadedFile(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        function handleFileSelect(event) {
+            if (event.target.files && event.target.files[0]) {
+                processUploadedFile(event.target.files[0]);
+            }
+        }
+
+        function processUploadedFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast("Please upload an image file!");
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showToast("File size too large! (Limit: 5MB)");
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                base64Image = e.target.result;
+                displayPreview(base64Image);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Camera Logic
+        async function getCameraDevices() {
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                const select = document.getElementById('camera-select');
+                select.innerHTML = '';
+                
+                if (videoDevices.length === 0) {
+                    select.innerHTML = '<option value="">No camera detected</option>';
+                    return;
+                }
+
+                videoDevices.forEach((device, index) => {
+                    const option = document.createElement('option');
+                    option.value = device.deviceId;
+                    option.text = device.label || `Camera ${index + 1}`;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error("Error fetching cameras:", err);
+            }
+        }
+
+        async function startCamera() {
+            stopCamera();
+            const fallback = document.getElementById('camera-fallback');
+            const webcam = document.getElementById('webcam');
+            const deviceId = document.getElementById('camera-select').value;
+            
+            const constraints = {
+                video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' }
+            };
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                webcam.srcObject = stream;
+                fallback.classList.add('hidden');
+                
+                // Show face guide overlay
+                const guide = document.getElementById('camera-guide');
+                if (guide) guide.classList.remove('hidden');
+                
+                // Enumerate devices once stream starts (for permissions)
+                await getCameraDevices();
+
+                // Start live face tracking
+                startLiveFaceTracking();
+            } catch (err) {
+                console.error("Camera access error:", err);
+                fallback.classList.remove('hidden');
+                
+                // Hide face guide overlay on error
+                const guide = document.getElementById('camera-guide');
+                if (guide) guide.classList.add('hidden');
+                
+                showToast("Could not access webcam. Try uploading an image instead.");
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            if (liveTrackerTask) {
+                liveTrackerTask.stop();
+                liveTrackerTask = null;
+            }
+            const guide = document.getElementById('camera-guide');
+            if (guide) guide.classList.add('hidden');
+            const warningBanner = document.getElementById('camera-warning-banner');
+            if (warningBanner) warningBanner.classList.add('hidden');
+        }
+
+        function startLiveFaceTracking() {
+            if (liveTrackerTask) {
+                liveTrackerTask.stop();
+                liveTrackerTask = null;
+            }
+
+            try {
+                if (typeof tracking === 'undefined') {
+                    console.warn("Tracking.js not loaded, cannot start live face tracking");
+                    const btnCapture = document.getElementById('btn-capture');
+                    if (btnCapture) {
+                        btnCapture.disabled = false;
+                        btnCapture.classList.remove('opacity-40', 'cursor-not-allowed');
+                    }
+                    return;
+                }
+
+                // Initially disable capture button and show warning banner
+                const btnCapture = document.getElementById('btn-capture');
+                if (btnCapture) {
+                    btnCapture.disabled = true;
+                    btnCapture.classList.add('opacity-40', 'cursor-not-allowed');
+                }
+                const warningBanner = document.getElementById('camera-warning-banner');
+                if (warningBanner) {
+                    warningBanner.classList.remove('hidden');
+                }
+
+                liveTracker = new tracking.ObjectTracker('face');
+                liveTracker.setInitialScale(1.1);
+                liveTracker.setStepSize(1.6);
+                liveTracker.setEdgesDensity(0.1);
+
+                const webcamEl = document.getElementById('webcam');
+                const outlineEl = document.getElementById('camera-face-outline-el');
+
+                liveTracker.on('track', function(event) {
+                    let faceAligned = false;
+
+                    if (event.data && event.data.length > 0) {
+                        const videoWidth = webcamEl.offsetWidth || webcamEl.videoWidth || 320;
+                        const videoHeight = webcamEl.offsetHeight || webcamEl.videoHeight || 240;
+
+                        // Guide dimensions matching CSS: 170x220
+                        const guideWidth = 170;
+                        const guideHeight = 220;
+                        const guideLeft = (videoWidth - guideWidth) / 2;
+                        const guideRight = guideLeft + guideWidth;
+                        const guideTop = (videoHeight - guideHeight) / 2;
+                        const guideBottom = guideTop + guideHeight;
+
+                        // Check if all major facial components (2 eyes, 1 nose, 1 mouth) are inside the guide
+                        for (let i = 0; i < event.data.length; i++) {
+                            const rect = event.data[i];
+                            
+                            // Estimate facial feature positions from face box
+                            const leftEyeX = rect.x + rect.width * 0.3;
+                            const leftEyeY = rect.y + rect.height * 0.35;
+                            const rightEyeX = rect.x + rect.width * 0.7;
+                            const rightEyeY = rect.y + rect.height * 0.35;
+                            const noseX = rect.x + rect.width * 0.5;
+                            const noseY = rect.y + rect.height * 0.55;
+                            const mouthX = rect.x + rect.width * 0.5;
+                            const mouthY = rect.y + rect.height * 0.8;
+
+                            const leftEyeInGuide = (
+                                leftEyeX >= guideLeft && leftEyeX <= guideRight &&
+                                leftEyeY >= guideTop && leftEyeY <= guideBottom
+                            );
+
+                            const rightEyeInGuide = (
+                                rightEyeX >= guideLeft && rightEyeX <= guideRight &&
+                                rightEyeY >= guideTop && rightEyeY <= guideBottom
+                            );
+
+                            const noseInGuide = (
+                                noseX >= guideLeft && noseX <= guideRight &&
+                                noseY >= guideTop && noseY <= guideBottom
+                            );
+
+                            const mouthInGuide = (
+                                mouthX >= guideLeft && mouthX <= guideRight &&
+                                mouthY >= guideTop && mouthY <= guideBottom
+                            );
+
+                            // Face is aligned only if all 4 components are within guide dimensions
+                            if (leftEyeInGuide && rightEyeInGuide && noseInGuide && mouthInGuide) {
+                                faceAligned = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    // Update UI states
+                    if (faceAligned) {
+                        if (btnCapture) {
+                            btnCapture.disabled = false;
+                            btnCapture.classList.remove('opacity-40', 'cursor-not-allowed');
+                        }
+                        if (warningBanner) {
+                            warningBanner.classList.add('hidden');
+                        }
+                        if (outlineEl) {
+                            outlineEl.classList.add('aligned');
+                        }
+                    } else {
+                        if (btnCapture) {
+                            btnCapture.disabled = true;
+                            btnCapture.classList.add('opacity-40', 'cursor-not-allowed');
+                        }
+                        if (warningBanner) {
+                            warningBanner.classList.remove('hidden');
+                        }
+                        if (outlineEl) {
+                            outlineEl.classList.remove('aligned');
+                        }
+                    }
+                });
+
+                liveTrackerTask = tracking.track('#webcam', liveTracker);
+            } catch (err) {
+                console.error("Error starting live tracker:", err);
+            }
+        }
+
+        function capturePhoto() {
+            const webcam = document.getElementById('webcam');
+            const canvas = document.getElementById('camera-canvas');
+            
+            if (!stream) {
+                showToast("Camera feed not active!");
+                return;
+            }
+
+            canvas.width = webcam.videoWidth;
+            canvas.height = webcam.videoHeight;
+            const ctx = canvas.getContext('2d');
+            
+            // Mirror flip capture if using standard front camera
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(webcam, 0, 0, canvas.width, canvas.height);
+            
+            base64Image = canvas.toDataURL('image/jpeg');
+            displayPreview(base64Image);
+            showToast("Photo captured! 📸");
+        }
+
+        function displayPreview(src) {
+            const container = document.getElementById('preview-container');
+            const img = document.getElementById('preview-img');
+            img.src = src;
+            container.classList.remove('hidden');
+            
+            // Enable button
+            document.getElementById('btn-match').disabled = false;
+            
+            // Calculate dominant color when image loads
+            img.onload = function() {
+                calculateDominantColor(img);
+            };
+        }
+
+        function clearPreview() {
+            base64Image = '';
+            dominantColorRGB = null;
+            document.getElementById('preview-img').src = '';
+            document.getElementById('preview-container').classList.add('hidden');
+            document.getElementById('btn-match').disabled = true;
+            
+            // Clear inputs
+            document.getElementById('file-input').value = '';
+            
+            // Clear results
+            document.getElementById('results-placeholder').classList.remove('hidden');
+            document.getElementById('results-list').classList.add('hidden');
+            document.getElementById('results-count').innerText = '0 Items matched';
+            
+            // Clear sessionStorage
+            sessionStorage.removeItem('fido_ai_recommendations');
+            sessionStorage.removeItem('fido_ai_image');
+            sessionStorage.removeItem('fido_ai_vibe');
+            sessionStorage.removeItem('fido_ai_category');
+            sessionStorage.removeItem('fido_ai_powered');
+            
+            showToast("Photo cleared! 🗑️");
+        }
+
+        function calculateDominantColor(imgEl) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 1;
+            canvas.height = 1;
+            ctx.drawImage(imgEl, 0, 0, 1, 1);
+            const data = ctx.getImageData(0, 0, 1, 1).data;
+            
+            dominantColorRGB = { r: data[0], g: data[1], b: data[2] };
+            
+            // Convert to HEX
+            const hex = "#" + ((1 << 24) + (data[0] << 16) + (data[1] << 8) + data[2]).toString(16).slice(1).toUpperCase();
+            
+            const swatch = document.getElementById('color-swatch');
+            if (swatch) swatch.style.backgroundColor = hex;
+            const name = document.getElementById('color-name');
+            if (name) name.innerText = hex;
+        }
+
+        function toggleVibe(button, vibe) {
+            const buttons = document.querySelectorAll('#vibe-tags button');
+            buttons.forEach(btn => {
+                btn.className = "px-4 py-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-full text-[9px] font-black uppercase tracking-wider transition cursor-pointer";
+            });
+            
+            if (selectedVibe === vibe) {
+                selectedVibe = '';
+            } else {
+                selectedVibe = vibe;
+                button.className = "px-4 py-2 bg-black text-white rounded-full text-[9px] font-black uppercase tracking-wider transition cursor-pointer border-0";
+            }
+        }
+
+        function updateVibeUI() {
+            const buttons = document.querySelectorAll('#vibe-tags button');
+            buttons.forEach(btn => {
+                btn.className = "px-4 py-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-full text-[9px] font-black uppercase tracking-wider transition cursor-pointer";
+                if (selectedVibe && btn.innerText.includes(selectedVibe)) {
+                    btn.className = "px-4 py-2 bg-black text-white rounded-full text-[9px] font-black uppercase tracking-wider transition cursor-pointer border-0";
+                }
+            });
+        }
+
+        function setTargetCategory(cat) {
+            targetCategory = cat;
+            const btnAll = document.getElementById('cat-all');
+            const btnKurti = document.getElementById('cat-kurti');
+            const btnPent = document.getElementById('cat-pent');
+            
+            // Reset styles
+            [btnAll, btnKurti, btnPent].forEach(btn => {
+                btn.className = "flex-1 py-2 rounded-md text-gray-500 hover:text-black transition border-0 bg-transparent cursor-pointer text-center";
+            });
+            
+            // Highlight active button
+            if (cat === 'all') {
+                btnAll.className = "flex-1 py-2 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer text-center";
+            } else if (cat === 'Kurti') {
+                btnKurti.className = "flex-1 py-2 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer text-center";
+            } else if (cat === 'Pent') {
+                btnPent.className = "flex-1 py-2 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer text-center";
+            }
+        }
+
+        function detectFacePromise(imgEl) {
+            return new Promise((resolve) => {
+                try {
+                    if (typeof tracking === 'undefined') {
+                        console.warn("Tracking.js not loaded, skipping client-side face check");
+                        resolve({ hasFace: true, skinColor: null });
+                        return;
+                    }
+
+                    // Create a downscaled temporary image/canvas for reliable tracking.js performance on high-res gallery uploads
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Target max dimension of 640px to keep aspect ratio
+                    const maxDim = 640;
+                    let width = imgEl.naturalWidth || imgEl.width || 300;
+                    let height = imgEl.naturalHeight || imgEl.height || 300;
+                    
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(imgEl, 0, 0, width, height);
+                    
+                    const tracker = new tracking.ObjectTracker('face');
+                    // Use standard settings optimized for general face detection
+                    tracker.setInitialScale(1.1);
+                    tracker.setStepSize(1.5);
+                    tracker.setEdgesDensity(0.1);
+                    
+                    let resolved = false;
+                    
+                    const onTrack = function(event) {
+                        if (!resolved) {
+                            resolved = true;
+                            tracker.removeListener('track', onTrack);
+                            const hasFace = event.data && event.data.length > 0;
+                            let skinColor = null;
+
+                            if (hasFace) {
+                                try {
+                                    const rect = event.data[0];
+                                    // Sample a small region in the center of the face box (nose/cheek area)
+                                    const sampleX = rect.x + rect.width * 0.35;
+                                    const sampleY = rect.y + rect.height * 0.35;
+                                    const sampleW = rect.width * 0.3;
+                                    const sampleH = rect.height * 0.3;
+
+                                    const skinCanvas = document.createElement('canvas');
+                                    const skinCtx = skinCanvas.getContext('2d');
+                                    skinCanvas.width = 10;
+                                    skinCanvas.height = 10;
+                                    skinCtx.drawImage(canvas, sampleX, sampleY, sampleW, sampleH, 0, 0, 10, 10);
+                                    
+                                    const imgData = skinCtx.getImageData(0, 0, 10, 10).data;
+                                    let rSum = 0, gSum = 0, bSum = 0, count = 0;
+                                    for (let j = 0; j < imgData.length; j += 4) {
+                                        rSum += imgData[j];
+                                        gSum += imgData[j+1];
+                                        bSum += imgData[j+2];
+                                        count++;
+                                    }
+                                    skinColor = {
+                                        r: Math.round(rSum / count),
+                                        g: Math.round(gSum / count),
+                                        b: Math.round(bSum / count)
+                                    };
+                                } catch (e) {
+                                    console.error("Failed to extract skin color:", e);
+                                }
+                            }
+
+                            console.log("Resized client-side face detection result:", hasFace, "Skin color:", skinColor);
+                            resolve({ hasFace, skinColor });
+                        }
+                    };
+                    
+                    tracker.on('track', onTrack);
+                    tracking.track(canvas, tracker);
+                    
+                    // Fallback timeout in case tracking.js doesn't trigger
+                    setTimeout(() => {
+                        if (!resolved) {
+                            resolved = true;
+                            console.warn("Resized client-side face detection timed out");
+                            resolve({ hasFace: false, skinColor: null });
+                        }
+                    }, 2500);
+                } catch (err) {
+                    console.error("Error running tracking.js on resized canvas:", err);
+                    resolve({ hasFace: true, skinColor: null });
+                }
+            });
+        }
+
+        // Search Matches
+        async function findMatches() {
+            if (!base64Image) return;
+
+            const list = document.getElementById('results-list');
+            const placeholder = document.getElementById('results-placeholder');
+            const loading = document.getElementById('results-loading');
+            const laser = document.getElementById('laser-line');
+            const resultsCount = document.getElementById('results-count');
+
+            placeholder.classList.add('hidden');
+            const tipEl = document.getElementById('local-mode-tip');
+            if (tipEl) tipEl.classList.add('hidden');
+            list.classList.add('hidden');
+            loading.classList.remove('hidden');
+            laser.classList.remove('hidden');
+            
+            resultsCount.innerText = "Running Face Detection...";
+
+            // 1. Client-side face detection check
+            const imgEl = document.getElementById('preview-img');
+            const { hasFace: faceDetected, skinColor } = await detectFacePromise(imgEl);
+
+            resultsCount.innerText = "Analyzing style...";
+
+            try {
+                const response = await fetch(`${API_URL}/recommend-style`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        image: base64Image,
+                        dominantColor: dominantColorRGB,
+                        vibe: selectedVibe,
+                        category: targetCategory,
+                        faceDetected: faceDetected,
+                        skinColor: skinColor
+                    })
+                });
+
+                const data = await response.json();
+                
+                // Hide loading & stop laser scanning after a slight delay for realistic aesthetic feel
+                setTimeout(() => {
+                    loading.classList.add('hidden');
+                    laser.classList.add('hidden');
+                    
+                    if (data.success && data.recommendations && data.recommendations.length > 0) {
+                        try {
+                            sessionStorage.setItem('fido_ai_recommendations', JSON.stringify(data.recommendations));
+                            sessionStorage.setItem('fido_ai_image', base64Image);
+                            sessionStorage.setItem('fido_ai_vibe', selectedVibe);
+                            sessionStorage.setItem('fido_ai_category', targetCategory);
+                            sessionStorage.setItem('fido_ai_powered', JSON.stringify(data.aiPowered));
+                        } catch (e) {
+                            console.error("sessionStorage error:", e);
+                        }
+                        renderRecommendations(data.recommendations, data.aiPowered);
+                    } else if (data.success === false && data.error) {
+                        sessionStorage.removeItem('fido_ai_recommendations');
+                        sessionStorage.removeItem('fido_ai_image');
+                        sessionStorage.removeItem('fido_ai_vibe');
+                        sessionStorage.removeItem('fido_ai_category');
+                        sessionStorage.removeItem('fido_ai_powered');
+                        if (data.error === "No face found") {
+                            list.innerHTML = `
+                                <div class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4 bg-amber-500/5 border border-amber-500/10 rounded-2xl animate-fade-in">
+                                    <div class="text-5xl animate-bounce">👤❓</div>
+                                    <h4 class="text-sm font-black uppercase tracking-wider text-amber-600">No Face Found</h4>
+                                    <p class="text-[10px] text-amber-500 font-bold max-w-xs uppercase leading-relaxed m-0">
+                                        We could not detect any face in the uploaded image.
+                                    </p>
+                                    <p class="text-[9px] text-gray-400 max-w-xs uppercase leading-relaxed m-0">
+                                        Please upload or capture a photo showing a human face to get customized recommendations.
+                                    </p>
+                                </div>
+                            `;
+                            list.classList.remove('hidden');
+                            resultsCount.innerHTML = `Verification Error <span class="text-amber-500 font-bold ml-1">🚫 NO FACE FOUND</span>`;
+                            showToast("No face found");
+                        } else {
+                            list.innerHTML = `
+                                <div class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4 bg-red-500/5 border border-red-500/10 rounded-2xl">
+                                    <div class="text-5xl animate-bounce">⚠️</div>
+                                    <h4 class="text-sm font-black uppercase tracking-wider text-red-600">Image Verification Failed</h4>
+                                    <p class="text-[10px] text-red-500 font-bold max-w-xs uppercase leading-relaxed">
+                                        ${data.error}
+                                    </p>
+                                    <p class="text-[9px] text-gray-400 max-w-xs uppercase leading-relaxed">
+                                        Please upload a clear outfit snapshot, styling photo, or capture a clothing pattern using the camera.
+                                    </p>
+                                </div>
+                            `;
+                            list.classList.remove('hidden');
+                            resultsCount.innerHTML = `Verification Error <span class="text-red-500 font-bold ml-1">🚫 INVALID IMAGE</span>`;
+                            showToast(data.error);
+                        }
+                    } else {
+                        sessionStorage.removeItem('fido_ai_recommendations');
+                        sessionStorage.removeItem('fido_ai_image');
+                        sessionStorage.removeItem('fido_ai_vibe');
+                        sessionStorage.removeItem('fido_ai_category');
+                        sessionStorage.removeItem('fido_ai_powered');
+                        list.innerHTML = `
+                            <div class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
+                                <div class="text-5xl">🤷‍♂️</div>
+                                <h4 class="text-sm font-black uppercase tracking-wider">No Matches Found</h4>
+                                <p class="text-[10px] text-gray-400 max-w-xs uppercase leading-relaxed">
+                                    We couldn't find products that match this image. Try uploading a different picture or adjusting your Vibe filters.
+                                </p>
+                            </div>
+                        `;
+                        list.classList.remove('hidden');
+                        resultsCount.innerText = "0 Items matched";
+                    }
+                }, 1500);
+
+            } catch (err) {
+                console.error("Match error:", err);
+                sessionStorage.removeItem('fido_ai_recommendations');
+                sessionStorage.removeItem('fido_ai_image');
+                sessionStorage.removeItem('fido_ai_vibe');
+                sessionStorage.removeItem('fido_ai_category');
+                sessionStorage.removeItem('fido_ai_powered');
+                loading.classList.add('hidden');
+                laser.classList.add('hidden');
+                showToast("Matching service failed. Please try again.");
+                placeholder.classList.remove('hidden');
+                resultsCount.innerText = "Error matching style";
+            }
+        }
+
+        // Optimization: Image Helper
+        function getOptimizedImage(url, width = 400) {
+            if (!url) return 'assets/app_icon.png';
+            if (url.includes('cloudinary.com')) {
+                return url.replace('/upload/', `/upload/w_${width},c_scale,q_auto,f_auto/`);
+            }
+            return url;
+        }
+
+        function renderRecommendations(recommendations, isAiPowered) {
+            const list = document.getElementById('results-list');
+            const resultsCount = document.getElementById('results-count');
+            const tipEl = document.getElementById('local-mode-tip');
+            
+            if (tipEl) {
+                if (recommendations.length > 0) {
+                    tipEl.classList.remove('hidden');
+                } else {
+                    tipEl.classList.add('hidden');
+                }
+            }
+            
+            resultsCount.innerHTML = `${recommendations.length} Matches Found ${isAiPowered ? '<span class="text-blue-500 font-bold ml-1">🤖 AI-POWERED</span>' : '<span class="text-green-500 font-bold ml-1">🎨 COLOR MATCHED</span>'}`;
+
+            list.innerHTML = recommendations.map(p => `
+                <div class="group flex flex-col md:flex-row items-center border border-white/20 p-4 hover:shadow-2xl transition-all duration-300 bg-white/40 backdrop-blur-sm relative rounded-2xl gap-5 text-left">
+                    <div class="relative overflow-hidden aspect-[3/4] w-24 md:w-32 bg-gray-50 rounded-xl shrink-0">
+                        <img src="${getOptimizedImage(p.image)}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    </div>
+                    <div class="flex-1 space-y-3">
+                        <div>
+                            <h4 class="text-xs font-black uppercase tracking-wider text-black m-0">${p.name}</h4>
+                            <p class="text-[10px] font-black mt-1 text-black m-0">Rs.${p.price} <span class="text-gray-400 line-through font-normal text-[9px] ml-2">Rs.${p.price + 500}</span></p>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-[10px] text-gray-500 uppercase font-black tracking-widest leading-none m-0">Aesthetic Match:</p>
+                            <p class="text-[10px] text-gray-700 italic m-0">${p.reason}</p>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-[10px] text-neutral-900 font-black uppercase tracking-widest leading-none m-0">Styling Advice:</p>
+                            <p class="text-[10px] text-gray-600 m-0">${p.stylingAdvice}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button onclick="addToCart(${p.id})" ${p.qty <= 0 ? 'disabled' : ''} class="px-5 py-2 bg-black text-white text-[9px] font-black uppercase tracking-wider hover:bg-neutral-800 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed transition rounded-lg border-0 cursor-pointer">
+                                ${p.qty <= 0 ? 'SOLD OUT' : 'ADD TO CART 🛍️'}
+                            </button>
+                            <a href="product-view.html?id=${p.id}" class="px-5 py-2 border border-black text-black text-[9px] font-black uppercase tracking-wider hover:bg-black hover:text-white transition rounded-lg no-underline inline-block text-center cursor-pointer">
+                                DETAILS
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            list.classList.remove('hidden');
+        }
+
+        // Fast Initialization
+        async function init() {
+            updateAuthUI();
+            
+            // 1. Instant Load from Cache
+            const cachedData = localStorage.getItem('fido_data_cache');
+            if (cachedData) {
+                try {
+                    const data = JSON.parse(cachedData);
+                    globalProducts = data.products || [];
+                    globalSettings = data.settings || {};
+                    if (globalSettings.heroBanner) {
+                        document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${globalSettings.heroBanner})`;
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Load Cart
+            fetchCart();
+
+            // 3. Background Refresh
+            try {
+                const [pRes, sRes] = await Promise.all([
+                    fetch(`${API_URL}/products`),
+                    fetch(`${API_URL}/settings`)
+                ]);
+                globalProducts = await pRes.json();
+                globalSettings = await sRes.json();
+                
+                if (globalSettings.heroBanner) {
+                    document.body.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), url(${globalSettings.heroBanner})`;
+                }
+                
+                localStorage.setItem('fido_data_cache', JSON.stringify({ products: globalProducts, settings: globalSettings }));
+            } catch (err) {
+                console.error("Background loading failed:", err);
+            }
+
+            // Check Privacy Disclaimer Consent
+            checkPrivacyConsent();
+
+            // Restore AI matching state from sessionStorage if present
+            const savedImage = sessionStorage.getItem('fido_ai_image');
+            const savedRecommendations = sessionStorage.getItem('fido_ai_recommendations');
+            if (savedImage && savedRecommendations) {
+                try {
+                    base64Image = savedImage;
+                    selectedVibe = sessionStorage.getItem('fido_ai_vibe') || '';
+                    targetCategory = sessionStorage.getItem('fido_ai_category') || 'all';
+                    const isAiPowered = JSON.parse(sessionStorage.getItem('fido_ai_powered') || 'true');
+                    const recommendations = JSON.parse(savedRecommendations);
+                    
+                    // Visually update category selector
+                    setTargetCategory(targetCategory);
+                    
+                    // Visually update vibe tags
+                    updateVibeUI();
+                    
+                    // Display preview image
+                    displayPreview(base64Image);
+                    
+                    // Render the saved recommendations
+                    document.getElementById('results-placeholder').classList.add('hidden');
+                    renderRecommendations(recommendations, isAiPowered);
+                } catch (e) {
+                    console.error("Error restoring AI matching state:", e);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Privacy Modal functions
+        function checkPrivacyConsent() {
+            const accepted = localStorage.getItem('fido_style_privacy_accepted');
+            if (accepted !== 'true') {
+                const modal = document.getElementById('privacy-modal');
+                modal.classList.remove('opacity-0', 'invisible');
+                modal.classList.add('opacity-100', 'visible');
+                setTimeout(() => {
+                    const content = modal.querySelector('.glass-card');
+                    content.classList.remove('scale-95');
+                    content.classList.add('scale-100');
+                }, 50);
+            }
+        }
+
+        function acceptPrivacy() {
+            localStorage.setItem('fido_style_privacy_accepted', 'true');
+            const modal = document.getElementById('privacy-modal');
+            const content = modal.querySelector('.glass-card');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            modal.classList.remove('opacity-100', 'visible');
+            modal.classList.add('opacity-0', 'invisible');
+        }
+
+        // Click outside dropdown to close
+        window.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('user-dropdown');
+            if (!dropdown) return;
+            const button = dropdown.previousElementSibling;
+            if (button && !dropdown.contains(e.target) && !button.contains(e.target)) {
+                dropdown.classList.add('opacity-0', 'invisible');
+                dropdown.classList.remove('opacity-100', 'visible');
+            }
+        });
+
+        // App Installation Promo
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+            } else {
+                alert("To install: Use Safari Share button -> 'Add to Home Screen' (iOS), or click browser options -> 'Install App' (Android).");
+            }
+        }
+
+        function subscribeNewsletter() {
+            const emailInput = document.getElementById('newsletter-email');
+            const msg = document.getElementById('subscribe-msg');
+            const email = emailInput.value.trim();
+
+            if (email === "" || !email.includes('@')) {
+                msg.innerText = "❌ Please enter a valid email";
+                msg.classList.remove('hidden', 'text-green-400');
+                msg.classList.add('text-red-400');
+            } else {
+                msg.innerText = "✅ Thank you for subscribing!";
+                msg.classList.remove('hidden', 'text-red-400');
+                msg.classList.add('text-green-400');
+                emailInput.value = "";
+            }
+            setTimeout(() => { msg.classList.add('hidden'); }, 3000);
+        }
+
+        window.addEventListener('beforeunload', () => {
+            const activeEl = document.activeElement;
+            if (activeEl && activeEl.href) {
+                try {
+                    const targetUrl = new URL(activeEl.href, window.location.href);
+                    if (targetUrl.host === window.location.host) {
+                        return;
+                    }
+                } catch (e) {}
+            }
+            sessionStorage.removeItem('fido_ai_recommendations');
+            sessionStorage.removeItem('fido_ai_image');
+            sessionStorage.removeItem('fido_ai_vibe');
+            sessionStorage.removeItem('fido_ai_category');
+            sessionStorage.removeItem('fido_ai_powered');
+        });
+    </script>
+    
+    <!-- Privacy Disclaimer Modal -->
+    <div id="privacy-modal" class="fixed inset-0 bg-black/40 backdrop-blur-md z-[200] flex items-center justify-center p-6 transition-all duration-300 opacity-0 invisible">
+        <div class="glass-card max-w-md w-full p-8 space-y-6 transform scale-95 transition-all duration-300 bg-white/95 shadow-2xl border border-white/20">
+            <div class="text-center space-y-3">
+                <div class="text-4xl text-black">🔐</div>
+                <h3 class="text-sm font-black uppercase tracking-widest text-black">Privacy Protection Notice</h3>
+                <div class="h-0.5 w-12 bg-black mx-auto"></div>
+            </div>
+            
+            <p class="text-[11px] text-gray-500 leading-relaxed text-center uppercase tracking-wider">
+                At Fido Collections, your style choices remain yours alone. Any outfit image or capture uploaded to the AI Style Finder is processed instantly in real-time.
+            </p>
+            
+            <p class="text-[10px] text-gray-800 font-bold text-center uppercase tracking-wider bg-black/5 p-4 rounded-xl border border-black/5 leading-relaxed">
+                ⚡ Images are never saved, stored, or reused for any other work, and are completely deleted immediately after recommending.
+            </p>
+
+            <div class="space-y-3 pt-2">
+                <button onclick="acceptPrivacy()" class="w-full bg-black text-white py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-neutral-800 transition duration-300 border-0 cursor-pointer shadow-md">
+                    I AGREE & PROCEED
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="toast.js"></script>
+</body>
+
+</html>

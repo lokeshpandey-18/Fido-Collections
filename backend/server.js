@@ -362,20 +362,26 @@ app.post('/api/track-visit', async (req, res) => {
         if (!data.visitors) data.visitors = { total: 0, emails: [] };
         
         data.visitors.total++;
+        let isNewVisitor = false;
         
         if (email && email.includes('@')) {
-            const existing = data.visitors.emails.find(v => v.email === email);
+            const trimmedEmail = email.trim().toLowerCase();
+            const existing = data.visitors.emails.find(v => v.email === trimmedEmail);
             if (existing) {
                 existing.lastVisit = new Date().toISOString();
                 existing.count = (existing.count || 1) + 1;
             } else {
-                data.visitors.emails.unshift({ email, lastVisit: new Date().toISOString(), count: 1 });
+                data.visitors.emails.unshift({ email: trimmedEmail, lastVisit: new Date().toISOString(), count: 1 });
+                isNewVisitor = true;
             }
             if (data.visitors.emails.length > 1000) data.visitors.emails.pop();
         }
         
-        // ONLY update memory cache, DO NOT upload 3.6MB to Supabase on every page load!
-        if (typeof serverCache !== 'undefined') {
+        // Save to Database only if a new email was registered/logged in to save bandwidth/speed,
+        // or if we just want to update memory cache for returning sessions
+        if (isNewVisitor) {
+            await writeData(data);
+        } else if (typeof serverCache !== 'undefined') {
             serverCache = data;
         }
         
@@ -408,6 +414,312 @@ app.post('/api/carts/:userId', async (req, res) => {
     data.carts[req.params.userId] = req.body || [];
     await writeData(data);
     res.json({ message: "Cart updated", cart: data.carts[req.params.userId] });
+});
+
+// =========================
+// AI STYLE RECOMMENDATION ENDPOINT
+// =========================
+app.post('/api/recommend-style', async (req, res) => {
+    try {
+        const { image, dominantColor, vibe, category, faceDetected, skinColor } = req.body;
+        
+        const data = await readData();
+        let catalogProducts = data.products || [];
+        
+        // Filter catalog based on target category if specified
+        if (category && category !== 'all') {
+            if (category === 'Kurti') {
+                catalogProducts = catalogProducts.filter(p => !p.category || p.category === 'Short Kurtis');
+            } else if (category === 'Pent') {
+                catalogProducts = catalogProducts.filter(p => p.category === 'Pent');
+            }
+        }
+        
+        if (catalogProducts.length === 0) {
+            return res.json({ success: true, aiPowered: false, recommendations: [] });
+        }
+        
+        // Check if Gemini API Key is available
+        const geminiApiKey = process.env.GEMINI_API_KEY;
+        
+        if (geminiApiKey) {
+            console.log("Using Gemini API for Visual Matching...");
+            // Clean up base64 prefix if present
+            let base64Data = image;
+            let mimeType = 'image/jpeg';
+            
+            if (image && image.includes(';base64,')) {
+                const parts = image.split(';base64,');
+                mimeType = parts[0].split(':')[1];
+                base64Data = parts[1];
+            }
+            
+            // Format catalog products for prompt to save tokens and avoid noise
+            const catalogSummary = catalogProducts.map(p => ({
+                id: p.id,
+                name: p.name,
+                price: p.price,
+                colors: p.colors || (p.color ? [p.color] : []),
+                description: (p.description || '').substring(0, 150) + '...'
+            }));
+            
+            const prompt = `You are a style advisor for Fido Collections, a premium fashion ethnic wear brand specializing in Kurtis and ethnic pants.
+CRITICAL Face Detection Rule: First, check if there is a human face visible in the uploaded image.
+If a human face is NOT detected in the image, you MUST return a JSON object with this exact error message: { "error": "No face found" }
+
+If a human face IS detected:
+1. Analyze the skin tone of the person in the image (e.g. Warm, Cool, Neutral, Dusky, Fair, Medium).
+2. Recommend up to 3 products ONLY from the catalog below that best complement and suit their skin tone, the selected category specification ("${category || 'all'}"), and the selected vibe style ("${vibe || 'any'}"):
+Catalog:
+${JSON.stringify(catalogSummary)}
+
+For each recommended product, return:
+- Match percentage (integer between 50 and 100, adjusting it higher if the color suits their skin tone perfectly).
+- A short explanation of why it suits their skin tone and style (1-2 sentences).
+- Styling advice (e.g., what pants, accessories, or footwear to wear it with).
+
+Respond with a JSON array in the following format:
+[
+  {
+    "id": 123456789,
+    "matchPercentage": 95,
+    "reason": "This mustard kurti beautifully complements your warm skin tone and fits the casual vibe perfectly.",
+    "stylingAdvice": "Pair this kurti with white pants and block heels."
+  }
+]
+Do not include any markdown formatting (like \`\`\`json) in your output. Return ONLY the raw JSON array (or the error JSON object if not fashion-related or if no face is found).`;
+
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${geminiApiKey}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    contents: [
+                        {
+                            parts: [
+                                { text: prompt },
+                                {
+                                    inlineData: {
+                                        mimeType: mimeType,
+                                        data: base64Data
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    generationConfig: {
+                        responseMimeType: "application/json"
+                    }
+                })
+            });
+            
+            const resData = await response.json();
+            
+            if (response.ok && resData.candidates && resData.candidates[0]?.content?.parts[0]?.text) {
+                let text = resData.candidates[0].content.parts[0].text;
+                // Parse recommendations
+                try {
+                    const parsed = JSON.parse(text);
+                    if (parsed && typeof parsed === 'object' && parsed.error) {
+                        return res.json({
+                            success: false,
+                            error: parsed.error,
+                            aiPowered: true
+                        });
+                    }
+                    
+                    const recommendations = Array.isArray(parsed) ? parsed : [];
+                    // Match with full product details
+                    const fullRecommendations = recommendations.map(rec => {
+                        const product = catalogProducts.find(p => p.id == rec.id);
+                        if (product) {
+                            return {
+                                ...product,
+                                matchPercentage: rec.matchPercentage,
+                                reason: rec.reason,
+                                stylingAdvice: rec.stylingAdvice
+                            };
+                        }
+                        return null;
+                    }).filter(Boolean);
+                    
+                    return res.json({
+                        success: true,
+                        aiPowered: true,
+                        recommendations: fullRecommendations
+                    });
+                } catch (parseErr) {
+                    console.error("Gemini Response Parse Error:", parseErr, "Raw Text:", text);
+                }
+            } else {
+                console.error("Gemini API Request Failed:", resData);
+            }
+        }
+        
+        // Fallback or Native Matcher (if Gemini is not configured, or if it failed)
+        console.log("Using Local Color-Matching Algorithm...");
+        
+        // If local mode is used and client did not detect a face, fail fast
+        if (faceDetected === false) {
+            return res.json({
+                success: false,
+                error: "No face found",
+                aiPowered: false
+            });
+        }
+        
+        // Helper to convert color to RGB
+        const colorToRgb = (color) => {
+            if (!color) return null;
+            let hex = '#ffffff';
+            
+            const colorName = typeof color === 'object' ? color.name : color;
+            let colorCode = typeof color === 'object' ? color.code : color;
+            
+            if (colorCode && colorCode.startsWith('#')) {
+                hex = colorCode;
+            } else if (colorName) {
+                const name = colorName.toLowerCase().trim();
+                const customColors = {
+                    'pista green': '#93c572', 'mustard': '#ffdb58', 'peach': '#ffe5b4', 'cream': '#fffdd0',
+                    'navy blue': '#000080', 'maroon': '#800000', 'olive': '#808000', 'teal': '#008080',
+                    'rust': '#b7410e', 'wine': '#722f37', 'magenta': '#ff00ff', 'cyan': '#00ffff',
+                    'black': '#000000', 'white': '#ffffff', 'red': '#ff0000', 'green': '#008000',
+                    'blue': '#0000ff', 'yellow': '#ffff00', 'pink': '#ffc0cb', 'grey': '#808080', 'gray': '#808080'
+                };
+                hex = customColors[name] || '#ffffff';
+            }
+            
+            try {
+                const r = parseInt(hex.slice(1, 3), 16);
+                const g = parseInt(hex.slice(3, 5), 16);
+                const b = parseInt(hex.slice(5, 7), 16);
+                return { r, g, b };
+            } catch (e) {
+                return { r: 255, g: 255, b: 255 };
+            }
+        };
+        
+        // Determine skin tone category from skinColor RGB if available
+        let skinToneName = "Neutral";
+        let suitableColors = [];
+        
+        if (skinColor && typeof skinColor === 'object') {
+            const { r, g, b } = skinColor;
+            const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+            
+            if (brightness < 120) {
+                skinToneName = "Dusky / Deep";
+                suitableColors = ['mustard', 'maroon', 'wine', 'navy blue', 'rust', 'pista green', 'peach', 'cream', 'olive'];
+            } else if (brightness < 190) {
+                skinToneName = "Medium / Olive";
+                suitableColors = ['mustard', 'peach', 'pista green', 'olive', 'maroon', 'cream', 'rust', 'teal', 'navy blue'];
+            } else {
+                skinToneName = "Fair / Light";
+                suitableColors = ['navy blue', 'pink', 'mint green', 'teal', 'wine', 'magenta', 'cyan', 'grey', 'maroon', 'black'];
+            }
+        }
+        
+        const targetColor = dominantColor || { r: 128, g: 128, b: 128 }; // Default grey
+        
+        // Score each product based on color similarity and skin tone suitability
+        const scoredProducts = catalogProducts.map(p => {
+            const productColors = p.colors || (p.color ? [p.color] : []);
+            if (productColors.length === 0) {
+                return { product: p, distance: 1000, skinScoreBonus: 0 };
+            }
+            
+            // Find minimum distance to any of the product's colors
+            let minDistance = Infinity;
+            let bestMatchingColorName = '';
+            
+            productColors.forEach(c => {
+                const rgb = colorToRgb(c);
+                if (rgb) {
+                    const dist = Math.sqrt(
+                        Math.pow(rgb.r - targetColor.r, 2) +
+                        Math.pow(rgb.g - targetColor.g, 2) +
+                        Math.pow(rgb.b - targetColor.b, 2)
+                    );
+                    if (dist < minDistance) {
+                        minDistance = dist;
+                        bestMatchingColorName = typeof c === 'object' ? c.name : c;
+                    }
+                }
+            });
+            
+            // Calculate skin tone suitability bonus
+            let skinScoreBonus = 0;
+            if (suitableColors.length > 0 && bestMatchingColorName) {
+                const colorLower = bestMatchingColorName.toLowerCase();
+                const isSuitable = suitableColors.some(sc => colorLower.includes(sc));
+                if (isSuitable) {
+                    skinScoreBonus = 20;
+                }
+            }
+            
+            return { product: p, distance: minDistance, colorName: bestMatchingColorName, skinScoreBonus };
+        });
+        
+        // Sort by distance with skin score bonus priority
+        scoredProducts.sort((a, b) => {
+            const scoreA = a.distance - a.skinScoreBonus * 5;
+            const scoreB = b.distance - b.skinScoreBonus * 5;
+            return scoreA - scoreB;
+        });
+        
+        // Take top 3 recommendations
+        const recommendations = scoredProducts.slice(0, 3).map((item, index) => {
+            const maxDist = 441.67;
+            let matchPercentage = Math.round(100 - (item.distance / maxDist) * 100);
+            if (item.skinScoreBonus > 0) {
+                matchPercentage += 5;
+            }
+            matchPercentage = Math.max(55, Math.min(98, matchPercentage)); // Clamp values
+            
+            // Adjust score based on vibe / keywords if applicable
+            if (vibe) {
+                const vibeLower = vibe.toLowerCase();
+                const nameDesc = (item.product.name + ' ' + (item.product.description || '')).toLowerCase();
+                if (nameDesc.includes(vibeLower)) {
+                    matchPercentage = Math.min(99, matchPercentage + 10);
+                }
+            }
+            
+            // Generate friendly advice with skin tone styling connection
+            let reason = `This item's color palette harmonizes perfectly with the tone of your uploaded image.`;
+            if (item.skinScoreBonus > 0) {
+                reason = `Highly recommended because this color beautifully complements your ${skinToneName} skin tone.`;
+            } else if (item.colorName) {
+                reason = `The ${item.colorName.toLowerCase()} tones in this item match the dominant colors detected in your image.`;
+            }
+            
+            let stylingAdvice = "Pair this kurti with a contrasting lower (like off-white pants) and silver oxidised jewelry for a premium chic style.";
+            if (item.product.name.toLowerCase().includes('pent') || item.product.category === 'Pent') {
+                stylingAdvice = "Match these trousers with a short kurti or a printed top and flat sandals for a classic styling.";
+            } else if (item.product.name.toLowerCase().includes('floral')) {
+                stylingAdvice = "Style this floral print with simple white leggings and light earrings to let the prints stand out.";
+            }
+            
+            return {
+                ...item.product,
+                matchPercentage,
+                reason,
+                stylingAdvice
+            };
+        });
+        
+        res.json({
+            success: true,
+            aiPowered: false,
+            recommendations
+        });
+        
+    } catch (error) {
+        console.error("Style Recommendation Error:", error);
+        res.status(500).json({ success: false, message: error.message });
+    }
 });
 
 // =========================
