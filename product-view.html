@@ -117,21 +117,29 @@
                 </a>
             </div>
 
-            <nav class="hidden md:flex space-x-4 lg:space-x-10 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.2em]">
+            <nav id="desktop-nav" class="hidden md:flex space-x-4 lg:space-x-10 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.2em] items-center shrink-0">
                 <a href="index.html" class="hover:text-gray-600 transition no-underline text-black">Home</a>
                 <a href="shop.html" class="hover:text-gray-600 transition no-underline text-black">Short Kurtis</a>
                 <a href="pents.html" class="hover:text-gray-600 transition no-underline text-black">Pents</a>
+                <a href="admin.html" id="nav-admin" class="hover:text-blue-600 text-blue-500 font-bold transition no-underline hidden">🛠 Admin Panel</a>
             </nav>
-            <div class="flex items-center space-x-6">
-                <!-- Mobile Home Button -->
-                <a href="index.html" class="text-xl md:hidden hover:opacity-60 transition border-0 bg-transparent cursor-pointer no-underline text-black">🏠</a>
-                
-                <button onclick="toggleCart()" class="relative text-xl bg-transparent border-0 cursor-pointer text-black">
-                    🛒 <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center">0</span>
-                </button>
+            <div class="flex items-center gap-4 md:gap-6 shrink-0">
+                <!-- Wishlist Quick Icon -->
+                <a href="wishlist.html" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="far fa-heart text-lg"></i>
+                    <span id="wishlist-count" class="absolute -top-2 -right-2 bg-[#ff6b81] text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+                <!-- Cart Quick Icon -->
+                <a href="#" onclick="toggleCart(); return false;" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="fas fa-shopping-bag text-lg"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+                <!-- User Profile Dropdown -->
                 <div class="relative group">
-                    <button class="text-xl flex items-center focus:outline-none bg-transparent border-0 cursor-pointer text-black">👤</button>
-                    <div class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-gray-100 shadow-xl rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[120]">
+                    <button class="hover:text-[#ff6b81] transition text-black bg-transparent border-0 cursor-pointer p-0 flex items-center focus:outline-none">
+                        <i class="far fa-user text-lg"></i>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-gray-150 shadow-xl rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[120]">
                         <div class="py-2 text-left" id="user-options"></div>
                     </div>
                 </div>
@@ -143,16 +151,24 @@
         <div class="flex flex-col md:flex-row gap-8 lg:gap-12 p-6 md:p-10">
             
             <!-- Image Slider Section -->
-            <div class="md:w-[55%] flex justify-center relative">
-                <div id="stock-tag-container"></div>
-                <div class="swiper mySwiper border border-white/40 rounded-2xl overflow-hidden bg-white/20 shadow-inner max-w-[450px] w-full">
-                    <div class="swiper-wrapper" id="image-wrapper">
-                        <!-- Skeleton Loader for Image -->
-                        <div class="swiper-slide aspect-[3/4] skeleton"></div>
+            <div class="md:w-[55%] flex flex-col items-start relative">
+                <!-- Back Button -->
+                <a href="javascript:history.back()" class="flex items-center gap-2 mb-4 text-[10px] font-black uppercase tracking-widest text-black hover:text-[#ff6b81] transition no-underline group cursor-pointer">
+                    <i class="fas fa-arrow-left transition-transform group-hover:-translate-x-1"></i>
+                    <span>Back</span>
+                </a>
+                
+                <div class="relative w-full flex justify-center">
+                    <div id="stock-tag-container"></div>
+                    <div class="swiper mySwiper border border-white/40 rounded-2xl overflow-hidden bg-white/20 shadow-inner max-w-[450px] w-full">
+                        <div class="swiper-wrapper" id="image-wrapper">
+                            <!-- Skeleton Loader for Image -->
+                            <div class="swiper-slide aspect-[3/4] skeleton"></div>
+                        </div>
+                        <div class="swiper-button-next !scale-50"></div>
+                        <div class="swiper-button-prev !scale-50"></div>
+                        <div class="swiper-pagination"></div>
                     </div>
-                    <div class="swiper-button-next !scale-50"></div>
-                    <div class="swiper-button-prev !scale-50"></div>
-                    <div class="swiper-pagination"></div>
                 </div>
             </div>
 
@@ -198,9 +214,12 @@
                         </div>
                     </div>
 
-                    <div class="pt-4">
-                        <button id="add-to-cart-btn" class="w-full bg-black text-white py-5 font-bold uppercase tracking-[0.3em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl rounded-full border-0 cursor-pointer">
+                    <div class="pt-4 flex gap-4 items-center">
+                        <button id="add-to-cart-btn" class="flex-grow bg-black text-white py-5 font-bold uppercase tracking-[0.3em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl rounded-full border-0 cursor-pointer">
                             Add to Cart
+                        </button>
+                        <button id="wishlist-btn" onclick="toggleWishlist()" class="w-14 h-14 bg-white border border-gray-200 shadow-md rounded-full flex items-center justify-center transition cursor-pointer text-[#ff6b81] hover:scale-105 active:scale-95 shrink-0">
+                            <i class="far fa-heart text-lg"></i>
                         </button>
                     </div>
                     
@@ -473,19 +492,21 @@
             document.getElementById('qty-value').innerText = currentQty;
         }
 
+        updateWishlistButtonUI();
+
         const tagContainer = document.getElementById('stock-tag-container');
         const addBtn = document.getElementById('add-to-cart-btn');
 
         tagContainer.innerHTML = '';
         addBtn.disabled = false;
         addBtn.innerText = "Add to Cart";
-        addBtn.className = "w-full bg-black text-white py-5 font-bold uppercase tracking-[0.3em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl rounded-full border-0 cursor-pointer";
+        addBtn.className = "flex-grow bg-black text-white py-5 font-bold uppercase tracking-[0.3em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl rounded-full border-0 cursor-pointer";
 
         if (p.qty <= 0) {
             tagContainer.innerHTML = `<div class="stock-tag tag-sold">SOLD OUT</div>`;
             addBtn.innerText = "OUT OF STOCK";
             addBtn.disabled = true;
-            addBtn.className = "w-full bg-gray-300 text-gray-500 py-5 font-bold uppercase tracking-[0.3em] text-[11px] rounded-full cursor-not-allowed border-0";
+            addBtn.className = "flex-grow bg-gray-300 text-gray-500 py-5 font-bold uppercase tracking-[0.3em] text-[11px] rounded-full cursor-not-allowed border-0";
         } else if (p.qty <= 2) {
             tagContainer.innerHTML = `<div class="stock-tag tag-low">ONLY ${p.qty} LEFT!</div>`;
         }
@@ -673,8 +694,9 @@
             initSwiper(defaultImgs);
         }
 
-        // Limit quantity to 1 for colors as requested (Except for Pents)
-        if (currentProduct.category !== 'Pent') {
+        // Limit quantity to 1 for colors as requested (Except for Pents and products with <= 1 color)
+        const productColors = currentProduct.colors || (currentProduct.color ? [currentProduct.color] : []);
+        if (currentProduct.category !== 'Pent' && productColors.length > 1) {
             currentQty = 1;
             document.getElementById('qty-value').innerText = currentQty;
         }
@@ -708,9 +730,9 @@
     function changeQty(val) {
         if(!currentProduct) return;
         
-        // User requested: "only one quantity is available in every color" (Except for Pents)
+        // User requested: "only one quantity is available in every color" (Except for Pents and products with <= 1 color)
         const productColors = currentProduct.colors || (currentProduct.color ? [currentProduct.color] : []);
-        if (productColors.length > 0 && currentProduct.category !== 'Pent') {
+        if (productColors.length > 1 && currentProduct.category !== 'Pent') {
             showToast("Only 1 piece available per color!", 1000);
             return;
         }
@@ -943,7 +965,15 @@
     }
 
     function updateAuthUI() {
+        const userRole = localStorage.getItem('userRole');
+        const navAdmin = document.getElementById('nav-admin');
+        if (navAdmin) {
+            if (userRole === 'admin') navAdmin.classList.remove('hidden');
+            else navAdmin.classList.add('hidden');
+        }
+
         const userOptions = document.getElementById('user-options');
+        if (!userOptions) return;
         const userEmail = localStorage.getItem('currentUserEmail');
         if (localStorage.getItem('isLoggedIn') === 'true') {
             userOptions.innerHTML = `
@@ -951,6 +981,7 @@
                     <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0">Logged in as</p>
                     <p class="text-[10px] font-bold text-black truncate lowercase">${userEmail || 'User'}</p>
                 </div>
+                ${userRole === 'admin' ? '<a href="admin.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-blue-600 hover:bg-blue-50 no-underline">🛠 Admin Panel</a>' : ''}
                 <a href="orders.html" class="block px-4 py-3 text-[11px] font-bold uppercase text-gray-700 hover:bg-gray-50 no-underline">📦 My Orders</a>
                 <button onclick="handleSignOut()" class="w-full text-left block px-4 py-3 text-[11px] font-bold uppercase text-red-600 hover:bg-red-50 border-t border-gray-50 bg-transparent cursor-pointer">Sign Out</button>`;
         } else {
@@ -958,7 +989,51 @@
         }
     }
 
-    function handleSignOut() { localStorage.clear(); window.location.reload(); }
+    function handleSignOut() { localStorage.clear(); sessionStorage.clear(); window.location.reload(); }
+
+    // Wishlist Logic
+    function getWishlistUserId() {
+        return localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId') || 'guest';
+    }
+    function getWishlist() {
+        try {
+            return JSON.parse(localStorage.getItem(`fido_wishlist_${getWishlistUserId()}`)) || [];
+        } catch (e) {
+            return [];
+        }
+    }
+    function isInWishlist(id) {
+        return getWishlist().some(item => item.id == id);
+    }
+    function toggleWishlist() {
+        if (!currentProduct) return;
+        const userId = getWishlistUserId();
+        let wishlist = getWishlist();
+        const index = wishlist.findIndex(item => item.id == currentProduct.id);
+        
+        if (index > -1) {
+            wishlist.splice(index, 1);
+            showToast("Removed from Wishlist!");
+        } else {
+            wishlist.push(currentProduct);
+            showToast("Added to Wishlist! ❤️");
+        }
+        
+        localStorage.setItem(`fido_wishlist_${userId}`, JSON.stringify(wishlist));
+        updateWishlistBadge();
+        updateWishlistButtonUI();
+    }
+    function updateWishlistBadge() {
+        const badge = document.getElementById('wishlist-count');
+        if (badge) badge.innerText = getWishlist().length;
+    }
+    function updateWishlistButtonUI() {
+        const btn = document.getElementById('wishlist-btn');
+        if (btn && currentProduct) {
+            const isWish = isInWishlist(currentProduct.id);
+            btn.innerHTML = `<i class="${isWish ? 'fas fa-heart text-red-500' : 'far fa-heart text-gray-400'} text-lg"></i>`;
+        }
+    }
 
     // Offline Logic
     window.addEventListener('online', () => {
@@ -974,21 +1049,25 @@
         checkAppMode();
         updateAuthUI();
 
-        // Track Visit (Non-blocking)
-        if (navigator.sendBeacon) {
+        // Track Visit (Non-blocking, once per session)
+        if (!sessionStorage.getItem('fido_visited_session')) {
+            sessionStorage.setItem('fido_visited_session', 'true');
             const data = JSON.stringify({ email: localStorage.getItem('currentUserEmail') });
-            navigator.sendBeacon(`${API_URL}/track-visit`, data);
-        } else {
-            fetch(`${API_URL}/track-visit`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: localStorage.getItem('currentUserEmail') }),
-                keepalive: true
-            }).catch(e => console.error("Tracking error", e));
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(`${API_URL}/track-visit`, data);
+            } else {
+                fetch(`${API_URL}/track-visit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: data,
+                    keepalive: true
+                }).catch(e => console.error("Tracking error", e));
+            }
         }
 
         fetchCart();
         fetchLatestData();
+        updateWishlistBadge();
     }
 
     document.addEventListener('DOMContentLoaded', init);
@@ -1005,19 +1084,23 @@
     <!-- Mobile Bottom Navigation Bar -->
     <nav class="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 z-[90] pb-safe shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
         <div class="flex justify-around items-center h-16">
-            <a href="index.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline active-nav-home">
+            <a href="index.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
                 <i class="fas fa-home text-lg mb-1"></i>
                 <span class="text-[8px] font-black uppercase tracking-widest">Home</span>
             </a>
-            <a href="shop.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline text-black">
+            <a href="shop.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
                 <i class="fas fa-tshirt text-lg mb-1"></i>
                 <span class="text-[8px] font-black uppercase tracking-widest">Shop</span>
             </a>
-            <a href="#" onclick="if(typeof toggleCart === 'function') toggleCart(); return false;" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline relative active-nav-cart">
-                <i class="fas fa-shopping-bag text-lg mb-1"></i>
-                <span class="text-[8px] font-black uppercase tracking-widest">Cart</span>
+            <a href="style-match.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-magic text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">AI Match</span>
             </a>
-            <a href="orders.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline active-nav-profile">
+            <a href="orders.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline relative">
+                <i class="fas fa-clipboard-list text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Orders</span>
+            </a>
+            <a href="account.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
                 <i class="fas fa-user text-lg mb-1"></i>
                 <span class="text-[8px] font-black uppercase tracking-widest">Account</span>
             </a>

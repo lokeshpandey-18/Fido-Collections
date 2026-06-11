@@ -24,8 +24,20 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
     </style>
     <link rel="manifest" href="manifest.json">
+    <!-- Load toast.js early so fetch interceptor is available before any API calls -->
+    <script src="toast.js"></script>
 </head>
 <body class="overflow-x-hidden">
+<script>
+    // Admin access guard - verify token before rendering page
+    (function() {
+        const role = localStorage.getItem('userRole');
+        const token = localStorage.getItem('authToken');
+        if (role !== 'admin' || !token) {
+            window.location.replace('login.html');
+        }
+    })();
+</script>
 
     <header class="bg-black text-white py-4 px-4 md:px-8 flex flex-col md:flex-row justify-between items-center sticky top-0 z-50 gap-4">
         <div class="flex items-center gap-3">
@@ -71,9 +83,9 @@
                 <div class="md:col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-gray-100 flex flex-col min-h-[160px] max-h-[300px]">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-sm font-black uppercase tracking-widest flex items-center">
-                            <i class="fas fa-users mr-3 text-blue-500"></i> Recent Visitors (Gmail)
+                            <i class="fas fa-users mr-3 text-blue-500"></i> Recently Logged In (Last 1 Week)
                         </h3>
-                        <span id="unique-visitors-count" class="text-[10px] font-bold text-gray-400 uppercase">0 Unique</span>
+                        <span id="unique-visitors-count" class="text-[10px] font-bold text-gray-400 uppercase">0 Logged In</span>
                     </div>
                     <div id="visitor-list" class="flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
                         <p class="text-[10px] text-gray-400 uppercase italic py-4">Loading visitor data...</p>
@@ -838,8 +850,13 @@
 
         async function deleteProduct(id) {
             showConfirmModal("Delete Product?", "Are you sure you want to permanently delete this product?", async () => {
+                // Optimistic UI Update
+                globalData.products = globalData.products.filter(p => p.id !== id);
+                loadInventory();
+                
+                // Background server sync
                 await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' }); 
-                refreshAll();
+                // We do NOT call refreshAll() here because it would cause a flicker and we already updated the UI.
             });
         }
 
@@ -967,13 +984,18 @@
                 if(globalData.visitors) {
                     document.getElementById('total-visits-display').innerText = globalData.visitors.total || 0;
                     const emails = globalData.visitors.emails || [];
-                    document.getElementById('unique-visitors-count').innerText = `${emails.length} Unique`;
+                    
+                    // Filter to last 1 week (7 days)
+                    const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+                    const recentEmails = emails.filter(v => new Date(v.lastVisit).getTime() > oneWeekAgo);
+                    
+                    document.getElementById('unique-visitors-count').innerText = `${recentEmails.length} Logged In`;
                     
                     const list = document.getElementById('visitor-list');
-                    if(emails.length === 0) {
-                        list.innerHTML = '<p class="text-[10px] text-gray-400 uppercase italic py-4">No Gmail visitors tracked yet.</p>';
+                    if(recentEmails.length === 0) {
+                        list.innerHTML = '<p class="text-[10px] text-gray-400 uppercase italic py-4">No Gmails logged in during the last 1 week.</p>';
                     } else {
-                        list.innerHTML = emails.map(v => `
+                        list.innerHTML = recentEmails.map(v => `
                             <div class="flex justify-between items-center bg-gray-50/50 p-3 rounded-xl border border-gray-100/50">
                                 <div class="flex items-center gap-3">
                                     <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-[10px] font-bold">
@@ -1062,6 +1084,5 @@
         function handleSignOut() { localStorage.clear(); window.location.href = "index.html"; }
         window.onload = refreshAll;
     </script>
-    <script src="toast.js"></script>
 </body>
 </html>

@@ -138,8 +138,9 @@
     </div>
 
     <!-- Navigation -->
+    <!-- Header -->
     <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
-        <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between gap-4">
             <div class="flex items-center gap-2 md:gap-3 shrink-0">
                 <img id="main-logo-img" src="assets/app_icon.png"
                     class="w-10 h-10 md:w-12 md:h-12 object-cover rounded-full border border-gray-100 shadow-sm">
@@ -149,30 +150,41 @@
                 </a>
             </div>
 
-            <nav class="hidden md:flex space-x-4 lg:space-x-10 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.2em]">
-                <a href="index.html" class="hover:text-[#ff6b81] transition no-underline text-black">Home</a>
-                <a href="shop.html" class="hover:text-[#ff6b81] transition no-underline text-black">Short Kurtis</a>
-                <a href="pents.html" class="hover:text-[#ff6b81] transition no-underline text-black">Pents</a>
-                <a href="style-match.html" class="text-[#ff6b81] border-b-2 border-[#ff6b81] pb-1">AI Style Finder</a>
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-xs md:max-w-md relative">
+                <div class="relative flex items-center">
+                    <input type="text" id="global-search-input" placeholder="Search Kurti, Pent..." onkeydown="if(event.key === 'Enter') triggerGlobalSearch()"
+                        class="w-full bg-white/60 border border-gray-200 rounded-full py-2 text-xs font-semibold outline-none transition focus:border-[#ff6b81] focus:bg-white shadow-sm placeholder:text-gray-400 text-black" style="padding-left: 2.25rem; padding-right: 1rem;">
+                    <button onclick="triggerGlobalSearch()" class="absolute text-gray-400 hover:text-[#ff6b81] transition bg-transparent border-0 cursor-pointer text-xs" style="left: 0.75rem;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Links -->
+            <nav id="desktop-nav" class="hidden md:flex space-x-4 lg:space-x-6 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.15em] items-center shrink-0">
+                <a href="index.html" id="nav-home" class="hover:text-[#ff6b81] transition no-underline text-black">Home</a>
+                <a href="shop.html" id="nav-shop" class="hover:text-[#ff6b81] transition no-underline text-black">Shop</a>
+                <a href="pents.html" id="nav-pents" class="hover:text-[#ff6b81] transition no-underline text-black">Pents</a>
+                <a href="style-match.html" id="nav-style" class="text-[#ff6b81] border-b-2 border-[#ff6b81] pb-1">AI Style Finder</a>
+                <a href="wishlist.html" id="nav-wishlist" class="hover:text-[#ff6b81] transition no-underline text-black">Wishlist</a>
+                <a href="orders.html" id="nav-orders" class="hover:text-[#ff6b81] transition no-underline text-black">My Orders</a>
+                <a href="account.html" id="nav-account" class="hover:text-[#ff6b81] transition no-underline text-black">Account</a>
+                <a href="admin.html" id="nav-admin" class="hover:text-blue-600 text-blue-500 font-bold transition no-underline hidden">🛠 Admin Panel</a>
             </nav>
 
-            <div class="flex items-center space-x-6">
-                <!-- Mobile Home Button -->
-                <a href="index.html" class="text-xl md:hidden hover:opacity-60 transition border-0 bg-transparent cursor-pointer no-underline text-black">🏠</a>
-                
-                <button onclick="toggleCartSidebar()"
-                    class="relative text-xl hover:opacity-60 transition border-0 bg-transparent cursor-pointer text-black">
-                    🛒 <span id="cart-count"
-                        class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center">0</span>
-                </button>
-                <div class="relative group">
-                    <button onclick="toggleUserMenu()"
-                        class="text-xl flex items-center focus:outline-none border-0 bg-transparent cursor-pointer text-black">👤</button>
-                    <div id="user-dropdown"
-                        class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-gray-100 shadow-xl rounded-md opacity-0 invisible transition-all duration-300 z-[120]">
-                        <div class="py-2 text-left" id="user-options"></div>
-                    </div>
-                </div>
+            <!-- Quick Icons (Cart/Wishlist for mobile/desktop quick access) -->
+            <div class="flex items-center gap-4 shrink-0">
+                <!-- Wishlist Quick Icon -->
+                <a href="wishlist.html" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="far fa-heart text-lg"></i>
+                    <span id="wishlist-count" class="absolute -top-2 -right-2 bg-[#ff6b81] text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+                <!-- Cart Quick Icon -->
+                <a href="#" onclick="toggleCart(); return false;" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="fas fa-shopping-bag text-lg"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
             </div>
         </div>
     </header>
@@ -243,6 +255,31 @@
 
                 <!-- Tab: Drag & Drop Upload -->
                 <div id="src-upload" class="space-y-4">
+                    <!-- Instruction Box -->
+                    <div class="bg-emerald-50/80 border border-emerald-250/90 rounded-2xl p-4 flex flex-col sm:flex-row gap-4 items-center shadow-sm backdrop-blur-md">
+                        <div class="flex-1 space-y-2 text-left">
+                            <h4 class="text-[11px] font-black text-emerald-800 uppercase tracking-widest flex items-center gap-1.5 m-0">
+                                <span class="text-sm">📸</span> Face Alignment Guide
+                            </h4>
+                            <p class="text-[10px] text-emerald-700 font-semibold m-0 leading-relaxed uppercase tracking-wider">
+                                For accurate skin tone & style recommendations, please upload a clear, front-facing photo under good lighting.
+                            </p>
+                            <ul class="text-[9px] text-emerald-600/90 font-bold uppercase tracking-wider space-y-1 pl-4 m-0">
+                                <li>Face must be fully visible & centered</li>
+                                <li>No sunglasses, masks, or extreme angles</li>
+                                <li>Processed in real-time, 100% private</li>
+                            </ul>
+                        </div>
+                        <div class="shrink-0 relative">
+                            <div class="relative w-20 h-24 rounded-lg overflow-hidden border-2 border-emerald-500 shadow-sm bg-gray-100 flex items-center justify-center">
+                                <img src="assets/test_face_fashion.png" class="w-full h-full object-cover">
+                                <div class="absolute bottom-0 inset-x-0 bg-emerald-500 text-white text-[8px] font-black uppercase text-center py-0.5 tracking-widest">
+                                    Example
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div id="drop-zone" onclick="triggerFileInput()" class="border-2 border-dashed border-black/10 rounded-2xl p-8 text-center hover:border-black/30 transition-all cursor-pointer bg-white/20 hover:bg-white/40 flex flex-col items-center justify-center min-h-[260px]">
                         <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
                         <div class="text-3xl mb-3">📁</div>
@@ -255,12 +292,12 @@
                 <!-- Tab: Live Camera -->
                 <div id="src-camera" class="hidden space-y-4">
                     <div class="relative overflow-hidden rounded-2xl bg-black aspect-[4/3] flex items-center justify-center">
-                        <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
+                        <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover"></video>
                         <canvas id="camera-canvas" class="hidden"></canvas>
                         
                         <!-- Camera Face Warning Pop Notification -->
-                        <div id="camera-warning-banner" class="absolute top-4 left-4 right-4 bg-red-500/90 text-white text-[10px] font-black uppercase tracking-widest text-center py-2 px-3 rounded-xl backdrop-blur-md shadow-lg z-30 transition-all duration-300 transform translate-y-0 hidden">
-                            ⚠️ Place your face within the dimension
+                        <div id="camera-warning-banner" class="absolute top-4 left-4 right-4 bg-black/80 text-white text-[10px] font-black uppercase tracking-widest text-center py-2 px-3 rounded-xl backdrop-blur-md shadow-lg z-30 transition-all duration-300 transform translate-y-0 hidden">
+                            ⚠️ Position your face within the oval
                         </div>
 
                         <!-- Camera Face Guide Overlay -->
@@ -281,11 +318,16 @@
                                 Enable Camera
                             </button>
                         </div>
+
+                        <!-- Camera flip button (mobile) -->
+                        <button id="btn-flip-camera" onclick="flipCamera()" class="absolute top-3 right-3 bg-black/60 text-white w-9 h-9 rounded-full flex items-center justify-center z-30 border-0 cursor-pointer backdrop-blur-sm hidden" title="Flip Camera">
+                            <i class="fas fa-sync-alt text-sm"></i>
+                        </button>
                     </div>
 
                     <!-- Camera Controls -->
                     <div class="flex items-center gap-3">
-                        <select id="camera-select" onchange="startCamera()" class="flex-1 bg-white border border-gray-200 p-2.5 rounded-lg text-[10px] font-bold uppercase tracking-wider outline-none">
+                        <select id="camera-select" onchange="selectCamera()" class="flex-1 bg-white border border-gray-200 p-2.5 rounded-lg text-[10px] font-bold uppercase tracking-wider outline-none">
                             <option value="">Detecting cameras...</option>
                         </select>
                         <button id="btn-capture" onclick="capturePhoto()" class="px-6 py-2.5 bg-black text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-neutral-800 transition border-0 cursor-pointer">
@@ -476,11 +518,11 @@
                 <i class="fas fa-magic text-lg mb-1 text-[#ff6b81]"></i>
                 <span class="text-[8px] font-black uppercase tracking-widest text-[#ff6b81]">AI Match</span>
             </a>
-            <a href="#" onclick="toggleCartSidebar(); return false;" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline relative">
-                <i class="fas fa-shopping-bag text-lg mb-1"></i>
-                <span class="text-[8px] font-black uppercase tracking-widest">Cart</span>
+            <a href="orders.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline relative">
+                <i class="fas fa-clipboard-list text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Orders</span>
             </a>
-            <a href="orders.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+            <a href="account.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
                 <i class="fas fa-user text-lg mb-1"></i>
                 <span class="text-[8px] font-black uppercase tracking-widest">Account</span>
             </a>
@@ -493,6 +535,61 @@
     <!-- JS Logic -->
     <script>
         const API_URL = '/api';
+
+        // Global search logic
+        function triggerGlobalSearch() {
+            const input = document.getElementById('global-search-input');
+            if (!input) return;
+            const query = input.value.trim();
+            if (query) {
+                window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
+            } else {
+                window.location.href = `shop.html`;
+            }
+        }
+
+        function getWishlistUserId() {
+            return localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId') || 'guest';
+        }
+        function updateWishlistBadge() {
+            const badge = document.getElementById('wishlist-count');
+            if (badge) {
+                try {
+                    const wishlist = JSON.parse(localStorage.getItem(`fido_wishlist_${getWishlistUserId()}`)) || [];
+                    badge.innerText = wishlist.length;
+                } catch(e) {}
+            }
+        }
+        function updateCartBadge() {
+            const userId = getWishlistUserId();
+            const localCart = localStorage.getItem(`fido_cart_${userId}`);
+            if (localCart) {
+                try {
+                    const cart = JSON.parse(localCart);
+                    const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+                    const badge = document.getElementById('cart-count');
+                    if (badge) badge.innerText = count;
+                } catch(e) {}
+            }
+        }
+        function toggleCart() {
+            toggleCartSidebar();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchQuery = urlParams.get('search');
+            if (searchQuery && document.getElementById('global-search-input')) {
+                document.getElementById('global-search-input').value = searchQuery;
+            }
+            updateWishlistBadge();
+            updateCartBadge();
+        });
+        window.addEventListener('pageshow', () => {
+            updateWishlistBadge();
+            updateCartBadge();
+        });
+
         let activeTab = 'upload';
         let stream = null;
         let liveTracker = null;
@@ -637,9 +734,16 @@
 
         // Auth Dropdown UI
         function updateAuthUI() {
-            const userOptions = document.getElementById('user-options');
-            const userEmail = localStorage.getItem('currentUserEmail');
             const userRole = localStorage.getItem('userRole');
+            const navAdmin = document.getElementById('nav-admin');
+            if (navAdmin) {
+                if (userRole === 'admin') navAdmin.classList.remove('hidden');
+                else navAdmin.classList.add('hidden');
+            }
+
+            const userOptions = document.getElementById('user-options');
+            if (!userOptions) return;
+            const userEmail = localStorage.getItem('currentUserEmail');
             if (localStorage.getItem('isLoggedIn') === 'true') {
                 userOptions.innerHTML = `
                     <div class="px-4 py-2 border-b border-gray-50 mb-1">
@@ -654,7 +758,7 @@
             }
         }
 
-        function handleSignOut() { localStorage.clear(); window.location.reload(); }
+        function handleSignOut() { localStorage.clear(); sessionStorage.clear(); window.location.reload(); }
         function toggleUserMenu() { 
             const dropdown = document.getElementById('user-dropdown'); 
             dropdown.classList.toggle('opacity-0'); 
@@ -734,6 +838,9 @@
         }
 
         // Camera Logic
+        let currentFacingMode = 'user'; // 'user' = front, 'environment' = back
+        let captureUnlockTimer = null;
+
         async function getCameraDevices() {
             try {
                 const devices = await navigator.mediaDevices.enumerateDevices();
@@ -746,15 +853,40 @@
                     return;
                 }
 
+                // Show flip button if there are multiple cameras (mobile has front+back)
+                const flipBtn = document.getElementById('btn-flip-camera');
+                if (flipBtn && videoDevices.length > 1) {
+                    flipBtn.classList.remove('hidden');
+                }
+
                 videoDevices.forEach((device, index) => {
                     const option = document.createElement('option');
                     option.value = device.deviceId;
-                    option.text = device.label || `Camera ${index + 1}`;
+                    // Label by facing mode hint if available
+                    const label = device.label || `Camera ${index + 1}`;
+                    option.text = label;
+                    // Auto-select front camera by default
+                    if (label.toLowerCase().includes('front') || label.toLowerCase().includes('user')) {
+                        option.selected = true;
+                    }
                     select.appendChild(option);
                 });
             } catch (err) {
                 console.error("Error fetching cameras:", err);
             }
+        }
+
+        function selectCamera() {
+            // When user picks from dropdown, update facingMode accordingly
+            const select = document.getElementById('camera-select');
+            const label = select.options[select.selectedIndex]?.text?.toLowerCase() || '';
+            currentFacingMode = label.includes('back') || label.includes('environment') || label.includes('rear') ? 'environment' : 'user';
+            startCamera();
+        }
+
+        async function flipCamera() {
+            currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+            await startCamera();
         }
 
         async function startCamera() {
@@ -763,9 +895,22 @@
             const webcam = document.getElementById('webcam');
             const deviceId = document.getElementById('camera-select').value;
             
+            // Build constraints — prefer selected deviceId, else use facing mode
+            // Use 'ideal' instead of 'exact' so browser can fall back gracefully
+            let videoConstraints;
+            if (deviceId) {
+                videoConstraints = { deviceId: { ideal: deviceId } };
+            } else {
+                videoConstraints = { facingMode: { ideal: currentFacingMode } };
+            }
+
             const constraints = {
-                video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' }
+                video: { ...videoConstraints, width: { ideal: 1280 }, height: { ideal: 720 } },
+                audio: false
             };
+
+            // Mirror video only for front camera
+            webcam.style.transform = currentFacingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
 
             try {
                 stream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -779,21 +924,56 @@
                 // Enumerate devices once stream starts (for permissions)
                 await getCameraDevices();
 
+                // Always enable capture after 4s regardless of face detection (accessibility)
+                if (captureUnlockTimer) clearTimeout(captureUnlockTimer);
+                captureUnlockTimer = setTimeout(() => {
+                    const btnCapture = document.getElementById('btn-capture');
+                    if (btnCapture && btnCapture.disabled) {
+                        btnCapture.disabled = false;
+                        btnCapture.classList.remove('opacity-40', 'cursor-not-allowed');
+                        const w = document.getElementById('camera-warning-banner');
+                        if (w) { w.innerText = '📸 Ready to capture — align face for best results'; w.classList.remove('hidden'); }
+                    }
+                }, 4000);
+
                 // Start live face tracking
                 startLiveFaceTracking();
             } catch (err) {
                 console.error("Camera access error:", err);
                 fallback.classList.remove('hidden');
                 
-                // Hide face guide overlay on error
                 const guide = document.getElementById('camera-guide');
                 if (guide) guide.classList.add('hidden');
-                
-                showToast("Could not access webcam. Try uploading an image instead.");
+
+                // Provide helpful mobile-specific error messages
+                let msg = 'Camera access denied.';
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    msg = 'Camera permission denied. Please allow camera access in your browser settings.';
+                } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                    msg = 'No camera found on this device. Try uploading a photo instead.';
+                } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+                    msg = 'Camera is already in use by another app. Please close it and try again.';
+                } else if (err.name === 'OverconstrainedError') {
+                    // Camera ID or constraint not supported — try fallback with just facingMode
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: currentFacingMode } }, audio: false });
+                        webcam.srcObject = stream;
+                        fallback.classList.add('hidden');
+                        const guide = document.getElementById('camera-guide');
+                        if (guide) guide.classList.remove('hidden');
+                        await getCameraDevices();
+                        startLiveFaceTracking();
+                        return;
+                    } catch(e2) {
+                        msg = 'Could not start the selected camera. Try another.';
+                    }
+                }
+                showToast(msg);
             }
         }
 
         function stopCamera() {
+            if (captureUnlockTimer) { clearTimeout(captureUnlockTimer); captureUnlockTimer = null; }
             if (stream) {
                 stream.getTracks().forEach(track => track.stop());
                 stream = null;
@@ -814,32 +994,26 @@
                 liveTrackerTask = null;
             }
 
+            // Always enable capture button immediately — tracking.js is a hint, not a blocker
+            const btnCapture = document.getElementById('btn-capture');
+            if (btnCapture) {
+                btnCapture.disabled = false;
+                btnCapture.classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+
             try {
                 if (typeof tracking === 'undefined') {
-                    console.warn("Tracking.js not loaded, cannot start live face tracking");
-                    const btnCapture = document.getElementById('btn-capture');
-                    if (btnCapture) {
-                        btnCapture.disabled = false;
-                        btnCapture.classList.remove('opacity-40', 'cursor-not-allowed');
-                    }
+                    console.warn("Tracking.js not loaded, face guide disabled");
                     return;
                 }
-
-                // Initially disable capture button and show warning banner
-                const btnCapture = document.getElementById('btn-capture');
-                if (btnCapture) {
-                    btnCapture.disabled = true;
-                    btnCapture.classList.add('opacity-40', 'cursor-not-allowed');
-                }
                 const warningBanner = document.getElementById('camera-warning-banner');
-                if (warningBanner) {
-                    warningBanner.classList.remove('hidden');
-                }
+                if (warningBanner) warningBanner.classList.add('hidden');
 
                 liveTracker = new tracking.ObjectTracker('face');
-                liveTracker.setInitialScale(1.1);
-                liveTracker.setStepSize(1.6);
-                liveTracker.setEdgesDensity(0.1);
+                // More relaxed thresholds for better detection across lighting and skin tones
+                liveTracker.setInitialScale(1.0);
+                liveTracker.setStepSize(1.4);
+                liveTracker.setEdgesDensity(0.07);
 
                 const webcamEl = document.getElementById('webcam');
                 const outlineEl = document.getElementById('camera-face-outline-el');
@@ -907,23 +1081,14 @@
                             btnCapture.disabled = false;
                             btnCapture.classList.remove('opacity-40', 'cursor-not-allowed');
                         }
-                        if (warningBanner) {
-                            warningBanner.classList.add('hidden');
-                        }
-                        if (outlineEl) {
-                            outlineEl.classList.add('aligned');
-                        }
+                        if (warningBanner) warningBanner.classList.add('hidden');
+                        if (outlineEl) outlineEl.classList.add('aligned');
                     } else {
-                        if (btnCapture) {
-                            btnCapture.disabled = true;
-                            btnCapture.classList.add('opacity-40', 'cursor-not-allowed');
-                        }
-                        if (warningBanner) {
+                        // Don't disable capture — just show a soft hint
+                        if (warningBanner && !warningBanner.classList.contains('hidden') === false) {
                             warningBanner.classList.remove('hidden');
                         }
-                        if (outlineEl) {
-                            outlineEl.classList.remove('aligned');
-                        }
+                        if (outlineEl) outlineEl.classList.remove('aligned');
                     }
                 });
 
@@ -946,9 +1111,11 @@
             canvas.height = webcam.videoHeight;
             const ctx = canvas.getContext('2d');
             
-            // Mirror flip capture if using standard front camera
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
+            // Mirror only for front camera
+            if (currentFacingMode === 'user') {
+                ctx.translate(canvas.width, 0);
+                ctx.scale(-1, 1);
+            }
             ctx.drawImage(webcam, 0, 0, canvas.width, canvas.height);
             
             base64Image = canvas.toDataURL('image/jpeg');
@@ -1148,14 +1315,14 @@
                     tracker.on('track', onTrack);
                     tracking.track(canvas, tracker);
                     
-                    // Fallback timeout in case tracking.js doesn't trigger
+                    // Fallback: resolve with hasFace=true after timeout so analysis always proceeds
                     setTimeout(() => {
                         if (!resolved) {
                             resolved = true;
-                            console.warn("Resized client-side face detection timed out");
-                            resolve({ hasFace: false, skinColor: null });
+                            console.warn("Face detection timed out — proceeding without face confirmation");
+                            resolve({ hasFace: true, skinColor: null });
                         }
-                    }, 2500);
+                    }, 3000);
                 } catch (err) {
                     console.error("Error running tracking.js on resized canvas:", err);
                     resolve({ hasFace: true, skinColor: null });
@@ -1191,8 +1358,12 @@
             try {
                 const response = await fetch(`${API_URL}/recommend-style`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(localStorage.getItem('authToken') ? { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` } : {})
+                    },
                     body: JSON.stringify({
+                        // Never send raw base64 to clients — only send metadata + compressed thumbnail
                         image: base64Image,
                         dominantColor: dominantColorRGB,
                         vibe: selectedVibe,

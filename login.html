@@ -21,15 +21,27 @@
         .role-btn.active { color: black; font-weight: 900; }
         .role-btn.active::after { content: ''; position: absolute; bottom: -8px; left: 0; width: 100%; height: 2px; background: black; }
         .hidden { display: none; }
+        @keyframes verified-pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        #reg-phase-details { animation: verified-pop 0.4s ease forwards; }
     </style>
     <link rel="manifest" href="manifest.json">
 </head>
 <body>
 
     <div class="login-card">
-        <!-- Brand Header -->
-        <h1 class="text-4xl font-black italic uppercase tracking-tighter mb-2">Fido</h1>
-        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-[0.3em] mb-8">Secure Access</p>
+        <!-- Brand Header with Logo -->
+        <div class="flex flex-col items-center mb-6">
+            <img src="assets/app_icon.png" class="w-16 h-16 object-cover rounded-full border border-gray-100 shadow-md mb-3">
+            <a href="index.html" class="flex flex-col leading-none no-underline items-center">
+                <span class="text-2xl font-black italic tracking-tighter uppercase text-black">Fido</span>
+                <span class="text-2xl font-black italic tracking-tighter uppercase text-black">Collections</span>
+            </a>
+            <p class="text-gray-400 text-[9px] font-bold uppercase tracking-[0.3em] mt-3">Secure Access</p>
+        </div>
 
         <!-- Role Selector -->
         <div class="flex justify-center gap-10 mb-10 border-b border-gray-100 pb-2">
@@ -39,8 +51,48 @@
 
         <!-- Section 1: Customer Flow -->
         <div id="customer-flow">
-            <!-- Step 1: Email (Shared) -->
-            <form id="email-step" onsubmit="event.preventDefault(); handleEmailSubmit();">
+            <!-- Step 1: Login Form (Default) -->
+            <form id="login-step" onsubmit="event.preventDefault(); loginWithPasswordDirect();">
+                <div class="text-center mb-6">
+                    <p class="text-xs font-black uppercase tracking-widest text-black">Sign In</p>
+                    <p class="text-[9px] text-gray-400 uppercase mt-1">Enter your credentials to access your account</p>
+                </div>
+                <div class="text-left mb-4">
+                    <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Email Address</label>
+                    <input type="email" id="login-email" placeholder="name@example.com" required
+                        class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+                </div>
+                <div class="text-left mb-6">
+                    <div class="flex justify-between items-center px-1">
+                        <label class="text-[10px] font-black uppercase text-gray-500">Password</label>
+                        <button type="button" onclick="showStep('email-step')" class="text-[9px] font-bold text-gray-450 uppercase hover:text-black transition-all">Forgot Password?</button>
+                    </div>
+                    <input type="password" id="login-password" placeholder="••••••••" required
+                        class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+                </div>
+                <button type="submit" id="login-btn" 
+                    class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl">
+                    Sign In
+                </button>
+
+                <div class="flex flex-col gap-3 mt-4">
+                    <button type="button" onclick="showStep('email-step')" class="w-full bg-white border border-gray-200 text-black py-3 rounded-2xl font-black uppercase tracking-widest hover:bg-gray-50 transition-all text-[10px] flex items-center justify-center gap-2">
+                        <i class="fas fa-paper-plane text-xs"></i>
+                        <span>Login with OTP</span>
+                    </button>
+                </div>
+
+                <div class="text-center mt-6">
+                    <button type="button" onclick="showStep('register-step')" class="text-[10px] font-black text-black uppercase underline decoration-[#ff6b81] decoration-2 underline-offset-4 hover:text-neutral-600 transition-all">New to Fido? Register Here</button>
+                </div>
+            </form>
+
+            <!-- Step 2: Email OTP Entry Form -->
+            <form id="email-step" class="hidden" onsubmit="event.preventDefault(); handleEmailSubmit();">
+                <div class="text-center mb-6">
+                    <p class="text-xs font-black uppercase tracking-widest text-black">Login with OTP</p>
+                    <p class="text-[9px] text-gray-400 uppercase mt-1">Get a 6-digit code to verify your account</p>
+                </div>
                 <div class="text-left mb-6">
                     <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Email Address</label>
                     <input type="email" id="user-email" placeholder="name@example.com" required
@@ -48,48 +100,19 @@
                 </div>
                 <button type="submit" id="email-next-btn" 
                     class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl flex items-center justify-center gap-3">
-                    <span>Continue</span>
+                    <span>Send OTP</span>
                     <i class="fas fa-arrow-right text-xs"></i>
                 </button>
+                <button type="button" onclick="showStep('login-step')" class="text-[9px] font-bold text-black uppercase underline underline-offset-4 mt-6 block mx-auto">Back to Login</button>
             </form>
 
-            <!-- Step 2: Choice (Returning Users) -->
-            <div id="choice-step" class="hidden">
-                <div class="text-center mb-6">
-                    <p class="text-xs font-black uppercase tracking-widest text-black">Welcome Back!</p>
-                    <p class="text-[9px] text-gray-400 uppercase mt-1">Choose your login method</p>
-                </div>
-                <div class="flex flex-col gap-3">
-                    <button onclick="showStep('password-step')" class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl flex items-center justify-center gap-3">
-                        <i class="fas fa-key text-xs"></i>
-                        <span>Login with Password</span>
-                    </button>
-                    <button onclick="sendOTP()" class="w-full bg-white border-2 border-black text-black py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-gray-50 transition-all flex items-center justify-center gap-3">
-                        <i class="fas fa-paper-plane text-xs"></i>
-                        <span>Login with OTP</span>
-                    </button>
-                </div>
-                <button type="button" onclick="location.reload()" class="text-[9px] font-bold text-gray-400 uppercase mt-6 underline decoration-gray-200 underline-offset-4">Not your account? Switch Email</button>
-            </div>
+            <!-- Step 3: Choice (Legacy placeholder to prevent runtime errors) -->
+            <div id="choice-step" class="hidden"></div>
 
-            <!-- Step 3: Password Entry -->
-            <form id="password-step" class="hidden" onsubmit="event.preventDefault(); loginWithPassword();">
-                <div class="text-left mb-6">
-                    <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Password</label>
-                    <input type="password" id="user-password" placeholder="••••••••" required
-                        class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
-                    <div class="flex justify-end mt-2 px-1">
-                        <button type="button" onclick="switchToOTP(true)" class="text-[9px] font-bold text-gray-400 uppercase">Forgot Password?</button>
-                    </div>
-                </div>
-                <button type="submit" id="pass-login-btn" 
-                    class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl">
-                    Login
-                </button>
-                <button type="button" onclick="showStep('choice-step')" class="text-[9px] font-bold text-black uppercase underline underline-offset-4 mt-6 block mx-auto">Other Methods</button>
-            </form>
+            <!-- Step 4: Password Entry (Legacy placeholder to prevent runtime errors) -->
+            <div id="password-step" class="hidden"></div>
 
-            <!-- Step 4: OTP Entry -->
+            <!-- Step 5: OTP Entry -->
             <form id="otp-step" class="hidden" onsubmit="event.preventDefault(); verifyOTP();">
                 <div class="bg-gray-50 text-gray-600 text-[9px] font-black py-2 px-4 rounded-full mb-6 inline-block uppercase tracking-widest">
                     Verification code sent
@@ -106,24 +129,107 @@
                 <button type="button" id="resend-btn" onclick="sendOTP(true)" disabled class="text-[10px] font-bold text-gray-400 uppercase w-full">
                     Resend Code <span id="timer"></span>
                 </button>
+                <button type="button" onclick="showStep('login-step')" class="text-[9px] font-bold text-black uppercase underline underline-offset-4 mt-6 block mx-auto">Cancel</button>
             </form>
 
-            <!-- Step 4: Set Password (New Users) -->
-            <form id="set-password-step" class="hidden" onsubmit="event.preventDefault(); setPassword();">
+            <!-- Step 6: Registration (3-phase OTP flow) -->
+            <div id="register-step" class="hidden text-left">
                 <div class="text-center mb-6">
-                    <p class="text-xs font-black uppercase tracking-widest text-black">Secure Your Account</p>
-                    <p class="text-[9px] text-gray-400 uppercase mt-1">Create a password for faster login next time</p>
+                    <p class="text-xs font-black uppercase tracking-widest text-black">Create Account</p>
+                    <p class="text-[9px] text-gray-400 uppercase mt-1">Verify your email to get started</p>
                 </div>
-                <div class="text-left mb-6">
-                    <label class="text-[10px] font-black uppercase text-gray-500 ml-1">New Password</label>
-                    <input type="password" id="new-password" placeholder="Min 6 characters" required minlength="6"
-                        class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+
+                <!-- Phase A: Email + Send OTP -->
+                <div id="reg-phase-email">
+                    <div class="mb-4">
+                        <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Email Address</label>
+                        <input type="email" id="reg-email" placeholder="name@example.com"
+                            class="w-full mt-1.5 px-5 py-3.5 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50"
+                            onblur="checkEmailOnBlur()">
+                        <!-- Inline notice for existing accounts -->
+                        <div id="reg-email-notice" class="hidden mt-2 flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+                            <i class="fas fa-user-check text-amber-500 text-xs flex-shrink-0"></i>
+                            <div class="flex-1">
+                                <p class="text-[9px] font-black uppercase text-amber-700">Account Already Exists</p>
+                                <p class="text-[9px] text-amber-600 mt-0.5">This email is already registered.</p>
+                            </div>
+                            <button type="button" onclick="goToSignIn()" class="text-[9px] font-black uppercase bg-amber-500 text-white px-3 py-1.5 rounded-lg hover:bg-amber-600 transition-all flex-shrink-0">Sign In</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="sendRegOTP()" id="reg-send-otp-btn"
+                        class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl flex items-center justify-center gap-3">
+                        <i class="fas fa-paper-plane text-xs"></i>
+                        <span>Send Verification Code</span>
+                    </button>
                 </div>
-                <button type="submit" id="set-pass-btn" 
-                    class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl">
-                    Set Password & Login
-                </button>
-            </form>
+
+                <!-- Phase B: OTP Verify -->
+                <div id="reg-phase-otp" class="hidden">
+                    <div class="bg-gray-50 text-gray-600 text-[9px] font-black py-2 px-4 rounded-full mb-5 inline-block uppercase tracking-widest">
+                        Code sent to <span id="reg-otp-email-display" class="text-black"></span>
+                    </div>
+                    <div class="mb-5">
+                        <label class="text-[10px] font-black uppercase text-gray-500 text-center block w-full">6-Digit Code</label>
+                        <input type="text" id="reg-otp-input" placeholder="······" maxlength="6"
+                            class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none text-center font-black text-2xl tracking-[0.5em] bg-gray-50/50">
+                    </div>
+                    <button type="button" onclick="verifyRegOTP()" id="reg-verify-btn"
+                        class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl mb-4">
+                        Verify Email
+                    </button>
+                    <button type="button" id="reg-resend-btn" onclick="sendRegOTP(true)" disabled
+                        class="text-[10px] font-bold text-gray-400 uppercase w-full text-center">
+                        Resend Code <span id="reg-timer"></span>
+                    </button>
+                    <button type="button" onclick="regGoBack()" class="text-[9px] font-bold text-black uppercase underline underline-offset-4 mt-4 block mx-auto text-center">Change Email</button>
+                </div>
+
+                <!-- Phase C: Details Form (shown after OTP verified) -->
+                <form id="reg-phase-details" class="hidden" onsubmit="event.preventDefault(); registerNewUser();">
+                    <!-- Verified Email Badge -->
+                    <div class="flex items-center gap-2 bg-green-50 border border-green-200 rounded-2xl px-4 py-3 mb-5">
+                        <div class="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-check text-white text-[10px]"></i>
+                        </div>
+                        <div>
+                            <p class="text-[9px] font-black uppercase text-green-700 tracking-wider">Email Verified</p>
+                            <p class="text-[10px] font-semibold text-green-800" id="reg-verified-email-display"></p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[10px] font-black uppercase text-gray-500 ml-1">First Name</label>
+                                <input type="text" id="reg-firstname" placeholder="First" required
+                                    class="w-full mt-1.5 px-4 py-3.5 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Last Name</label>
+                                <input type="text" id="reg-lastname" placeholder="Last" required
+                                    class="w-full mt-1.5 px-4 py-3.5 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Password</label>
+                            <input type="password" id="reg-password" placeholder="Min 6 characters" required minlength="6"
+                                class="w-full mt-1.5 px-5 py-3.5 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Confirm Password</label>
+                            <input type="password" id="reg-confirm-password" placeholder="Confirm password" required minlength="6"
+                                class="w-full mt-1.5 px-5 py-3.5 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
+                        </div>
+                    </div>
+                    <button type="submit" id="reg-btn"
+                        class="w-full bg-black text-white py-4 rounded-2xl font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-xl mt-6">
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-5">
+                    <button type="button" onclick="showStep('login-step')" class="text-[10px] font-black text-black uppercase underline decoration-2 underline-offset-4 hover:text-neutral-600 transition-all">Already have an account? Sign In</button>
+                </div>
+            </div>
         </div>
 
         <!-- Section 2: Admin Password Flow -->
@@ -187,11 +293,175 @@
         }
 
         function showStep(stepId) {
-            ['email-step', 'choice-step', 'password-step', 'otp-step', 'set-password-step'].forEach(id => {
+            ['login-step', 'email-step', 'choice-step', 'password-step', 'otp-step', 'register-step'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) el.classList.add('hidden');
             });
             document.getElementById(stepId).classList.remove('hidden');
+            // Reset register sub-phases when navigating away
+            if (stepId !== 'register-step') {
+                showRegPhase('email');
+            }
+        }
+
+        function showRegPhase(phase) {
+            ['reg-phase-email','reg-phase-otp','reg-phase-details'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(`reg-phase-${phase}`);
+            if (target) target.classList.remove('hidden');
+        }
+
+        function regGoBack() {
+            clearInterval(regCountdown);
+            showRegPhase('email');
+        }
+
+        let regCountdown;
+        function startRegTimer() {
+            let secs = 30;
+            const display = document.getElementById('reg-timer');
+            const btn = document.getElementById('reg-resend-btn');
+            if (btn) btn.disabled = true;
+            clearInterval(regCountdown);
+            regCountdown = setInterval(() => {
+                secs--;
+                if (display) display.innerText = `in ${secs}s`;
+                if (secs <= 0) {
+                    clearInterval(regCountdown);
+                    if (display) display.innerText = '';
+                    if (btn) { btn.disabled = false; btn.innerText = 'Resend Code'; }
+                }
+            }, 1000);
+        }
+
+        async function sendRegOTP(isResend = false) {
+            const email = document.getElementById('reg-email').value.trim();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Enter a valid email address!');
+            const btn = document.getElementById('reg-send-otp-btn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Checking...</span>'; }
+
+            try {
+                // --- Check if account already exists ---
+                if (!isResend) {
+                    const checkRes = await fetch(`${API_URL}/auth/check-user?email=${encodeURIComponent(email)}`);
+                    const checkData = await checkRes.json();
+                    if (checkData.hasPassword) {
+                        // Account already registered — show inline notice and redirect to sign in
+                        showToast('Account already exists! Redirecting to sign in...');
+                        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane text-xs"></i><span>Send Verification Code</span>'; }
+                        setTimeout(() => {
+                            document.getElementById('login-email').value = email;
+                            showStep('login-step');
+                        }, 1500);
+                        return;
+                    }
+                }
+
+                // --- Send OTP ---
+                if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Sending...</span>';
+                const res = await fetch(`${API_URL}/auth/send-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const display = document.getElementById('reg-otp-email-display');
+                    if (display) display.innerText = email;
+                    showRegPhase('otp');
+                    startRegTimer();
+                    if (isResend) showToast('Code resent!');
+                } else {
+                    showToast(data.message || 'Failed to send OTP');
+                }
+            } catch(err) { showToast('Error sending code'); }
+            finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane text-xs"></i><span>Send Verification Code</span>'; }
+            }
+        }
+
+        // Called on email field blur — silently checks if account exists and shows inline notice
+        async function checkEmailOnBlur() {
+            const email = document.getElementById('reg-email').value.trim();
+            const notice = document.getElementById('reg-email-notice');
+            if (!notice) return;
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { notice.classList.add('hidden'); return; }
+            try {
+                const res = await fetch(`${API_URL}/auth/check-user?email=${encodeURIComponent(email)}`);
+                const data = await res.json();
+                if (data.hasPassword) {
+                    notice.classList.remove('hidden');
+                } else {
+                    notice.classList.add('hidden');
+                }
+            } catch(e) { notice.classList.add('hidden'); }
+        }
+
+        function goToSignIn() {
+            const email = document.getElementById('reg-email').value.trim();
+            if (email) document.getElementById('login-email').value = email;
+            showStep('login-step');
+        }
+
+        async function verifyRegOTP() {
+            const email = document.getElementById('reg-email').value.trim();
+            const otp = document.getElementById('reg-otp-input').value.trim();
+            if (otp.length !== 6) return showToast('Enter the 6-digit code');
+            const btn = document.getElementById('reg-verify-btn');
+            btn.disabled = true; btn.innerText = 'VERIFYING...';
+            try {
+                const res = await fetch(`${API_URL}/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, otp })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    clearInterval(regCountdown);
+                    // Store token from OTP verification
+                    if (data.token) localStorage.setItem('authToken', data.token);
+                    // Show verified badge + details form
+                    const badge = document.getElementById('reg-verified-email-display');
+                    if (badge) badge.innerText = email;
+                    showToast('Email Verified Successfully! ✅');
+                    showRegPhase('details');
+                } else {
+                    showToast(data.message || 'Invalid code');
+                    btn.disabled = false; btn.innerText = 'Verify Email';
+                }
+            } catch(err) {
+                showToast('Verification error');
+                btn.disabled = false; btn.innerText = 'Verify Email';
+            }
+        }
+
+        async function loginWithPasswordDirect() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('login-btn');
+            btn.disabled = true;
+            btn.innerText = "SIGNING IN...";
+            try {
+                const res = await fetch(`${API_URL}/auth/login-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    completeLogin(email, data.token);
+                } else {
+                    showToast(data.message || "Invalid email or password");
+                    btn.disabled = false;
+                    btn.innerText = "Sign In";
+                }
+            } catch (err) {
+                showToast("Sign in failed");
+                btn.disabled = false;
+                btn.innerText = "Sign In";
+            }
         }
 
         async function handleEmailSubmit() {
@@ -199,15 +469,9 @@
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email!");
             const btn = document.getElementById('email-next-btn');
             btn.disabled = true;
-            btn.innerText = "CHECKING...";
+            btn.innerText = "SENDING...";
             try {
-                const res = await fetch(`${API_URL}/auth/check-user?email=${email}`);
-                const data = await res.json();
-                if (data.hasPassword) {
-                    showStep('choice-step');
-                } else {
-                    sendOTP();
-                }
+                sendOTP();
             } catch (err) { sendOTP(); }
         }
 
@@ -220,8 +484,10 @@
             const email = document.getElementById('user-email').value;
             const password = document.getElementById('user-password').value;
             const btn = document.getElementById('pass-login-btn');
-            btn.disabled = true;
-            btn.innerText = "LOGGING IN...";
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "LOGGING IN...";
+            }
             try {
                 const res = await fetch(`${API_URL}/auth/login-password`, {
                     method: 'POST',
@@ -229,9 +495,9 @@
                     body: JSON.stringify({ email, password })
                 });
                 const data = await res.json();
-                if (data.success) { completeLogin(email); }
-                else { showToast(data.message || "Invalid password"); btn.disabled = false; btn.innerText = "Login"; }
-            } catch (err) { showToast("Login failed"); btn.disabled = false; btn.innerText = "Login"; }
+                if (data.success) { completeLogin(email, data.token); }
+                else { showToast(data.message || "Invalid password"); if (btn) { btn.disabled = false; btn.innerText = "Login"; } }
+            } catch (err) { showToast("Login failed"); if (btn) { btn.disabled = false; btn.innerText = "Login"; } }
         }
 
         async function sendOTP(isResend = false) {
@@ -266,39 +532,86 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    if (data.hasPassword) { completeLogin(email); }
+                    if (data.hasPassword) { completeLogin(email, data.token); }
                     else {
-                        showStep('set-password-step');
+                        // New user — email already OTP-verified, go straight to details
+                        if (data.token) localStorage.setItem('authToken', data.token);
+                        document.getElementById('reg-email').value = email;
+                        // Show register step at the details phase (email already verified)
+                        showStep('register-step');
+                        const badge = document.getElementById('reg-verified-email-display');
+                        if (badge) badge.innerText = email;
+                        showRegPhase('details');
                     }
                 } else { showToast(data.message); btn.disabled = false; btn.innerText = "Verify & Continue"; }
             } catch (err) { showToast("Verification error"); }
         }
 
-        async function setPassword() {
-            const email = document.getElementById('user-email').value;
-            const password = document.getElementById('new-password').value;
-            const btn = document.getElementById('set-pass-btn');
-            if (password.length < 6) return showToast("Min 6 characters required");
+        async function registerNewUser() {
+            const email = document.getElementById('reg-email').value.trim();
+            const firstName = document.getElementById('reg-firstname').value.trim();
+            const lastName = document.getElementById('reg-lastname').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('reg-confirm-password').value;
+
+            if (!email) return showToast("Email address is required!");
+            if (!firstName) return showToast("First name is required!");
+            if (password.length < 6) return showToast("Password must be at least 6 characters!");
+            if (password !== confirmPassword) return showToast("Passwords do not match!");
+
+            const fullName = `${firstName} ${lastName}`.trim();
+            const btn = document.getElementById('reg-btn');
             btn.disabled = true;
-            btn.innerText = "SAVING...";
+            btn.innerText = "CREATING ACCOUNT...";
+
             try {
-                const res = await fetch(`${API_URL}/auth/set-password`, {
+                const res = await fetch(`${API_URL}/auth/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify({ email, password, name: fullName })
                 });
                 const data = await res.json();
-                if (data.success) { completeLogin(email); }
-            } catch (err) { showToast("Error saving password"); }
+                if (data.success) {
+                    // Auto-login after registration — email already OTP verified
+                    const loginRes = await fetch(`${API_URL}/auth/login-password`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password })
+                    });
+                    const loginData = await loginRes.json();
+                    if (loginData.success) {
+                        completeLogin(email, loginData.token, 'customer');
+                        showToast(`Welcome to Fido, ${firstName}! 🎉`);
+                    } else {
+                        // Fallback: ask to login manually
+                        showToast("Account created! Please sign in.");
+                        document.getElementById('login-email').value = email;
+                        showStep('login-step');
+                    }
+                } else {
+                    showToast(data.message || "Registration failed");
+                    btn.disabled = false; btn.innerText = "Create Account";
+                }
+            } catch (err) { showToast("Error saving registration details"); btn.disabled = false; btn.innerText = "Create Account"; }
         }
 
-        function completeLogin(email) {
+        function completeLogin(email, token, role = 'customer') {
             localStorage.setItem('isLoggedIn', 'true');
-            localStorage.setItem('userRole', 'customer');
+            localStorage.setItem('userRole', role);
             localStorage.setItem('currentUserEmail', email);
+            if (token) {
+                localStorage.setItem('authToken', token);
+            }
+            sessionStorage.removeItem('fido_visited_session');
             showToast("Welcome back! ✅");
-            setTimeout(() => window.location.href = 'index.html', 1000);
+            if (role === 'admin') {
+                setTimeout(() => window.location.href = 'admin.html', 1000);
+            } else {
+                setTimeout(() => window.location.href = 'index.html', 1000);
+            }
         }
+
+
 
         async function handleAdminLogin() {
             const email = document.getElementById('admin-email').value;
@@ -315,11 +628,7 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    localStorage.setItem('isLoggedIn', 'true');
-                    localStorage.setItem('userRole', 'admin');
-                    localStorage.setItem('currentUserEmail', email);
-                    showToast("Admin access granted! ✅");
-                    window.location.href = 'admin.html';
+                    completeLogin(email, data.token, 'admin');
                 } else { showToast(data.message || "Invalid credentials"); btn.innerText = "Login as Admin"; btn.disabled = false; }
             } catch (err) { showToast("Admin login failed"); btn.innerText = "Login as Admin"; btn.disabled = false; }
         }

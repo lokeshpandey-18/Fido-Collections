@@ -21,23 +21,52 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- Header -->
-    <header class="sticky top-0 z-[100] glass border-b border-gray-100">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+    <!-- Header -->
+    <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between gap-4">
             <div class="flex items-center gap-2 md:gap-3 shrink-0">
-                <img id="main-logo-img" src="assets/icon.png"
+                <img id="main-logo-img" src="assets/app_icon.png"
                     class="w-10 h-10 md:w-12 md:h-12 object-cover rounded-full border border-gray-100 shadow-sm">
                 <a href="index.html" class="flex flex-col leading-none no-underline">
                     <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
                     <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
                 </a>
             </div>
-            <nav class="hidden md:flex space-x-4 lg:space-x-10 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.2em]">
-                <a href="index.html" class="hover:text-gray-500 transition no-underline text-black">Home</a>
-                <a href="shop.html" class="hover:text-gray-500 transition no-underline text-black">Short Kurtis</a>
-                <a href="pents.html" class="hover:text-gray-500 transition no-underline text-black">Pents</a>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-xs md:max-w-md relative">
+                <div class="relative flex items-center">
+                    <input type="text" id="global-search-input" placeholder="Search Kurti, Pent..." onkeydown="if(event.key === 'Enter') triggerGlobalSearch()"
+                        class="w-full bg-white/60 border border-gray-200 rounded-full py-2 text-xs font-semibold outline-none transition focus:border-[#ff6b81] focus:bg-white shadow-sm placeholder:text-gray-400 text-black" style="padding-left: 2.25rem; padding-right: 1rem;">
+                    <button onclick="triggerGlobalSearch()" class="absolute text-gray-400 hover:text-[#ff6b81] transition bg-transparent border-0 cursor-pointer text-xs" style="left: 0.75rem;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Links -->
+            <nav id="desktop-nav" class="hidden md:flex space-x-4 lg:space-x-6 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.15em] items-center shrink-0">
+                <a href="index.html" id="nav-home" class="hover:text-[#ff6b81] transition no-underline text-black">Home</a>
+                <a href="shop.html" id="nav-shop" class="hover:text-[#ff6b81] transition no-underline text-black">Shop</a>
+                <a href="pents.html" id="nav-pents" class="hover:text-[#ff6b81] transition no-underline text-black">Pents</a>
+                <a href="style-match.html" id="nav-style" class="hover:text-[#ff6b81] transition no-underline text-black">AI Style Finder</a>
+                <a href="wishlist.html" id="nav-wishlist" class="hover:text-[#ff6b81] transition no-underline text-black">Wishlist</a>
+                <a href="orders.html" id="nav-orders" class="hover:text-[#ff6b81] transition no-underline text-black">My Orders</a>
+                <a href="account.html" id="nav-account" class="hover:text-[#ff6b81] transition no-underline text-black">Account</a>
             </nav>
-            <div class="flex items-center space-x-6">
-                 <a href="index.html" class="text-xl md:hidden hover:opacity-60 transition border-0 bg-transparent cursor-pointer no-underline text-black">🏠</a>
+
+            <!-- Quick Icons (Cart/Wishlist for mobile/desktop quick access) -->
+            <div class="flex items-center gap-4 shrink-0">
+                <!-- Wishlist Quick Icon -->
+                <a href="wishlist.html" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="far fa-heart text-lg"></i>
+                    <span id="wishlist-count" class="absolute -top-2 -right-2 bg-[#ff6b81] text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+                <!-- Cart Quick Icon -->
+                <a href="#" onclick="toggleCart(); return false;" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="fas fa-shopping-bag text-lg"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
             </div>
         </div>
     </header>
@@ -131,6 +160,7 @@
                         <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
                         <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Short Kurtis</a></li>
                         <li><a href="pents.html" class="hover:text-white transition no-underline text-gray-300">Pents</a></li>
+                        <li><a href="style-match.html" class="hover:text-white transition no-underline text-gray-300">AI Style Finder</a></li>
                     </ul>
                 </div>
                 <div class="space-y-6">
@@ -149,11 +179,11 @@
                         <button onclick="installApp()" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all mt-2 w-full text-left cursor-pointer border-0">
                             <div class="bg-white text-black p-2 rounded-lg group-hover:scale-110 transition-transform">📲</div>
                             <div>
-                            <p class="text-[10px] font-bold m-0 leading-tight uppercase text-white">INSTALL APP</p>
-                            <p class="text-[8px] opacity-60 m-0 uppercase text-white">For Android & iOS</p>
-                        </div>
-                    </button>
-                    <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Fast, Secure & Takes No Space</p>
+                                <p class="text-[10px] font-bold m-0 leading-tight uppercase text-white">INSTALL APP</p>
+                                <p class="text-[8px] opacity-60 m-0 uppercase text-white">For Android & iOS</p>
+                            </div>
+                        </button>
+                        <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Fast, Secure & Takes No Space</p>
                     </div>
                 </div>
             </div>
@@ -208,6 +238,60 @@
         }
 
         // APK Detection & UI Logic
+        // Global search logic
+        function triggerGlobalSearch() {
+            const input = document.getElementById('global-search-input');
+            if (!input) return;
+            const query = input.value.trim();
+            if (query) {
+                window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
+            } else {
+                window.location.href = `shop.html`;
+            }
+        }
+
+        function getWishlistUserId() {
+            return localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId') || 'guest';
+        }
+        function updateWishlistBadge() {
+            const badge = document.getElementById('wishlist-count');
+            if (badge) {
+                try {
+                    const wishlist = JSON.parse(localStorage.getItem(`fido_wishlist_${getWishlistUserId()}`)) || [];
+                    badge.innerText = wishlist.length;
+                } catch(e) {}
+            }
+        }
+        function updateCartBadge() {
+            const userId = getWishlistUserId();
+            const localCart = localStorage.getItem(`fido_cart_${userId}`);
+            if (localCart) {
+                try {
+                    const cart = JSON.parse(localCart);
+                    const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+                    const badge = document.getElementById('cart-count');
+                    if (badge) badge.innerText = count;
+                } catch(e) {}
+            }
+        }
+        function toggleCart() {
+            window.location.href = 'shop.html?cart=true';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchQuery = urlParams.get('search');
+            if (searchQuery && document.getElementById('global-search-input')) {
+                document.getElementById('global-search-input').value = searchQuery;
+            }
+            updateWishlistBadge();
+            updateCartBadge();
+        });
+        window.addEventListener('pageshow', () => {
+            updateWishlistBadge();
+            updateCartBadge();
+        });
+
         function checkAppMode() {
             const isInsideApp = navigator.userAgent.includes('FidoApp') || window.matchMedia('(display-mode: standalone)').matches;
             const apkContainer = document.getElementById('apk-download-container');
@@ -222,7 +306,9 @@
             if (apkContainer) apkContainer.style.display = 'none';
         });
 
-        window.onload = checkAppMode;
+        window.onload = () => {
+            checkAppMode();
+        };
     </script>
     <script src="toast.js"></script>
 </body>

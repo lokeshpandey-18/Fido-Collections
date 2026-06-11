@@ -64,3 +64,51 @@ if ('serviceWorker' in navigator) {
         });
     });
 }
+
+// Global fetch interceptor to append JWT token in Authorization header
+const originalFetch = window.fetch;
+window.fetch = function(url, options) {
+    options = options || {};
+    const token = localStorage.getItem('authToken');
+    
+    // Check if the URL targets our API endpoints
+    const isApiCall = (typeof url === 'string') && (url.includes('/api/') || url.startsWith('api/'));
+    
+    if (token && isApiCall) {
+        options.headers = options.headers || {};
+        if (options.headers instanceof Headers) {
+            if (!options.headers.has('Authorization')) {
+                options.headers.set('Authorization', 'Bearer ' + token);
+            }
+        } else if (Array.isArray(options.headers)) {
+            const hasAuth = options.headers.some(([key]) => key.toLowerCase() === 'authorization');
+            if (!hasAuth) {
+                options.headers.push(['Authorization', 'Bearer ' + token]);
+            }
+        } else {
+            // It's a plain object
+            const hasAuth = Object.keys(options.headers).some(key => key.toLowerCase() === 'authorization');
+            if (!hasAuth) {
+                options.headers['Authorization'] = 'Bearer ' + token;
+            }
+        }
+    }
+    
+    return originalFetch.call(this, url, options).then((response) => {
+        // Automatically handle token expiration / unauthorized responses
+        if (response.status === 403) {
+            // Check if user is actually logged in and we received 403
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('currentUserEmail');
+                localStorage.removeItem('authToken');
+                window.showToast("Session expired. Please login again.");
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+            }
+        }
+        return response;
+    });
+};

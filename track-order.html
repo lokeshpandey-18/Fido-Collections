@@ -22,9 +22,54 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <header class="sticky top-0 z-[100] glass border-b border-gray-100">
-            <a href="index.html" class="text-2xl font-black tracking-tighter text-black no-underline uppercase">Fido Collections</a>
-            <a href="orders.html" class="text-[10px] font-bold uppercase tracking-widest text-gray-500 hover:text-black transition no-underline">Back to Orders</a>
+    <!-- Header -->
+    <!-- Header -->
+    <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 md:gap-3 shrink-0">
+                <img id="main-logo-img" src="assets/app_icon.png"
+                    class="w-10 h-10 md:w-12 md:h-12 object-cover rounded-full border border-gray-100 shadow-sm">
+                <a href="index.html" class="flex flex-col leading-none no-underline">
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
+                </a>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-xs md:max-w-md relative">
+                <div class="relative flex items-center">
+                    <input type="text" id="global-search-input" placeholder="Search Kurti, Pent..." onkeydown="if(event.key === 'Enter') triggerGlobalSearch()"
+                        class="w-full bg-white/60 border border-gray-200 rounded-full py-2 text-xs font-semibold outline-none transition focus:border-[#ff6b81] focus:bg-white shadow-sm placeholder:text-gray-400 text-black" style="padding-left: 2.25rem; padding-right: 1rem;">
+                    <button onclick="triggerGlobalSearch()" class="absolute text-gray-400 hover:text-[#ff6b81] transition bg-transparent border-0 cursor-pointer text-xs" style="left: 0.75rem;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Links -->
+            <nav id="desktop-nav" class="hidden md:flex space-x-4 lg:space-x-6 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.15em] items-center shrink-0">
+                <a href="index.html" id="nav-home" class="hover:text-[#ff6b81] transition no-underline text-black">Home</a>
+                <a href="shop.html" id="nav-shop" class="hover:text-[#ff6b81] transition no-underline text-black">Shop</a>
+                <a href="pents.html" id="nav-pents" class="hover:text-[#ff6b81] transition no-underline text-black">Pents</a>
+                <a href="style-match.html" id="nav-style" class="hover:text-[#ff6b81] transition no-underline text-black">AI Style Finder</a>
+                <a href="wishlist.html" id="nav-wishlist" class="hover:text-[#ff6b81] transition no-underline text-black">Wishlist</a>
+                <a href="orders.html" id="nav-orders" class="hover:text-[#ff6b81] transition no-underline text-black">My Orders</a>
+                <a href="account.html" id="nav-account" class="hover:text-[#ff6b81] transition no-underline text-black">Account</a>
+            </nav>
+
+            <!-- Quick Icons (Cart/Wishlist for mobile/desktop quick access) -->
+            <div class="flex items-center gap-4 shrink-0">
+                <!-- Wishlist Quick Icon -->
+                <a href="wishlist.html" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="far fa-heart text-lg"></i>
+                    <span id="wishlist-count" class="absolute -top-2 -right-2 bg-[#ff6b81] text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+                <!-- Cart Quick Icon -->
+                <a href="#" onclick="toggleCart(); return false;" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="fas fa-shopping-bag text-lg"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+            </div>
         </div>
     </header>
 
@@ -121,7 +166,10 @@
             }
 
             try {
-                const res = await fetch(`${API_URL}/orders/${orderId}`);
+                const authToken = localStorage.getItem('authToken');
+                const res = await fetch(`${API_URL}/orders/${orderId}`, {
+                    headers: authToken ? { 'Authorization': `Bearer ${authToken}` } : {}
+                });
                 if (!res.ok) throw new Error("Order not found");
                 const order = await res.json();
 
@@ -271,7 +319,64 @@
             }
         }
 
-        window.onload = loadTracking;
+        // Global search logic
+        function triggerGlobalSearch() {
+            const input = document.getElementById('global-search-input');
+            if (!input) return;
+            const query = input.value.trim();
+            if (query) {
+                window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
+            } else {
+                window.location.href = `shop.html`;
+            }
+        }
+
+        function getWishlistUserId() {
+            return localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId') || 'guest';
+        }
+        function updateWishlistBadge() {
+            const badge = document.getElementById('wishlist-count');
+            if (badge) {
+                try {
+                    const wishlist = JSON.parse(localStorage.getItem(`fido_wishlist_${getWishlistUserId()}`)) || [];
+                    badge.innerText = wishlist.length;
+                } catch(e) {}
+            }
+        }
+        function updateCartBadge() {
+            const userId = getWishlistUserId();
+            const localCart = localStorage.getItem(`fido_cart_${userId}`);
+            if (localCart) {
+                try {
+                    const cart = JSON.parse(localCart);
+                    const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+                    const badge = document.getElementById('cart-count');
+                    if (badge) badge.innerText = count;
+                } catch(e) {}
+            }
+        }
+        function toggleCart() {
+            window.location.href = 'shop.html?cart=true';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchQuery = urlParams.get('search');
+            if (searchQuery && document.getElementById('global-search-input')) {
+                document.getElementById('global-search-input').value = searchQuery;
+            }
+            updateWishlistBadge();
+            updateCartBadge();
+        });
+        window.addEventListener('pageshow', () => {
+            updateWishlistBadge();
+            updateCartBadge();
+        });
+
+        window.onload = () => {
+            loadTracking();
+        };
     </script>
+    <script src="toast.js"></script>
 </body>
 </html>

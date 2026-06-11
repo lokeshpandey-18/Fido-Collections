@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fido-cache-v5'; // Incremented version to force refresh
+const CACHE_NAME = 'fido-cache-v6'; // Incremented version to force refresh
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -60,7 +60,9 @@ self.addEventListener('fetch', event => {
               cache.put(event.request, networkResponse.clone());
             }
             return networkResponse;
-          }).catch(() => cachedResponse);
+          }).catch(() => {
+              return cachedResponse || new Response(JSON.stringify({ error: "Offline" }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+          });
           return cachedResponse || fetchPromise;
         });
       })
@@ -79,6 +81,12 @@ self.addEventListener('fetch', event => {
             caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
           }
           return networkResponse;
+        }).catch(() => {
+            // Fallback for failed image fetch
+            return new Response(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#eee"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#aaa">Offline Image</text></svg>',
+              { headers: { 'Content-Type': 'image/svg+xml' } }
+            );
         });
       })
     );
@@ -104,10 +112,10 @@ self.addEventListener('fetch', event => {
 
         // Navigation fallback to offline.html
         if (event.request.mode === 'navigate') {
-          return cache.match(OFFLINE_URL);
+          return cache.match(OFFLINE_URL) || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
         }
         
-        return null;
+        return new Response('', { status: 503, statusText: 'Service Unavailable' });
       })
   );
 });

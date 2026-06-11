@@ -39,6 +39,63 @@ if (!process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET.includes
     console.warn("⚠️ WARNING: Razorpay Key Secret is missing or using placeholder in .env");
 }
 
+const crypto = require('crypto');
+const JWT_SECRET = process.env.JWT_SECRET || 'fido_default_jwt_secret_key_12345';
+
+function hashPassword(password) {
+    if (!password) return '';
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.pbkdf2Sync(password, salt, 1000, 64, 'sha512').toString('hex');
+    return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, storedPassword) {
+    if (!storedPassword) return false;
+    if (!storedPassword.includes(':')) {
+        // Backward compatibility for existing plaintext passwords
+        return password === storedPassword;
+    }
+    const [salt, hash] = storedPassword.split(':');
+    const verifyHash = crypto.pbkdf2Sync(password, salt, 1000, 64, 'sha512').toString('hex');
+    return hash === verifyHash;
+}
+
+function generateToken(email, role = 'customer') {
+    const expires = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
+    const payload = `${email}:${role}:${expires}`;
+    const signature = crypto.createHmac('sha256', JWT_SECRET).update(payload).digest('hex');
+    return `${payload}:${signature}`;
+}
+
+function verifyToken(token) {
+    if (!token) return null;
+    const parts = token.split(':');
+    if (parts.length !== 4) return null;
+    const [email, role, expiresStr, signature] = parts;
+    const expires = parseInt(expiresStr);
+    if (Date.now() > expires) return null;
+
+    const payload = `${email}:${role}:${expiresStr}`;
+    const expectedSignature = crypto.createHmac('sha256', JWT_SECRET).update(payload).digest('hex');
+    const sigBuf = Buffer.from(signature, 'hex');
+    const expBuf = Buffer.from(expectedSignature, 'hex');
+    if (sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf)) {
+        return { email, role };
+    }
+    return null;
+}
+
+function isAdmin(req, res, next) {
+    const authHeader = req.headers.authorization;
+    const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    const decoded = verifyToken(token);
+    if (decoded && decoded.role === 'admin') {
+        next();
+    } else {
+        res.status(403).json({ success: false, message: 'Unauthorized: Admin access required' });
+    }
+}
+
 const DEFAULT_DATA = {
     products: [],
     orders: [],
@@ -57,12 +114,11 @@ const LOCAL_DB = process.env.VERCEL ? '/tmp/data.json' : path.join(__dirname, 'd
 let syncTimeout = null;
 const SYNC_DEBOUNCE_TIME = 2000; // 2 seconds
 
-async function readData() {
-    // 1. Memory Cache
-    if (serverCache && (Date.now() - lastCacheUpdate < CACHE_DURATION)) {
-        return serverCache;
-    }
+let isRevalidating = false;
 
+async function revalidateCache() {
+    if (isRevalidating) return;
+    isRevalidating = true;
     try {
         const fetchPromise = supabase
             .from('global_state')
@@ -71,14 +127,14 @@ async function readData() {
             .single();
 
         const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error("Supabase Timeout")), 30000)
+            setTimeout(() => reject(new Error("Supabase Timeout")), 15000)
         );
 
         const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);
         
         if (error || !data) {
             if (error && error.code === 'PGRST116') {
-                console.log("No data found, using local fallback...");
+                console.log("No data found in Supabase, using defaults.");
             } else {
                 console.error("Supabase Error:", error?.message || error);
             }
@@ -88,32 +144,52 @@ async function readData() {
         serverCache = { ...DEFAULT_DATA, ...(data.data || {}) };
         lastCacheUpdate = Date.now();
         
-        // Update local fallback file in background
+        // Update local fallback file
         fs.writeFile(LOCAL_DB, JSON.stringify(serverCache), (err) => {
             if (err) console.error("Local Save Error:", err);
         });
-
-        return serverCache;
+        console.log("✅ Cache revalidated and saved successfully.");
     } catch (err) {
-        console.warn("Using Local Fallback:", err.message);
-        
-        // Try to load from local file
-        if (fs.existsSync(LOCAL_DB)) {
-            try {
-                const localData = JSON.parse(fs.readFileSync(LOCAL_DB, 'utf8'));
-                serverCache = { ...DEFAULT_DATA, ...localData };
-                lastCacheUpdate = Date.now();
-                return serverCache;
-            } catch (e) {
-                console.error("Local Parse Error:", e);
-            }
-        }
+        console.warn("Revalidation failed:", err.message);
         if (!serverCache) {
             serverCache = { ...DEFAULT_DATA };
         }
-        if (!serverCache.visitors) serverCache.visitors = { total: 0, emails: [] };
+    } finally {
+        isRevalidating = false;
+    }
+}
+
+async function readData() {
+    const now = Date.now();
+    const isExpired = !serverCache || (now - lastCacheUpdate >= CACHE_DURATION);
+
+    // 1. Memory Cache
+    if (serverCache) {
+        if (isExpired) {
+            console.log("🔄 Cache expired. Revalidating from Supabase in background...");
+            revalidateCache().catch(err => console.error("Background revalidation error:", err));
+        }
         return serverCache;
     }
+
+    // 2. Disk Cache Fallback (Immediate return if exists, then revalidate in background)
+    if (fs.existsSync(LOCAL_DB)) {
+        try {
+            const localData = JSON.parse(fs.readFileSync(LOCAL_DB, 'utf8'));
+            serverCache = { ...DEFAULT_DATA, ...localData };
+            lastCacheUpdate = now;
+            console.log("💾 Loaded database from disk cache. Revalidating from Supabase in background...");
+            revalidateCache().catch(err => console.error("Background revalidation error:", err));
+            return serverCache;
+        } catch (e) {
+            console.error("Local Parse Error:", e);
+        }
+    }
+
+    // 3. Synchronous Fetch (If no memory or disk cache exists at all)
+    console.log("🔄 Cache miss. Fetching from Supabase synchronously...");
+    await revalidateCache();
+    return serverCache || { ...DEFAULT_DATA };
 }
 
 async function writeData(jsonData) {
@@ -154,8 +230,14 @@ app.use(express.static(path.join(__dirname, '..')));
 // =========================
 // GET ALL DATA (For initial load)
 // =========================
-app.get('/api/data', async (req, res) => {
+app.get('/api/data', isAdmin, async (req, res) => {
     res.json(await readData());
+});
+
+app.get('/api/config', (req, res) => {
+    res.json({
+        googleClientId: process.env.GOOGLE_CLIENT_ID || '855848529235-dummyclientid.apps.googleusercontent.com'
+    });
 });
 
 // =========================
@@ -182,7 +264,7 @@ app.get('/api/products/:id', async (req, res) => {
     }
 });
 
-app.post('/api/products', async (req, res) => {
+app.post('/api/products', isAdmin, async (req, res) => {
     const data = await readData();
     const newProduct = {
         id: Date.now(),
@@ -193,14 +275,14 @@ app.post('/api/products', async (req, res) => {
     res.status(201).json({ message: "Product added successfully", data: [newProduct] });
 });
 
-app.delete('/api/products/:id', async (req, res) => {
+app.delete('/api/products/:id', isAdmin, async (req, res) => {
     const data = await readData();
     data.products = data.products.filter(p => p.id != req.params.id);
     await writeData(data);
     res.json({ message: "Product deleted successfully" });
 });
 
-app.put('/api/products/:id', async (req, res) => {
+app.put('/api/products/:id', isAdmin, async (req, res) => {
     const data = await readData();
     const index = data.products.findIndex(p => p.id == req.params.id);
     if (index > -1) {
@@ -216,19 +298,39 @@ app.put('/api/products/:id', async (req, res) => {
 // ORDERS ENDPOINTS
 // =========================
 app.get('/api/orders/user/:userEmail', async (req, res) => {
+    let email = req.params.userEmail;
+    if (email) email = email.trim().toLowerCase();
+
+    // Verify user authorization
+    const authHeader = req.headers.authorization;
+    const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    const decoded = verifyToken(token);
+    if (!decoded || (decoded.email !== email && decoded.role !== 'admin')) {
+        return res.status(403).json({ success: false, message: 'Unauthorized' });
+    }
+
     const data = await readData();
-    const myOrders = data.orders.filter(o => o.userEmail === req.params.userEmail);
+    const myOrders = data.orders.filter(o => o.userEmail && o.userEmail.trim().toLowerCase() === email);
     res.json(myOrders);
 });
 
 app.get('/api/orders/:id', async (req, res) => {
     const data = await readData();
     const order = data.orders.find(o => o.orderId === req.params.id);
-    if (order) {
-        res.json(order);
-    } else {
-        res.status(404).json({ message: "Order not found" });
+    if (!order) {
+        return res.status(404).json({ message: "Order not found" });
     }
+
+    // Verify user authorization: user can only see their own order, unless they are admin
+    const authHeader = req.headers.authorization;
+    const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    const decoded = verifyToken(token);
+    const orderUserEmail = order.userEmail ? order.userEmail.trim().toLowerCase() : '';
+    if (!decoded || (decoded.email !== orderUserEmail && decoded.role !== 'admin')) {
+        return res.status(403).json({ success: false, message: 'Unauthorized' });
+    }
+
+    res.json(order);
 });
 
 app.post('/api/orders', async (req, res) => {
@@ -264,7 +366,7 @@ app.post('/api/orders', async (req, res) => {
     res.status(201).json({ message: "Order placed successfully", orderId: newOrder.orderId });
 });
 
-app.put('/api/orders/:id', async (req, res) => {
+app.put('/api/orders/:id', isAdmin, async (req, res) => {
     const data = await readData();
     const index = data.orders.findIndex(o => o.orderId == req.params.id);
     if (index > -1) {
@@ -332,14 +434,14 @@ app.get('/api/pincodes/:pin', async (req, res) => {
     }
 });
 
-app.post('/api/pincodes', async (req, res) => {
+app.post('/api/pincodes', isAdmin, async (req, res) => {
     const data = await readData();
     data.pincodes = { ...data.pincodes, ...req.body };
     await writeData(data);
     res.json({ message: "Pincode updated successfully" });
 });
 
-app.delete('/api/pincodes/:pin', async (req, res) => {
+app.delete('/api/pincodes/:pin', isAdmin, async (req, res) => {
     const data = await readData();
     delete data.pincodes[req.params.pin];
     await writeData(data);
@@ -361,7 +463,7 @@ app.post('/api/track-visit', async (req, res) => {
         const data = await readData();
         if (!data.visitors) data.visitors = { total: 0, emails: [] };
         
-        data.visitors.total++;
+        data.visitors.total = (data.visitors.total || 0) + 1;
         let isNewVisitor = false;
         
         if (email && email.includes('@')) {
@@ -377,13 +479,8 @@ app.post('/api/track-visit', async (req, res) => {
             if (data.visitors.emails.length > 1000) data.visitors.emails.pop();
         }
         
-        // Save to Database only if a new email was registered/logged in to save bandwidth/speed,
-        // or if we just want to update memory cache for returning sessions
-        if (isNewVisitor) {
-            await writeData(data);
-        } else if (typeof serverCache !== 'undefined') {
-            serverCache = data;
-        }
+        // Save to Database on every visit to ensure total visits persist correctly across serverless restarts
+        await writeData(data);
         
         res.json({ success: true });
     } catch (err) {
@@ -391,7 +488,7 @@ app.post('/api/track-visit', async (req, res) => {
     }
 });
 
-app.post('/api/settings', async (req, res) => {
+app.post('/api/settings', isAdmin, async (req, res) => {
     const data = await readData();
     data.settings = { ...data.settings, ...req.body };
     await writeData(data);
@@ -402,12 +499,30 @@ app.post('/api/settings', async (req, res) => {
 // CARTS ENDPOINTS
 // =========================
 app.get('/api/carts/:userId', async (req, res) => {
+    const userId = req.params.userId;
+    if (!userId.startsWith('guest')) {
+        const authHeader = req.headers.authorization;
+        const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+        const decoded = verifyToken(token);
+        if (!decoded || (decoded.email !== userId && decoded.role !== 'admin')) {
+            return res.status(403).json({ success: false, message: 'Unauthorized' });
+        }
+    }
     const data = await readData();
     if (!data.carts) data.carts = {};
     res.json(data.carts[req.params.userId] || []);
 });
 
 app.post('/api/carts/:userId', async (req, res) => {
+    const userId = req.params.userId;
+    if (!userId.startsWith('guest')) {
+        const authHeader = req.headers.authorization;
+        const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+        const decoded = verifyToken(token);
+        if (!decoded || (decoded.email !== userId && decoded.role !== 'admin')) {
+            return res.status(403).json({ success: false, message: 'Unauthorized' });
+        }
+    }
     const data = await readData();
     if (!data.carts) data.carts = {};
     data.carts[req.params.userId] = req.body || [];
@@ -622,7 +737,47 @@ Do not include any markdown formatting (like \`\`\`json) in your output. Return 
         
         const targetColor = dominantColor || { r: 128, g: 128, b: 128 }; // Default grey
         
-        // Score each product based on color similarity and skin tone suitability
+        		// Simplified recommendation: prioritize products whose colors match the user's skin tone
+		// Filter by selected category if provided
+		let filteredProducts = catalogProducts;
+		if (category && category !== 'all') {
+		    if (category === 'Kurti') {
+		        filteredProducts = filteredProducts.filter(p => !p.category || p.category === 'Short Kurtis');
+		    } else if (category === 'Pent') {
+		        filteredProducts = filteredProducts.filter(p => p.category === 'Pent');
+		    }
+		}
+
+		// Keep only products that have at least one suitable color for the detected skin tone
+		const skinToneProducts = filteredProducts.filter(p => {
+		    const productColors = p.colors || (p.color ? [p.color] : []);
+		    return productColors.some(c => {
+		        const colorName = typeof c === 'object' ? c.name : c;
+		        return suitableColors.some(sc => colorName && colorName.toLowerCase().includes(sc));
+		    });
+		});
+
+		// If none match skin tone, fall back to original filtered list
+		const finalList = skinToneProducts.length > 0 ? skinToneProducts : filteredProducts;
+
+		// Take up to 3 recommendations (simple deterministic order)
+		const topRecommendations = finalList.slice(0, 3).map(p => ({
+		    ...p,
+		    matchPercentage: skinToneProducts.includes(p) ? 90 : 70,
+		    reason: skinToneProducts.includes(p)
+		        ? `The colors of this item complement your ${skinToneName} skin tone.`
+		        : `This item matches your selected category.`,
+		    stylingAdvice: p.category && p.category.toLowerCase().includes('pent')
+		        ? "Pair these trousers with a complementary kurti and neutral accessories."
+		        : "Style this kurti with matching bottoms and subtle jewelry."
+		}));
+
+		res.json({
+		    success: true,
+		    aiPowered: false,
+		    recommendations: topRecommendations
+		});
+		return;
         const scoredProducts = catalogProducts.map(p => {
             const productColors = p.colors || (p.color ? [p.color] : []);
             if (productColors.length === 0) {
@@ -784,7 +939,9 @@ app.post('/api/auth/verify-otp', async (req, res) => {
         if (!data.users) data.users = {};
         const user = data.users[email] || {};
         const hasPassword = !!user.password;
-        res.json({ success: true, message: 'OTP Verified', hasPassword });
+        // Issue a token so the user gets a session after OTP login
+        const token = generateToken(email, user.role || 'customer');
+        res.json({ success: true, message: 'OTP Verified', hasPassword, token });
     } else {
         res.status(400).json({ success: false, message: 'Invalid or Expired OTP' });
     }
@@ -803,9 +960,84 @@ app.post('/api/auth/set-password', async (req, res) => {
     if (email) email = email.trim().toLowerCase();
     const data = await readData();
     if (!data.users) data.users = {};
-    data.users[email] = { ...data.users[email], password: password };
+    data.users[email] = { ...data.users[email], password: hashPassword(password) };
     await writeData(data);
     res.json({ success: true, message: 'Password set successfully' });
+});
+
+app.get('/api/auth/profile', async (req, res) => {
+    let { email } = req.query;
+    if (email) email = email.trim().toLowerCase();
+    if (!email) return res.status(400).json({ success: false, message: 'Email is required' });
+    
+    // Verify user authorization
+    const authHeader = req.headers.authorization;
+    const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    const decoded = verifyToken(token);
+    if (!decoded || (decoded.email !== email && decoded.role !== 'admin')) {
+        return res.status(403).json({ success: false, message: 'Unauthorized' });
+    }
+
+    const data = await readData();
+    const user = data.users && data.users[email];
+    if (user) {
+        const { password, ...profile } = user;
+        res.json({ success: true, profile });
+    } else {
+        res.json({ success: true, profile: {} });
+    }
+});
+
+app.post('/api/auth/update-profile', async (req, res) => {
+    let { email, name, phone, address, pincode, gender, dob, savedAddresses, savedCards } = req.body;
+    if (email) email = email.trim().toLowerCase();
+    if (!email) return res.status(400).json({ success: false, message: 'Email is required' });
+
+    // Verify user authorization
+    const authHeader = req.headers.authorization;
+    const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    const decoded = verifyToken(token);
+    if (!decoded || (decoded.email !== email && decoded.role !== 'admin')) {
+        return res.status(403).json({ success: false, message: 'Unauthorized' });
+    }
+
+    const data = await readData();
+    if (!data.users) data.users = {};
+    data.users[email] = {
+        ...data.users[email],
+        name: name !== undefined ? name : (data.users[email].name || ''),
+        phone: phone !== undefined ? phone : (data.users[email].phone || ''),
+        address: address !== undefined ? address : (data.users[email].address || ''),
+        pincode: pincode !== undefined ? pincode : (data.users[email].pincode || ''),
+        gender: gender !== undefined ? gender : (data.users[email].gender || ''),
+        dob: dob !== undefined ? dob : (data.users[email].dob || ''),
+        savedAddresses: savedAddresses !== undefined ? savedAddresses : (data.users[email].savedAddresses || []),
+        savedCards: savedCards !== undefined ? savedCards : (data.users[email].savedCards || [])
+    };
+    await writeData(data);
+    res.json({ success: true, message: 'Profile updated successfully' });
+});
+
+app.post('/api/auth/register', async (req, res) => {
+    let { email, password, name } = req.body;
+    if (email) email = email.trim().toLowerCase();
+    if (!email || !password) return res.status(400).json({ success: false, message: 'Email and password are required' });
+    const data = await readData();
+    if (!data.users) data.users = {};
+    
+    // Check if user already exists
+    if (data.users[email] && data.users[email].password) {
+        return res.status(400).json({ success: false, message: 'User already exists' });
+    }
+    
+    data.users[email] = {
+        ...data.users[email],
+        password: hashPassword(password),
+        name: name || '',
+        role: 'customer'
+    };
+    await writeData(data);
+    res.json({ success: true, message: 'User registered successfully' });
 });
 
 app.post('/api/auth/login-password', async (req, res) => {
@@ -813,11 +1045,37 @@ app.post('/api/auth/login-password', async (req, res) => {
     if (email) email = email.trim().toLowerCase();
     const data = await readData();
     const user = data.users && data.users[email];
-    if (user && user.password === password) {
-        res.json({ success: true, message: 'Login success' });
+    if (user && verifyPassword(password, user.password)) {
+        // Automatically upgrade password to hash if it was plaintext
+        if (user.password === password) {
+            user.password = hashPassword(password);
+            await writeData(data);
+        }
+        const token = generateToken(email, user.role || 'customer');
+        res.json({ success: true, message: 'Login success', token });
     } else {
         res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
+});
+
+app.post('/api/auth/google-login', async (req, res) => {
+    let { email, name } = req.body;
+    if (email) email = email.trim().toLowerCase();
+    if (!email) return res.status(400).json({ success: false, message: 'Email is required' });
+    const data = await readData();
+    if (!data.users) data.users = {};
+    if (!data.users[email]) {
+        data.users[email] = {
+            name: name || '',
+            password: '',
+            savedAddresses: [],
+            savedCards: [],
+            role: 'customer'
+        };
+        await writeData(data);
+    }
+    const token = generateToken(email, data.users[email].role || 'customer');
+    res.json({ success: true, message: 'Google sign-in successful', token });
 });
 
 app.post('/api/auth/admin-login', (req, res) => {
@@ -825,7 +1083,8 @@ app.post('/api/auth/admin-login', (req, res) => {
     const adminEmail = process.env.ADMIN_EMAIL ? process.env.ADMIN_EMAIL.trim().toLowerCase() : '';
     const adminPass = process.env.ADMIN_PASS ? process.env.ADMIN_PASS.trim() : '';
     if (email.trim().toLowerCase() === adminEmail && password === adminPass) {
-        res.json({ success: true, role: 'admin' });
+        const token = generateToken(adminEmail, 'admin');
+        res.json({ success: true, role: 'admin', token });
     } else {
         res.status(401).json({ success: false, message: "Invalid Admin Credentials" });
     }
@@ -884,6 +1143,9 @@ app.post('/api/razorpay/verify-payment', async (req, res) => {
 });
 
 // Final Fallback for API routing
+if (!process.env.VERCEL) {
+    app.use(express.static(path.join(__dirname, '..')));
+}
 app.use((req, res) => {
     if (req.path.startsWith('/api/')) {
         return res.status(404).json({ message: "API route not found" });

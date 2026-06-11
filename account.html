@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/x-icon" href="assets/app_icon.png">
+    <link rel="apple-touch-icon" href="assets/app_icon.png">
+    <title>My Account | FIDO Collections</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #faf9f6;
+            color: #1a1a1a;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+        }
+
+        .input-premium {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.3s ease;
+            color: #1a1a1a;
+        }
+
+        .input-premium:focus {
+            background: #ffffff;
+            border-color: #ff6b81;
+            box-shadow: 0 0 0 4px rgba(255, 107, 129, 0.1);
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: #718096;
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active-tab {
+            background: black;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        .bank-card {
+            position: relative;
+            height: 180px;
+            border-radius: 20px;
+            padding: 24px;
+            color: white;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .bank-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .bank-card::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+        }
+    </style>
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 md:gap-3 shrink-0">
+                <img id="main-logo-img" src="assets/app_icon.png"
+                    class="w-10 h-10 md:w-12 md:h-12 object-cover rounded-full border border-gray-100 shadow-sm">
+                <a href="index.html" class="flex flex-col leading-none no-underline">
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
+                </a>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-xs md:max-w-md relative">
+                <div class="relative flex items-center">
+                    <input type="text" id="global-search-input" placeholder="Search Kurti, Pent..." onkeydown="if(event.key === 'Enter') triggerGlobalSearch()"
+                        class="w-full bg-white/60 border border-gray-200 rounded-full py-2 text-xs font-semibold outline-none transition focus:border-[#ff6b81] focus:bg-white shadow-sm placeholder:text-gray-400 text-black" style="padding-left: 2.25rem; padding-right: 1rem;">
+                    <button onclick="triggerGlobalSearch()" class="absolute text-gray-400 hover:text-[#ff6b81] transition bg-transparent border-0 cursor-pointer text-xs" style="left: 0.75rem;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Links -->
+            <nav id="desktop-nav" class="hidden md:flex space-x-4 lg:space-x-6 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.15em] items-center shrink-0">
+                <a href="index.html" id="nav-home" class="hover:text-[#ff6b81] transition no-underline text-black">Home</a>
+                <a href="shop.html" id="nav-shop" class="hover:text-[#ff6b81] transition no-underline text-black">Shop</a>
+                <a href="pents.html" id="nav-pents" class="hover:text-[#ff6b81] transition no-underline text-black">Pents</a>
+                <a href="style-match.html" id="nav-style" class="hover:text-[#ff6b81] transition no-underline text-black">AI Style Finder</a>
+                <a href="wishlist.html" id="nav-wishlist" class="hover:text-[#ff6b81] transition no-underline text-black">Wishlist</a>
+                <a href="orders.html" id="nav-orders" class="hover:text-[#ff6b81] transition no-underline text-black">My Orders</a>
+                <a href="account.html" id="nav-account" class="text-[#ff6b81] border-b-2 border-[#ff6b81] pb-1">Account</a>
+                <a href="admin.html" id="nav-admin" class="hover:text-blue-600 text-blue-500 font-bold transition no-underline hidden">🛠 Admin Panel</a>
+            </nav>
+
+            <!-- Quick Icons (Cart/Wishlist for mobile/desktop quick access) -->
+            <div class="flex items-center gap-4 shrink-0">
+                <!-- Wishlist Quick Icon -->
+                <a href="wishlist.html" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="far fa-heart text-lg"></i>
+                    <span id="wishlist-count" class="absolute -top-2 -right-2 bg-[#ff6b81] text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+                <!-- Cart Quick Icon -->
+                <a href="#" onclick="toggleCart(); return false;" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="fas fa-shopping-bag text-lg"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto py-12 px-6 flex-grow w-full">
+        <div id="account-content">
+            <!-- Loader -->
+            <div class="flex justify-center py-20">
+                <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-black"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="pb-24 mt-20 bg-black text-white">
+        <div class="pt-16 pb-16 px-6 md:px-20">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Quick links</h4>
+                    <ul class="space-y-3 text-[13px] text-gray-300 list-none p-0 text-left">
+                        <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
+                        <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Short Kurtis</a></li>
+                        <li><a href="pents.html" class="hover:text-white transition no-underline text-gray-300">Pents</a></li>
+                        <li><a href="style-match.html" class="hover:text-white transition no-underline text-gray-300">AI Style Finder</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Info</h4>
+                    <ul class="space-y-3 text-[13px] text-gray-300 uppercase list-none p-0">
+                        <li><a href="privacy-policy.html" class="hover:text-white transition no-underline text-gray-300">Privacy Policy</a></li>
+                        <li><a href="terms.html" class="hover:text-white transition no-underline text-gray-300">Terms & Conditions</a></li>
+                        <li><a href="shipping.html" class="hover:text-white transition no-underline text-gray-300">Shipping Policy</a></li>
+                        <li><a href="refund.html" class="hover:text-white transition no-underline text-gray-300">Refund/Cancellation</a></li>
+                        <li><a href="contact.html" class="hover:text-white transition no-underline text-gray-300">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Get Our App</h4>
+                    <div id="apk-download-container">
+                        <button onclick="installApp()" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all mt-2 w-full text-left cursor-pointer border-0">
+                            <div class="bg-white text-black p-2 rounded-lg group-hover:scale-110 transition-transform">📲</div>
+                            <div>
+                                <p class="text-[10px] font-bold m-0 leading-tight uppercase text-white">INSTALL APP</p>
+                                <p class="text-[8px] opacity-60 m-0 uppercase text-white">For Android & iOS</p>
+                            </div>
+                        </button>
+                        <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Fast, Secure & Takes No Space</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="py-12 px-6 md:px-20 border-t border-white/10">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+                <div class="w-full md:w-1/2">
+                    <h4 class="text-sm font-bold uppercase mb-4 tracking-widest">Subscribe for Updates</h4>
+                    <div id="newsletter-form" class="flex border border-white/20 p-1 bg-white/5 rounded-lg">
+                        <input type="email" id="newsletter-email" placeholder="Enter your email"
+                            class="bg-transparent flex-1 px-4 py-2 outline-none text-sm placeholder:text-gray-500 text-white border-0">
+                        <button onclick="subscribeNewsletter()"
+                            class="px-6 py-2 bg-white text-black rounded-md font-bold text-xs uppercase tracking-widest hover:bg-gray-200 transition border-0 cursor-pointer">Join</button>
+                    </div>
+                    <p id="subscribe-msg" class="text-[10px] mt-2 font-bold uppercase tracking-widest hidden"></p>
+                </div>
+
+                <div class="flex flex-col items-start md:items-end gap-4">
+                    <div class="flex space-x-6 text-xl">
+                        <a href="https://fidocollections.vercel.app" class="text-white/60 hover:text-white transition" title="Website"><i class="fas fa-globe"></i></a>
+                        <a href="https://www.instagram.com/fido__collections?igsh=MThpaGZmaWoyNTdmcw==" target="_blank"
+                            class="text-white/60 hover:text-white transition" title="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/917533912631" target="_blank" class="text-white/60 hover:text-white transition" title="WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                    <div class="text-[10px] text-gray-500 tracking-[0.2em] uppercase">
+                        &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 z-[90] pb-safe shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+        <div class="flex justify-around items-center h-16">
+            <a href="index.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Home</span>
+            </a>
+            <a href="shop.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-tshirt text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Shop</span>
+            </a>
+            <a href="style-match.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-magic text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">AI Match</span>
+            </a>
+            <a href="orders.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline relative">
+                <i class="fas fa-clipboard-list text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Orders</span>
+            </a>
+            <a href="account.html" class="flex flex-col items-center justify-center w-full h-full transition no-underline text-[#ff6b81]">
+                <i class="fas fa-user text-lg mb-1 text-[#ff6b81]"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest text-[#ff6b81]">Account</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        const API_URL = '/api';
+
+        function toggleCart() {
+            window.location.href = 'shop.html?cart=true';
+        }
+
+        function triggerGlobalSearch() {
+            const input = document.getElementById('global-search-input');
+            if (!input) return;
+            const query = input.value.trim();
+            if (query) {
+                window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
+            } else {
+                window.location.href = `shop.html`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchQuery = urlParams.get('search');
+            if (searchQuery && document.getElementById('global-search-input')) {
+                document.getElementById('global-search-input').value = searchQuery;
+            }
+        });
+
+        // Wishlist Badge update
+        function getWishlistUserId() {
+            return localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId') || 'guest';
+        }
+        function getWishlist() {
+            try {
+                return JSON.parse(localStorage.getItem(`fido_wishlist_${getWishlistUserId()}`)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+        function updateWishlistBadge() {
+            const badge = document.getElementById('wishlist-count');
+            if (badge) {
+                badge.innerText = getWishlist().length;
+            }
+        }
+        window.addEventListener('DOMContentLoaded', updateWishlistBadge);
+        window.addEventListener('pageshow', updateWishlistBadge);
+
+        // Cart Badge update on load
+        function updateCartBadge() {
+            const userId = getWishlistUserId();
+            const localCart = localStorage.getItem(`fido_cart_${userId}`);
+            if (localCart) {
+                try {
+                    const cart = JSON.parse(localCart);
+                    const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+                    const badge = document.getElementById('cart-count');
+                    if (badge) badge.innerText = count;
+                    const mobBadge = document.getElementById('cart-count-mobile');
+                    if (mobBadge) mobBadge.innerText = count;
+                } catch(e) {}
+            }
+        }
+        window.addEventListener('DOMContentLoaded', updateCartBadge);
+        window.addEventListener('pageshow', updateCartBadge);
+
+        // Account specific logic
+        let userProfile = {};
+        let activeTabId = 'account-details';
+
+        function switchTab(tabId) {
+            activeTabId = tabId;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('onclick').includes(tabId)) {
+                    btn.className = "tab-btn active-tab flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0 text-left cursor-pointer w-full";
+                } else {
+                    btn.className = "tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0 text-left cursor-pointer w-full text-gray-500 hover:text-black";
+                }
+            });
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.add('hidden');
+            });
+            const activePane = document.getElementById(`tab-${tabId}`);
+            if (activePane) activePane.classList.remove('hidden');
+        }
+
+        async function updateProfileOnServer() {
+            const email = localStorage.getItem('currentUserEmail');
+            const payload = {
+                email,
+                name: userProfile.name,
+                phone: userProfile.phone,
+                address: userProfile.address,
+                pincode: userProfile.pincode,
+                gender: userProfile.gender,
+                dob: userProfile.dob,
+                savedAddresses: userProfile.savedAddresses,
+                savedCards: userProfile.savedCards
+            };
+            const res = await fetch(`${API_URL}/auth/update-profile`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        async function loadProfile() {
+            const userRole = localStorage.getItem('userRole');
+            const navAdmin = document.getElementById('nav-admin');
+            if (navAdmin) {
+                if (userRole === 'admin') navAdmin.classList.remove('hidden');
+                else navAdmin.classList.add('hidden');
+            }
+
+            const content = document.getElementById('account-content');
+            const currentUserEmail = localStorage.getItem('currentUserEmail');
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+
+            if (!isLoggedIn || !currentUserEmail) {
+                content.innerHTML = `
+                    <div class="text-center py-20 space-y-6">
+                        <div class="text-4xl opacity-20">🔒</div>
+                        <h4 class="font-black uppercase tracking-widest">Login Required</h4>
+                        <p class="text-gray-400 text-sm">Please login to view and update your profile details.</p>
+                        <a href="login.html" class="inline-block bg-black text-white px-10 py-4 rounded-full font-bold uppercase tracking-widest text-[11px] no-underline">LOGIN NOW</a>
+                    </div>`;
+                return;
+            }
+
+            try {
+                // Fetch profile
+                const res = await fetch(`${API_URL}/auth/profile?email=${encodeURIComponent(currentUserEmail)}`);
+                if (res.status === 403) {
+                    // Token expired or invalid - clear session and redirect
+                    localStorage.removeItem('isLoggedIn');
+                    localStorage.removeItem('authToken');
+                    localStorage.removeItem('userRole');
+                    localStorage.removeItem('currentUserEmail');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                const result = await res.json();
+                userProfile = result.profile || {};
+
+                // Initialize arrays if they don't exist
+                if (!userProfile.savedAddresses) {
+                    userProfile.savedAddresses = [];
+                    if (userProfile.address) {
+                        userProfile.savedAddresses.push({
+                            id: 'default',
+                            label: 'Primary Address',
+                            name: userProfile.name || '',
+                            phone: userProfile.phone || '',
+                            address: userProfile.address || '',
+                            pincode: userProfile.pincode || '',
+                            isDefault: true
+                        });
+                    }
+                }
+                if (!userProfile.savedCards) {
+                    userProfile.savedCards = [];
+                }
+
+                renderDashboard();
+            } catch (err) {
+                console.error(err);
+                content.innerHTML = '<p class="text-center py-20 text-red-500 font-bold uppercase tracking-widest">Failed to load profile details.</p>';
+            }
+        }
+
+        const gradients = [
+            'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+            'linear-gradient(135deg, #7F00FF 0%, #E100FF 100%)',
+            'linear-gradient(135deg, #f857a6 0%, #ff5858 100%)',
+            'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)'
+        ];
+
+        function renderDashboard() {
+            const userRole = localStorage.getItem('userRole');
+            const content = document.getElementById('account-content');
+            const currentUserEmail = localStorage.getItem('currentUserEmail');
+            const displayName = userProfile.name || 'User';
+            const displayInitials = userProfile.name 
+                ? userProfile.name.trim().split(/\s+/).map(n => n[0]).join('').substring(0, 2).toUpperCase() 
+                : currentUserEmail.substring(0, 2).toUpperCase();
+
+            content.innerHTML = `
+                <div class="space-y-8">
+                    <!-- Top Welcome Card -->
+                    <div class="glass-card p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-6">
+                        <div class="flex items-center gap-4 text-left">
+                            <div class="h-16 w-16 bg-[#ff6b81]/15 text-[#ff6b81] rounded-full flex items-center justify-center font-bold text-2xl">
+                                ${displayInitials}
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-black uppercase tracking-tight m-0" id="welcome-name">Welcome Back, ${displayName}</h2>
+                                <p class="text-gray-400 text-xs font-bold uppercase tracking-wider mt-1 m-0">${currentUserEmail}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            ${userRole === 'admin' ? '<a href="admin.html" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-bold text-xs uppercase tracking-widest transition-all no-underline inline-block">🛠 Admin Panel</a>' : ''}
+                            <button onclick="handleLogout()" class="px-8 py-3 bg-black hover:bg-neutral-800 text-white rounded-full font-bold text-xs uppercase tracking-widest transition-all cursor-pointer border-0">
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tab Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                        <!-- Sidebar Navigation (Desktop) / Horizontal Tabs (Mobile) -->
+                        <div class="lg:col-span-1 flex lg:flex-col overflow-x-auto lg:overflow-x-visible gap-2 pb-4 lg:pb-0 border-b lg:border-b-0 lg:border-r border-gray-200 scrollbar-none whitespace-nowrap">
+                            <button onclick="switchTab('account-details')" class="tab-btn active-tab flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0 text-left cursor-pointer w-full">
+                                <i class="fas fa-user-cog text-base"></i>
+                                <span>Account Details</span>
+                            </button>
+                            <button onclick="switchTab('password-update')" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0 text-left cursor-pointer w-full text-gray-500 hover:text-black">
+                                <i class="fas fa-key text-base"></i>
+                                <span>Password Updation</span>
+                            </button>
+                            <button onclick="switchTab('saved-addresses')" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0 text-left cursor-pointer w-full text-gray-500 hover:text-black">
+                                <i class="fas fa-map-marker-alt text-base"></i>
+                                <span>Saved Addresses</span>
+                            </button>
+                            <button onclick="switchTab('saved-cards')" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0 text-left cursor-pointer w-full text-gray-500 hover:text-black">
+                                <i class="fas fa-credit-card text-base"></i>
+                                <span>Saved Cards</span>
+                            </button>
+                        </div>
+
+                        <!-- Tab Content Area -->
+                        <div class="lg:col-span-3">
+                            <!-- 1. Account Details -->
+                            <div id="tab-account-details" class="tab-pane glass-card p-6 md:p-8 space-y-6 text-left">
+                                <div class="flex items-center gap-2 border-b border-gray-150 pb-3">
+                                    <h3 class="text-sm font-black uppercase tracking-wider m-0">Account Details</h3>
+                                </div>
+                                <form id="account-details-form" onsubmit="saveAccountDetails(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="flex flex-col gap-1.5 col-span-2">
+                                        <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Email Address (Read-only)</label>
+                                        <input type="email" value="${currentUserEmail}" class="input-premium bg-gray-100 cursor-not-allowed" disabled>
+                                    </div>
+                                    <div class="flex flex-col gap-1.5">
+                                        <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Full Name</label>
+                                        <input type="text" id="profile-name" value="${userProfile.name || ''}" placeholder="Enter full name" class="input-premium" required>
+                                    </div>
+                                    <div class="flex flex-col gap-1.5">
+                                        <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Phone Number</label>
+                                        <input type="tel" id="profile-phone" value="${userProfile.phone || ''}" placeholder="10-digit number" class="input-premium" required>
+                                    </div>
+                                    <div class="flex flex-col gap-1.5">
+                                        <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Gender</label>
+                                        <select id="profile-gender" class="input-premium">
+                                            <option value="" ${!userProfile.gender ? 'selected' : ''}>Select Gender</option>
+                                            <option value="female" ${userProfile.gender === 'female' ? 'selected' : ''}>Female</option>
+                                            <option value="male" ${userProfile.gender === 'male' ? 'selected' : ''}>Male</option>
+                                            <option value="other" ${userProfile.gender === 'other' ? 'selected' : ''}>Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex flex-col gap-1.5">
+                                        <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Date of Birth</label>
+                                        <input type="date" id="profile-dob" value="${userProfile.dob || ''}" class="input-premium">
+                                    </div>
+                                    <div class="col-span-2 mt-2">
+                                        <button type="submit" class="w-full bg-black hover:bg-neutral-800 text-white py-4 rounded-xl font-bold uppercase tracking-widest text-[11px] transition shadow-lg hover:shadow-xl cursor-pointer border-0">
+                                            Save Account Details
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- 2. Password Updation -->
+                            <div id="tab-password-update" class="tab-pane hidden glass-card p-6 md:p-8 space-y-6 text-left">
+                                <div class="flex items-center gap-2 border-b border-gray-150 pb-3">
+                                    <h3 class="text-sm font-black uppercase tracking-wider m-0">Change Password</h3>
+                                </div>
+                                <form id="password-form" onsubmit="savePassword(event)" class="space-y-4">
+                                    <div class="flex flex-col gap-1.5">
+                                        <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">New Password</label>
+                                        <input type="password" id="new-password" placeholder="Min 6 characters" class="input-premium" required>
+                                    </div>
+                                    <div class="flex flex-col gap-1.5">
+                                        <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Confirm New Password</label>
+                                        <input type="password" id="confirm-password" placeholder="Confirm password" class="input-premium" required>
+                                    </div>
+                                    <button type="submit" class="w-full bg-black hover:bg-neutral-800 text-white py-4 rounded-xl font-bold uppercase tracking-widest text-[11px] transition shadow-lg hover:shadow-xl cursor-pointer border-0 mt-2">
+                                        Change Password
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- 3. Saved Addresses -->
+                            <div id="tab-saved-addresses" class="tab-pane hidden space-y-6 text-left">
+                                <div class="glass-card p-6 md:p-8 space-y-6">
+                                    <div class="flex justify-between items-center border-b border-gray-150 pb-3">
+                                        <h3 class="text-sm font-black uppercase tracking-wider m-0">Saved Addresses</h3>
+                                        <button onclick="toggleAddressForm(true)" class="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-full font-bold text-[10px] uppercase tracking-widest transition-all cursor-pointer border-0">
+                                            + Add New Address
+                                        </button>
+                                    </div>
+
+                                    <!-- New Address Form (Toggleable) -->
+                                    <div id="add-address-container" class="hidden bg-white/40 p-6 rounded-2xl border border-white/50 space-y-4 mb-6">
+                                        <h4 class="text-xs font-black uppercase tracking-wider mb-2">New Address Details</h4>
+                                        <form id="new-address-form" onsubmit="addNewAddress(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Address Label (e.g. Home, Work)</label>
+                                                <input type="text" id="addr-label" placeholder="Home, Work, etc." class="input-premium" required>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Recipient Name</label>
+                                                <input type="text" id="addr-name" placeholder="Full name of recipient" class="input-premium" required>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Phone Number</label>
+                                                <input type="tel" id="addr-phone" placeholder="10-digit number" class="input-premium" required>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Pincode</label>
+                                                <input type="text" id="addr-pincode" placeholder="6-digit pincode" class="input-premium" required>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5 col-span-2">
+                                                <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Full Shipping Address</label>
+                                                <textarea id="addr-text" rows="3" placeholder="Flat number, building, street, locality, landmark" class="input-premium" required></textarea>
+                                            </div>
+                                            <div class="col-span-2 flex gap-4 mt-2">
+                                                <button type="submit" class="flex-grow bg-black hover:bg-neutral-800 text-white py-3.5 rounded-xl font-bold uppercase tracking-widest text-[10px] transition cursor-pointer border-0">
+                                                    Save Address
+                                                </button>
+                                                <button type="button" onclick="toggleAddressForm(false)" class="flex-grow bg-gray-200 hover:bg-gray-300 text-black py-3.5 rounded-xl font-bold uppercase tracking-widest text-[10px] transition cursor-pointer border-0">
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    <!-- Addresses List -->
+                                    <div id="addresses-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <!-- Dynamic list of addresses -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. Saved Cards -->
+                            <div id="tab-saved-cards" class="tab-pane hidden space-y-6 text-left">
+                                <div class="glass-card p-6 md:p-8 space-y-6">
+                                    <div class="flex justify-between items-center border-b border-gray-150 pb-3">
+                                        <h3 class="text-sm font-black uppercase tracking-wider m-0">Saved Payment Cards</h3>
+                                        <button onclick="toggleCardForm(true)" class="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-full font-bold text-[10px] uppercase tracking-widest transition-all cursor-pointer border-0">
+                                            + Add New Card
+                                        </button>
+                                    </div>
+
+                                    <!-- New Card Form (Toggleable) -->
+                                    <div id="add-card-container" class="hidden bg-white/40 p-6 rounded-2xl border border-white/50 space-y-4 mb-6">
+                                        <h4 class="text-xs font-black uppercase tracking-wider mb-2">New Card Details</h4>
+                                        <form id="new-card-form" onsubmit="addNewCard(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div class="flex flex-col gap-1.5 col-span-2">
+                                                <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Cardholder Name</label>
+                                                <input type="text" id="card-holder" placeholder="Name on card" class="input-premium" required>
+                                            </div>
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Card Number</label>
+                                                <input type="text" id="card-number" placeholder="4111 2222 3333 4444" maxlength="19" class="input-premium" required>
+                                            </div>
+                                            <div class="flex gap-4">
+                                                <div class="flex flex-col gap-1.5 flex-1">
+                                                    <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">Expiry</label>
+                                                    <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" class="input-premium" required>
+                                                </div>
+                                                <div class="flex flex-col gap-1.5 flex-1">
+                                                    <label class="text-[10px] font-black uppercase tracking-wider text-gray-400">CVV</label>
+                                                    <input type="password" id="card-cvv" placeholder="•••" maxlength="3" class="input-premium" required>
+                                                </div>
+                                            </div>
+                                            <div class="col-span-2 flex gap-4 mt-2">
+                                                <button type="submit" class="flex-grow bg-black hover:bg-neutral-800 text-white py-3.5 rounded-xl font-bold uppercase tracking-widest text-[10px] transition cursor-pointer border-0">
+                                                    Save Card
+                                                </button>
+                                                <button type="button" onclick="toggleCardForm(false)" class="flex-grow bg-gray-200 hover:bg-gray-300 text-black py-3.5 rounded-xl font-bold uppercase tracking-widest text-[10px] transition cursor-pointer border-0">
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    <!-- Cards List -->
+                                    <div id="cards-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <!-- Dynamic premium cards -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            switchTab(activeTabId);
+            renderAddresses();
+            renderCards();
+            bindCardInputListeners();
+        }
+
+        function toggleAddressForm(show) {
+            const container = document.getElementById('add-address-container');
+            if (container) {
+                container.classList.toggle('hidden', !show);
+                if (show) {
+                    document.getElementById('new-address-form').reset();
+                }
+            }
+        }
+
+        function toggleCardForm(show) {
+            const container = document.getElementById('add-card-container');
+            if (container) {
+                container.classList.toggle('hidden', !show);
+                if (show) {
+                    document.getElementById('new-card-form').reset();
+                }
+            }
+        }
+
+        function renderAddresses() {
+            const container = document.getElementById('addresses-list-container');
+            if (!container) return;
+            const list = userProfile.savedAddresses || [];
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-2 text-center py-10 text-gray-400 text-xs font-bold uppercase tracking-wider">
+                        No Addresses Saved Yet.
+                    </div>`;
+                return;
+            }
+            container.innerHTML = list.map(addr => `
+                <div class="p-5 rounded-2xl border ${addr.isDefault ? 'border-[#ff6b81] bg-[#ff6b81]/5' : 'border-gray-200 bg-white'} relative text-left space-y-2">
+                    ${addr.isDefault ? `<span class="absolute top-4 right-4 bg-[#ff6b81] text-white text-[8px] font-black uppercase px-2 py-0.5 rounded">Default</span>` : ''}
+                    <div class="text-[10px] font-black uppercase tracking-widest text-[#ff6b81]">${addr.label || 'Address'}</div>
+                    <h4 class="text-xs font-black m-0">${addr.name}</h4>
+                    <p class="text-gray-500 text-xs m-0 font-bold">${addr.phone}</p>
+                    <p class="text-gray-600 text-xs mt-1 leading-relaxed">${addr.address} - ${addr.pincode}</p>
+                    <div class="flex gap-4 mt-3 pt-3 border-t border-gray-100 text-[10px] font-black uppercase tracking-widest">
+                        ${!addr.isDefault ? `<button onclick="setDefaultAddress('${addr.id}')" class="text-black hover:text-[#ff6b81] transition cursor-pointer border-0 bg-transparent p-0 uppercase">Set Default</button>` : ''}
+                        <button onclick="deleteAddress('${addr.id}')" class="text-red-500 hover:text-red-700 transition cursor-pointer border-0 bg-transparent p-0 uppercase">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cards-list-container');
+            if (!container) return;
+            const list = userProfile.savedCards || [];
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-2 text-center py-10 text-gray-400 text-xs font-bold uppercase tracking-wider">
+                        No Saved Cards.
+                    </div>`;
+                return;
+            }
+            container.innerHTML = list.map((card, idx) => {
+                const grad = gradients[idx % gradients.length];
+                const last4 = card.number.replace(/\s/g, '').slice(-4);
+                return `
+                    <div class="bank-card" style="background: ${grad}">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-[9px] uppercase tracking-widest opacity-80 m-0">Credit / Debit Card</p>
+                                <h4 class="text-sm font-black tracking-widest mt-1 m-0">${card.holder}</h4>
+                            </div>
+                            <span class="text-lg">💳</span>
+                        </div>
+                        <div class="my-4 text-lg font-black tracking-[0.2em]">•••• •••• •••• ${last4}</div>
+                        <div class="flex justify-between items-center text-[10px] uppercase font-bold tracking-widest opacity-80">
+                            <div>
+                                <span class="block text-[8px] opacity-60">Expires</span>
+                                <span>${card.expiry}</span>
+                            </div>
+                            <button onclick="deleteCard('${card.id}')" class="bg-white/20 hover:bg-white/30 text-white border-0 px-3 py-1.5 rounded-lg font-black text-[9px] cursor-pointer transition">
+                                REMOVE
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function bindCardInputListeners() {
+            const numInput = document.getElementById('card-number');
+            const expInput = document.getElementById('card-expiry');
+            if (numInput) {
+                numInput.addEventListener('input', function (e) {
+                    let val = e.target.value.replace(/\D/g, '');
+                    let formatted = '';
+                    for (let i = 0; i < val.length; i++) {
+                        if (i > 0 && i % 4 === 0) formatted += ' ';
+                        formatted += val[i];
+                    }
+                    e.target.value = formatted.substring(0, 19);
+                });
+            }
+            if (expInput) {
+                expInput.addEventListener('input', function (e) {
+                    let val = e.target.value.replace(/\D/g, '');
+                    if (val.length > 2) {
+                        e.target.value = (val.substring(0, 2) + '/' + val.substring(2, 4)).substring(0, 5);
+                    } else {
+                        e.target.value = val;
+                    }
+                });
+            }
+        }
+
+        async function saveAccountDetails(e) {
+            e.preventDefault();
+            const email = localStorage.getItem('currentUserEmail');
+            const name = document.getElementById('profile-name').value.trim();
+            const phone = document.getElementById('profile-phone').value.trim();
+            const gender = document.getElementById('profile-gender').value;
+            const dob = document.getElementById('profile-dob').value;
+
+            userProfile.name = name;
+            userProfile.phone = phone;
+            userProfile.gender = gender;
+            userProfile.dob = dob;
+
+            // Also synchronize primary address name/phone if it exists
+            const defAddr = userProfile.savedAddresses?.find(a => a.isDefault);
+            if (defAddr) {
+                defAddr.name = name;
+                defAddr.phone = phone;
+            }
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerText = "SAVING...";
+
+            try {
+                const data = await updateProfileOnServer();
+                if (data.success) {
+                    showToast("Account Details Updated! 👤");
+                    renderDashboard();
+                } else {
+                    showToast(data.message || "Failed to update profile.");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Connection error. Try again.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Save Account Details";
+            }
+        }
+
+        async function addNewAddress(e) {
+            e.preventDefault();
+            const label = document.getElementById('addr-label').value.trim();
+            const name = document.getElementById('addr-name').value.trim();
+            const phone = document.getElementById('addr-phone').value.trim();
+            const pincode = document.getElementById('addr-pincode').value.trim();
+            const address = document.getElementById('addr-text').value.trim();
+
+            const isFirst = !userProfile.savedAddresses || userProfile.savedAddresses.length === 0;
+
+            const newAddr = {
+                id: 'addr_' + Date.now(),
+                label,
+                name,
+                phone,
+                pincode,
+                address,
+                isDefault: isFirst
+            };
+
+            if (!userProfile.savedAddresses) userProfile.savedAddresses = [];
+            userProfile.savedAddresses.push(newAddr);
+
+            if (newAddr.isDefault) {
+                userProfile.address = address;
+                userProfile.pincode = pincode;
+                userProfile.name = name;
+                userProfile.phone = phone;
+            }
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerText = "SAVING...";
+
+            try {
+                const data = await updateProfileOnServer();
+                if (data.success) {
+                    showToast("Address Added! 📍");
+                    toggleAddressForm(false);
+                    renderAddresses();
+                } else {
+                    showToast(data.message || "Failed to add address.");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Connection error. Try again.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Save Address";
+            }
+        }
+
+        async function setDefaultAddress(id) {
+            if (!userProfile.savedAddresses) return;
+            userProfile.savedAddresses.forEach(a => {
+                a.isDefault = (a.id === id);
+                if (a.isDefault) {
+                    userProfile.address = a.address;
+                    userProfile.pincode = a.pincode;
+                    userProfile.name = a.name;
+                    userProfile.phone = a.phone;
+                }
+            });
+
+            try {
+                const data = await updateProfileOnServer();
+                if (data.success) {
+                    showToast("Default Address Updated! 📍");
+                    renderAddresses();
+                } else {
+                    showToast(data.message || "Failed to set default.");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Connection error. Try again.");
+            }
+        }
+
+        async function deleteAddress(id) {
+            if (!userProfile.savedAddresses) return;
+            const index = userProfile.savedAddresses.findIndex(a => a.id === id);
+            if (index === -1) return;
+
+            const wasDefault = userProfile.savedAddresses[index].isDefault;
+            userProfile.savedAddresses.splice(index, 1);
+
+            if (wasDefault && userProfile.savedAddresses.length > 0) {
+                userProfile.savedAddresses[0].isDefault = true;
+                const a = userProfile.savedAddresses[0];
+                userProfile.address = a.address;
+                userProfile.pincode = a.pincode;
+                userProfile.name = a.name;
+                userProfile.phone = a.phone;
+            } else if (userProfile.savedAddresses.length === 0) {
+                userProfile.address = '';
+                userProfile.pincode = '';
+            }
+
+            try {
+                const data = await updateProfileOnServer();
+                if (data.success) {
+                    showToast("Address Deleted! 🗑️");
+                    renderAddresses();
+                } else {
+                    showToast(data.message || "Failed to delete address.");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Connection error. Try again.");
+            }
+        }
+
+        async function addNewCard(e) {
+            e.preventDefault();
+            const holder = document.getElementById('card-holder').value.trim();
+            const number = document.getElementById('card-number').value.trim();
+            const expiry = document.getElementById('card-expiry').value.trim();
+
+            const newCard = {
+                id: 'card_' + Date.now(),
+                holder,
+                number,
+                expiry
+            };
+
+            if (!userProfile.savedCards) userProfile.savedCards = [];
+            userProfile.savedCards.push(newCard);
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerText = "SAVING...";
+
+            try {
+                const data = await updateProfileOnServer();
+                if (data.success) {
+                    showToast("Card Saved Successfully! 💳");
+                    toggleCardForm(false);
+                    renderCards();
+                } else {
+                    showToast(data.message || "Failed to save card.");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Connection error. Try again.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Save Card";
+            }
+        }
+
+        async function deleteCard(id) {
+            if (!userProfile.savedCards) return;
+            const index = userProfile.savedCards.findIndex(c => c.id === id);
+            if (index === -1) return;
+
+            userProfile.savedCards.splice(index, 1);
+
+            try {
+                const data = await updateProfileOnServer();
+                if (data.success) {
+                    showToast("Card Removed! 🗑️");
+                    renderCards();
+                } else {
+                    showToast(data.message || "Failed to remove card.");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Connection error. Try again.");
+            }
+        }
+
+        async function savePassword(e) {
+            e.preventDefault();
+            const email = localStorage.getItem('currentUserEmail');
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+
+            if (newPassword.length < 6) {
+                showToast("Password must be at least 6 characters!");
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showToast("Passwords do not match!");
+                return;
+            }
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerText = "UPDATING...";
+
+            try {
+                const res = await fetch(`${API_URL}/auth/set-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password: newPassword })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast("Password Changed Successfully! 🔒");
+                    document.getElementById('new-password').value = '';
+                    document.getElementById('confirm-password').value = '';
+                } else {
+                    showToast(data.message || "Failed to change password.");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Connection issue. Please try again.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Change Password";
+            }
+        }
+
+        function handleLogout() {
+            localStorage.clear();
+            sessionStorage.clear();
+            showToast("Logged out successfully! See you soon. 👋");
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        }
+
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+            } else {
+                alert("To install on iOS: Tap the 'Share' button at the bottom of Safari and select 'Add to Home Screen'.\n\nOn Android: Tap the menu (⋮) and select 'Install App' or 'Add to Home screen'.");
+            }
+        }
+
+        function checkAppMode() {
+            const isInsideApp = navigator.userAgent.includes('FidoApp') || window.matchMedia('(display-mode: standalone)').matches;
+            const apkContainer = document.getElementById('apk-download-container');
+            if (isInsideApp && apkContainer) {
+                apkContainer.style.display = 'none';
+            }
+        }
+
+        window.onload = () => {
+            checkAppMode();
+            loadProfile();
+        };
+    </script>
+    <script src="toast.js"></script>
+</body>
+
+</html>

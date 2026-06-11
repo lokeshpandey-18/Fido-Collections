@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/x-icon" href="assets/app_icon.png">
+    <link rel="apple-touch-icon" href="assets/app_icon.png">
+    <title>My Wishlist | FIDO Collections</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #faf9f6;
+            color: #1a1a1a;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Stock Tags */
+        .stock-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 10;
+            font-size: 8px;
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 100px;
+            backdrop-filter: blur(5px);
+        }
+        .tag-instock { background: rgba(16, 185, 129, 0.15); color: #059669; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .tag-low { background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.2); }
+        .tag-sold { background: rgba(239, 68, 68, 0.15); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.2); }
+    </style>
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 md:gap-3 shrink-0">
+                <img id="main-logo-img" src="assets/app_icon.png"
+                    class="w-10 h-10 md:w-12 md:h-12 object-cover rounded-full border border-gray-100 shadow-sm">
+                <a href="index.html" class="flex flex-col leading-none no-underline">
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Fido</div>
+                    <div class="text-lg md:text-xl lg:text-2xl font-black italic tracking-tighter uppercase text-black">Collections</div>
+                </a>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-xs md:max-w-md relative">
+                <div class="relative flex items-center">
+                    <input type="text" id="global-search-input" placeholder="Search Kurti, Pent..." onkeydown="if(event.key === 'Enter') triggerGlobalSearch()"
+                        class="w-full bg-white/60 border border-gray-200 rounded-full py-2 text-xs font-semibold outline-none transition focus:border-[#ff6b81] focus:bg-white shadow-sm placeholder:text-gray-400 text-black" style="padding-left: 2.25rem; padding-right: 1rem;">
+                    <button onclick="triggerGlobalSearch()" class="absolute text-gray-400 hover:text-[#ff6b81] transition bg-transparent border-0 cursor-pointer text-xs" style="left: 0.75rem;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Links -->
+            <nav id="desktop-nav" class="hidden md:flex space-x-4 lg:space-x-6 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.15em] items-center shrink-0">
+                <a href="index.html" id="nav-home" class="hover:text-[#ff6b81] transition no-underline text-black">Home</a>
+                <a href="shop.html" id="nav-shop" class="hover:text-[#ff6b81] transition no-underline text-black">Shop</a>
+                <a href="pents.html" id="nav-pents" class="hover:text-[#ff6b81] transition no-underline text-black">Pents</a>
+                <a href="style-match.html" id="nav-style" class="hover:text-[#ff6b81] transition no-underline text-black">AI Style Finder</a>
+                <a href="wishlist.html" id="nav-wishlist" class="text-[#ff6b81] border-b-2 border-[#ff6b81] pb-1">Wishlist</a>
+                <a href="orders.html" id="nav-orders" class="hover:text-[#ff6b81] transition no-underline text-black">My Orders</a>
+                <a href="account.html" id="nav-account" class="hover:text-[#ff6b81] transition no-underline text-black">Account</a>
+                <a href="admin.html" id="nav-admin" class="hover:text-blue-600 text-blue-500 font-bold transition no-underline hidden">🛠 Admin Panel</a>
+            </nav>
+
+            <!-- Quick Icons (Cart/Wishlist for mobile/desktop quick access) -->
+            <div class="flex items-center gap-4 shrink-0">
+                <!-- Wishlist Quick Icon -->
+                <a href="wishlist.html" class="relative text-[#ff6b81] no-underline">
+                    <i class="fas fa-heart text-lg"></i>
+                    <span id="wishlist-count" class="absolute -top-2 -right-2 bg-[#ff6b81] text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+                <!-- Cart Quick Icon -->
+                <a href="#" onclick="toggleCart(); return false;" class="relative hover:text-[#ff6b81] transition text-black no-underline">
+                    <i class="fas fa-shopping-bag text-lg"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-12 px-6 flex-grow w-full">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-black uppercase tracking-tighter text-black">My Wishlist</h1>
+                <p id="wishlist-subtitle" class="text-gray-400 text-xs font-bold uppercase tracking-[0.2em] mt-1">0 Items saved to your wishlist</p>
+            </div>
+            <button onclick="clearWishlist()" class="text-xs font-black uppercase tracking-wider text-red-500 hover:text-red-750 transition bg-transparent border-0 cursor-pointer">
+                Clear Wishlist
+            </button>
+        </div>
+
+        <div id="wishlist-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- Loader -->
+            <div class="col-span-full flex justify-center py-20">
+                <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-black"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden transition-opacity duration-300"></div>
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl z-[100] transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+            <h3 class="text-sm font-black uppercase tracking-widest text-black">YOUR CART</h3>
+            <button onclick="toggleCart()" class="text-gray-400 hover:text-black transition uppercase text-[10px] font-black tracking-widest bg-transparent border-0 cursor-pointer">CLOSE ✕</button>
+        </div>
+        <div id="cart-items" class="flex-grow overflow-y-auto p-6 space-y-6"></div>
+        <div class="p-6 border-t border-gray-100 space-y-4">
+            <div class="flex justify-between items-center text-xs font-black uppercase tracking-widest">
+                <span>SUBTOTAL:</span>
+                <span id="cart-total" class="text-black">Rs.0</span>
+            </div>
+            <button onclick="handleCheckout()" class="w-full bg-black text-white py-5 rounded-full font-black uppercase tracking-[0.3em] text-[11px] hover:bg-neutral-800 transition-all shadow-xl border-0 cursor-pointer">PROCEED TO CHECKOUT</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="pb-24 mt-20 bg-black text-white">
+        <div class="pt-16 pb-16 px-6 md:px-20">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Quick links</h4>
+                    <ul class="space-y-3 text-[13px] text-gray-300 list-none p-0 text-left">
+                        <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
+                        <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Short Kurtis</a></li>
+                        <li><a href="pents.html" class="hover:text-white transition no-underline text-gray-300">Pents</a></li>
+                        <li><a href="style-match.html" class="hover:text-white transition no-underline text-gray-300">AI Style Finder</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Info</h4>
+                    <ul class="space-y-3 text-[13px] text-gray-300 uppercase list-none p-0">
+                        <li><a href="privacy-policy.html" class="hover:text-white transition no-underline text-gray-300">Privacy Policy</a></li>
+                        <li><a href="terms.html" class="hover:text-white transition no-underline text-gray-300">Terms & Conditions</a></li>
+                        <li><a href="shipping.html" class="hover:text-white transition no-underline text-gray-300">Shipping Policy</a></li>
+                        <li><a href="refund.html" class="hover:text-white transition no-underline text-gray-300">Refund/Cancellation</a></li>
+                        <li><a href="contact.html" class="hover:text-white transition no-underline text-gray-300">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-6">
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Get Our App</h4>
+                    <div id="apk-download-container">
+                        <button onclick="installApp()" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all mt-2 w-full text-left cursor-pointer border-0">
+                            <div class="bg-white text-black p-2 rounded-lg group-hover:scale-110 transition-transform">📲</div>
+                            <div>
+                                <p class="text-[10px] font-bold m-0 leading-tight uppercase text-white">INSTALL APP</p>
+                                <p class="text-[8px] opacity-60 m-0 uppercase text-white">For Android & iOS</p>
+                            </div>
+                        </button>
+                        <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Fast, Secure & Takes No Space</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="py-12 px-6 md:px-20 border-t border-white/10">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+                <div class="w-full md:w-1/2">
+                    <h4 class="text-sm font-bold uppercase mb-4 tracking-widest">Subscribe for Updates</h4>
+                    <div id="newsletter-form" class="flex border border-white/20 p-1 bg-white/5 rounded-lg">
+                        <input type="email" id="newsletter-email" placeholder="Enter your email"
+                            class="bg-transparent flex-1 px-4 py-2 outline-none text-sm placeholder:text-gray-500 text-white border-0">
+                        <button onclick="subscribeNewsletter()"
+                            class="px-6 py-2 bg-white text-black rounded-md font-bold text-xs uppercase tracking-widest hover:bg-gray-200 transition border-0 cursor-pointer">Join</button>
+                    </div>
+                    <p id="subscribe-msg" class="text-[10px] mt-2 font-bold uppercase tracking-widest hidden"></p>
+                </div>
+
+                <div class="flex flex-col items-start md:items-end gap-4">
+                    <div class="flex space-x-6 text-xl">
+                        <a href="https://fidocollections.vercel.app" class="text-white/60 hover:text-white transition" title="Website"><i class="fas fa-globe"></i></a>
+                        <a href="https://www.instagram.com/fido__collections?igsh=MThpaGZmaWoyNTdmcw==" target="_blank"
+                            class="text-white/60 hover:text-white transition" title="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/917533912631" target="_blank" class="text-white/60 hover:text-white transition" title="WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                    <div class="text-[10px] text-gray-500 tracking-[0.2em] uppercase">
+                        &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 z-[90] pb-safe shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+        <div class="flex justify-around items-center h-16">
+            <a href="index.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Home</span>
+            </a>
+            <a href="shop.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-tshirt text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Shop</span>
+            </a>
+            <a href="style-match.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-magic text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">AI Match</span>
+            </a>
+            <a href="orders.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline relative">
+                <i class="fas fa-clipboard-list text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Orders</span>
+            </a>
+            <a href="account.html" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-black transition no-underline">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">Account</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        const API_URL = '/api';
+        let globalProducts = [];
+        let cart = [];
+        let lastCartUpdate = 0;
+
+        function getUserId() {
+            let id = localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId');
+            if (!id) { id = 'guest_' + Date.now(); localStorage.setItem('guestId', id); }
+            return id;
+        }
+
+        // Search redirection
+        function triggerGlobalSearch() {
+            const input = document.getElementById('global-search-input');
+            if (!input) return;
+            const query = input.value.trim();
+            if (query) {
+                window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
+            } else {
+                window.location.href = `shop.html`;
+            }
+        }
+
+        // Cart functions
+        function toggleCart() {
+            document.getElementById('cart-sidebar').classList.toggle('translate-x-full');
+            document.getElementById('cart-overlay').classList.toggle('hidden');
+        }
+
+        async function fetchCart() {
+            const userId = getUserId();
+            const localCart = localStorage.getItem(`fido_cart_${userId}`);
+            if (localCart) {
+                try {
+                    cart = JSON.parse(localCart);
+                    updateUI();
+                } catch(e) {}
+            }
+            try {
+                const res = await fetch(`${API_URL}/carts/${userId}`);
+                const serverCart = await res.json() || [];
+                if (Date.now() - lastCartUpdate > 3000) {
+                    if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
+                        cart = serverCart;
+                        localStorage.setItem(`fido_cart_${userId}`, JSON.stringify(cart));
+                        updateUI();
+                    }
+                }
+            } catch(e) {}
+        }
+
+        async function saveCart() {
+            const userId = getUserId();
+            localStorage.setItem(`fido_cart_${userId}`, JSON.stringify(cart));
+            lastCartUpdate = Date.now();
+            try {
+                await fetch(`${API_URL}/carts/${userId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cart)
+                });
+            } catch(e) {}
+        }
+
+        async function addToCart(id) {
+            const prod = globalProducts.find(p => p.id == id);
+            if (!prod || prod.qty <= 0) return;
+
+            if ((prod.colors && prod.colors.length > 0) || prod.color) {
+                window.location.href = `product-view.html?id=${id}`;
+                return;
+            }
+
+            if (cart.some(item => item.id == id)) {
+                showToast("Already in cart! (Limit: 1)");
+                return;
+            }
+
+            cart.push({ id: prod.id, name: prod.name, price: prod.price, image: prod.image, qty: 1 });
+            updateUI();
+            toggleCart();
+            saveCart().catch(e => console.error(e));
+            showToast("Added to Cart! 🛍️");
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateUI();
+            saveCart().catch(e => console.error(e));
+        }
+
+        function updateUI() {
+            const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+            const badge = document.getElementById('cart-count');
+            if (badge) badge.innerText = count;
+            const mobBadge = document.getElementById('cart-count-mobile');
+            if (mobBadge) mobBadge.innerText = count;
+
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="py-10 text-gray-400 italic text-center text-xs uppercase tracking-widest">Empty Cart</p>`;
+            } else {
+                container.innerHTML = cart.map((item, index) => {
+                    const prod = globalProducts.find(p => p.id == item.id);
+                    const imgUrl = item.image || (prod ? prod.image : 'assets/app_icon.png');
+                    return `
+                    <div class="flex justify-between items-center text-xs border-b border-gray-100 pb-4 text-left">
+                        <div class="flex gap-3 items-center">
+                            <img src="${imgUrl}" class="w-10 h-12 object-cover rounded">
+                            <div>
+                                <p class="font-bold uppercase tracking-wider text-black mb-0">${item.name}</p>
+                                <p class="text-gray-500 mt-1 uppercase mb-0 text-[10px]">Rs.${item.price} x ${item.qty}</p>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 font-bold uppercase text-[10px] bg-transparent border-0 cursor-pointer">Remove</button>
+                    </div>`;
+                }).join('');
+            }
+            const total = cart.reduce((sum, item) => sum + (item.price * (item.qty || 1)), 0);
+            document.getElementById('cart-total').innerText = 'Rs. ' + total;
+        }
+
+        function handleCheckout() {
+            if (!localStorage.getItem('isLoggedIn')) { window.location.href = 'login.html'; return; }
+            if (cart.length === 0) return;
+            window.location.href = 'checkout.html';
+        }
+
+        // Image optimization helper
+        function getOptimizedImage(url, width = 400) {
+            if (!url) return 'assets/app_icon.png';
+            if (url.includes('cloudinary.com')) {
+                return url.replace('/upload/', `/upload/w_${width},c_scale,q_auto,f_auto/`);
+            }
+            return url;
+        }
+
+        // Wishlist functions
+        function getWishlistUserId() {
+            return localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId') || 'guest';
+        }
+
+        function getWishlist() {
+            try {
+                return JSON.parse(localStorage.getItem(`fido_wishlist_${getWishlistUserId()}`)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function updateWishlistBadge() {
+            const badge = document.getElementById('wishlist-count');
+            if (badge) {
+                badge.innerText = getWishlist().length;
+            }
+        }
+
+        function renderWishlist() {
+            const grid = document.getElementById('wishlist-grid');
+            const items = getWishlist();
+            
+            document.getElementById('wishlist-subtitle').innerText = `${items.length} ${items.length === 1 ? 'item' : 'items'} saved to your wishlist`;
+            
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-20 space-y-4">
+                        <div class="text-4xl opacity-20">❤️</div>
+                        <p class="text-gray-400 text-xs font-black uppercase tracking-widest">Your Wishlist is Empty</p>
+                        <p class="text-gray-400 text-[10px] uppercase">Browse the shop to save your favorite styles!</p>
+                        <a href="shop.html" class="inline-block bg-black text-white px-10 py-4 rounded-full font-bold uppercase tracking-widest text-[11px] no-underline">GO TO SHOP</a>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(p => {
+                // Find latest product data if loaded
+                const latest = globalProducts.find(prod => prod.id == p.id) || p;
+                
+                return `
+                <div class="group border border-white/20 p-3 hover:shadow-2xl transition-all duration-300 bg-white/40 backdrop-blur-sm relative rounded-lg text-left">
+                    <a href="product-view.html?id=${latest.id}" class="block relative overflow-hidden aspect-[3/4] bg-gray-100 mb-4 no-underline rounded-md">
+                        ${latest.qty <= 0 ? `<div class="stock-tag tag-sold">SOLD OUT</div>` : (latest.qty <= 2 ? `<div class="stock-tag tag-low">ONLY ${latest.qty} LEFT!</div>` : '<div class="stock-tag tag-instock">IN STOCK</div>')}
+                        <img src="${getOptimizedImage(latest.image)}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${latest.qty <= 0 ? 'opacity-40 grayscale' : ''}">
+                    </a>
+                    
+                    <!-- Remove Heart Button -->
+                    <button onclick="toggleWishlistItem(${latest.id})" class="absolute top-5 right-5 z-25 w-8 h-8 rounded-full bg-white/80 hover:bg-white shadow-sm flex items-center justify-center transition border-0 cursor-pointer text-red-500">
+                        <i class="fas fa-heart text-sm"></i>
+                    </button>
+
+                    <div class="space-y-1">
+                        <p class="text-[10px] text-[#ff6b81] font-bold uppercase tracking-widest">${latest.category || 'Short Kurtis'}</p>
+                        <h3 class="text-xs font-black text-black uppercase tracking-wider truncate mb-0">
+                            <a href="product-view.html?id=${latest.id}" class="hover:text-[#ff6b81] transition no-underline text-black">${latest.name}</a>
+                        </h3>
+                        <p class="text-xs font-bold text-black uppercase tracking-widest mt-1">Rs.${latest.price}</p>
+                    </div>
+
+                    <button onclick="addToCart(${latest.id})" ${latest.qty <= 0 ? 'disabled' : ''} class="w-full mt-3 bg-black hover:bg-neutral-800 disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-3 rounded-md font-bold uppercase tracking-widest text-[9px] transition-all shadow border-0 cursor-pointer">
+                        ${latest.qty <= 0 ? 'SOLD OUT' : 'ADD TO CART'}
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleWishlistItem(id) {
+            const userId = getWishlistUserId();
+            let wishlist = getWishlist();
+            const index = wishlist.findIndex(item => item.id == id);
+            
+            if (index > -1) {
+                wishlist.splice(index, 1);
+                showToast("Removed from Wishlist!");
+            } else {
+                const prod = globalProducts.find(p => p.id == id);
+                if (prod) {
+                    wishlist.push(prod);
+                    showToast("Added to Wishlist! ❤️");
+                }
+            }
+            
+            localStorage.setItem(`fido_wishlist_${userId}`, JSON.stringify(wishlist));
+            updateWishlistBadge();
+            renderWishlist();
+        }
+
+        function clearWishlist() {
+            const userId = getWishlistUserId();
+            localStorage.setItem(`fido_wishlist_${userId}`, JSON.stringify([]));
+            updateWishlistBadge();
+            renderWishlist();
+            showToast("Wishlist Cleared!");
+        }
+
+        async function init() {
+            const userRole = localStorage.getItem('userRole');
+            const navAdmin = document.getElementById('nav-admin');
+            if (navAdmin) {
+                if (userRole === 'admin') navAdmin.classList.remove('hidden');
+                else navAdmin.classList.add('hidden');
+            }
+            // Load local cache products if any
+            const cache = localStorage.getItem('fido_data_cache');
+            if (cache) {
+                try {
+                    const parsed = JSON.parse(cache);
+                    globalProducts = parsed.products || [];
+                } catch(e) {}
+            }
+            
+            updateWishlistBadge();
+            renderWishlist();
+            await fetchCart();
+
+            // Fetch latest products
+            try {
+                const res = await fetch(`${API_URL}/products`);
+                globalProducts = await res.json();
+                renderWishlist();
+            } catch(e) {
+                console.error("Fetch products error", e);
+            }
+        }
+
+        window.onload = init;
+
+        // APK/PWA Logic
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+            } else {
+                alert("To install on iOS: Tap the 'Share' button at the bottom of Safari and select 'Add to Home Screen'.\n\nOn Android: Tap the menu (⋮) and select 'Install App' or 'Add to Home screen'.");
+            }
+        }
+
+        function checkAppMode() {
+            const isInsideApp = navigator.userAgent.includes('FidoApp') || window.matchMedia('(display-mode: standalone)').matches;
+            const apkContainer = document.getElementById('apk-download-container');
+            if (isInsideApp && apkContainer) {
+                apkContainer.style.display = 'none';
+            }
+        }
+        window.addEventListener('appinstalled', () => {
+            const apkContainer = document.getElementById('apk-download-container');
+            if (apkContainer) apkContainer.style.display = 'none';
+        });
+    </script>
+    <script src="toast.js"></script>
+</body>
+
+</html>
