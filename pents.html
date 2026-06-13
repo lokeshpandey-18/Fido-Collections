@@ -361,9 +361,13 @@
                     updateCartUI();
                 } catch (e) { }
             }
+            const token = localStorage.getItem('authToken');
+            const headers = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
             try {
-                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
-                const serverCart = await res.json() || [];
+                const res = await fetch(`${API_URL}/carts/${getUserId()}`, { headers });
+                const serverCart = await res.json();
+                if (!Array.isArray(serverCart)) return;
                 if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
                     cart = serverCart;
                     localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
@@ -374,7 +378,10 @@
 
         async function saveCart() {
             localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
-            try { await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cart) }); }
+            const token = localStorage.getItem('authToken');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            try { await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers, body: JSON.stringify(cart) }); }
             catch (err) { if (err.name === 'AbortError') return; console.error("Save cart error", err); }
         }
 

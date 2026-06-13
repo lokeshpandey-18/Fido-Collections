@@ -286,10 +286,16 @@
                     updateUI();
                 } catch(e) {}
             }
+            const token = localStorage.getItem('authToken');
+            const headers = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
             try {
-                const res = await fetch(`${API_URL}/carts/${userId}`);
-                const serverCart = await res.json() || [];
-                if (Date.now() - lastCartUpdate > 3000) {
+                const res = await fetch(`${API_URL}/carts/${userId}`, { headers });
+                const serverCart = await res.json();
+                if (!Array.isArray(serverCart)) return;
+                const savedTime = localStorage.getItem(`fido_cart_time_${getUserId()}`);
+                if (savedTime) lastCartUpdate = parseInt(savedTime);
+                if (Date.now() - lastCartUpdate > 900000) {
                     if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
                         cart = serverCart;
                         localStorage.setItem(`fido_cart_${userId}`, JSON.stringify(cart));
@@ -303,10 +309,14 @@
             const userId = getUserId();
             localStorage.setItem(`fido_cart_${userId}`, JSON.stringify(cart));
             lastCartUpdate = Date.now();
+            localStorage.setItem(`fido_cart_time_${getUserId()}`, lastCartUpdate.toString());
+            const token = localStorage.getItem('authToken');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
             try {
                 await fetch(`${API_URL}/carts/${userId}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers,
                     body: JSON.stringify(cart)
                 });
             } catch(e) {}

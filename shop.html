@@ -435,7 +435,11 @@
             // Update local storage first
             localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
             lastCartUpdate = Date.now();
-            try { await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cart) }); }
+            localStorage.setItem(`fido_cart_time_${getUserId()}`, lastCartUpdate.toString());
+            const token = localStorage.getItem('authToken');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            try { await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers, body: JSON.stringify(cart) }); }
             catch (err) { if (err.name === 'AbortError') return; console.error("Save cart error", err); }
         }
 
@@ -450,12 +454,20 @@
             }
 
             // 2. Fetch from server in background
+            const token = localStorage.getItem('authToken');
+            const headers = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
             try {
-                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
-                const serverCart = await res.json() || [];
+                const res = await fetch(`${API_URL}/carts/${getUserId()}`, { headers });
+                const serverCart = await res.json();
+
+                // Guard: server may return a 403 error object instead of an array
+                if (!Array.isArray(serverCart)) return;
 
                 // Avoid overwriting recent local changes
-                if (Date.now() - lastCartUpdate > 3000) {
+                const savedTime = localStorage.getItem(`fido_cart_time_${getUserId()}`);
+                if (savedTime) lastCartUpdate = parseInt(savedTime);
+                if (Date.now() - lastCartUpdate > 900000) {
                     if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
                         cart = serverCart;
                         localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));

@@ -1020,7 +1020,9 @@ app.post('/api/auth/register', async (req, res) => {
         role: 'customer'
     };
     await writeData(data);
-    res.json({ success: true, message: 'User registered successfully' });
+    // Return a token directly so the frontend can log in without a second round-trip
+    const token = generateToken(email, 'customer');
+    res.json({ success: true, message: 'User registered successfully', token });
 });
 
 app.post('/api/auth/login-password', async (req, res) => {

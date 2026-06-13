@@ -409,32 +409,6 @@
         }
 
         async function fetchCart() {
-            try {
-                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
-                cart = await res.json() || [];
-            } catch (err) { if (err.name === 'AbortError') return;
-                console.error("Failed to load cart", err);
-            }
-            updateUI();
-        }
-
-        async function saveCart() {
-            // Update local storage first for instant persistence
-            localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
-            lastCartUpdate = Date.now();
-            
-            try {
-                await fetch(`${API_URL}/carts/${getUserId()}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(cart)
-                });
-            } catch (err) { if (err.name === 'AbortError') return;
-                console.error("Failed to save cart to server", err);
-            }
-        }
-
-        async function fetchCart() {
             // 1. Instant Load from Local Storage
             const localCart = localStorage.getItem(`fido_cart_${getUserId()}`);
             if (localCart) {
@@ -445,12 +419,20 @@
             }
 
             // 2. Fetch from server in background
+            const token = localStorage.getItem('authToken');
+            const headers = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
             try {
-                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
-                const serverCart = await res.json() || [];
+                const res = await fetch(`${API_URL}/carts/${getUserId()}`, { headers });
+                const serverCart = await res.json();
+
+                // Guard: server may return a 403 error object instead of an array
+                if (!Array.isArray(serverCart)) return;
                 
                 // Only update if server cart is different and we haven't recently updated locally
-                if (Date.now() - lastCartUpdate > 3000) {
+                const savedTime = localStorage.getItem(`fido_cart_time_${getUserId()}`);
+                if (savedTime) lastCartUpdate = parseInt(savedTime);
+                if (Date.now() - lastCartUpdate > 900000) {
                     if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
                         cart = serverCart;
                         localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
@@ -459,6 +441,25 @@
                 }
             } catch (err) { if (err.name === 'AbortError') return;
                 console.error("Failed to load cart from server", err);
+            }
+        }
+
+        async function saveCart() {
+            // Update local storage first for instant persistence
+            localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify(cart));
+            lastCartUpdate = Date.now();
+            localStorage.setItem(`fido_cart_time_${getUserId()}`, lastCartUpdate.toString());
+            const token = localStorage.getItem('authToken');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            try {
+                await fetch(`${API_URL}/carts/${getUserId()}`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(cart)
+                });
+            } catch (err) { if (err.name === 'AbortError') return;
+                console.error("Failed to save cart to server", err);
             }
         }
 

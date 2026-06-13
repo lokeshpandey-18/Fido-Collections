@@ -170,7 +170,6 @@
                     <div class="flex items-center gap-1">
                         <i class="fas fa-lock text-[8px] text-gray-500"></i>
                         <span class="text-[8px] font-black uppercase tracking-widest text-gray-500">Secure 256-bit SSL</span>
-                    </div>
                 </div>
             </div>
         </div>
@@ -185,6 +184,7 @@
         let currentOrderData = null;
         let globalSettings = {};
         let isDataLoaded = false;
+        let lastCartUpdate = 0;
 
         function getUserId() {
             let id = localStorage.getItem('currentUserEmail');
@@ -209,15 +209,26 @@
                 } catch(e) { console.error("Local cart error", e); }
             }
 
+            const token = localStorage.getItem('authToken');
+            const headers = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
             try {
-                const res = await fetch(`${API_URL}/carts/${getUserId()}`);
-                const serverCart = await res.json() || [];
+                const res = await fetch(`${API_URL}/carts/${getUserId()}`, { headers });
+                const serverCart = await res.json();
+
+                // Guard: server may return a 403 error object instead of an array
+                if (!Array.isArray(serverCart)) return;
                 
-                // Only update if server data is different to avoid unnecessary re-renders
-                if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
-                    cart = serverCart;
-                    renderSummary();
-                    localStorage.setItem(localCartKey, JSON.stringify(cart));
+                const savedTime = localStorage.getItem(`fido_cart_time_${getUserId()}`);
+                if (savedTime) lastCartUpdate = parseInt(savedTime);
+                
+                if (Date.now() - lastCartUpdate > 900000) {
+                    // Only update if server data is different to avoid unnecessary re-renders
+                    if (JSON.stringify(serverCart) !== JSON.stringify(cart)) {
+                        cart = serverCart;
+                        renderSummary();
+                        localStorage.setItem(localCartKey, JSON.stringify(cart));
+                    }
                 }
                 
                 // 1. Render summary immediately with what we have
@@ -258,18 +269,23 @@
             if (cart.length === 0 || globalProducts.length === 0) return;
             let updated = false;
             cart = cart.filter(item => {
-                const realProduct = globalProducts.find(p => p.id === item.id);
+                const realProduct = globalProducts.find(p => p.id == item.id);
                 if (!realProduct || realProduct.qty <= 0) { updated = true; return false; }
                 if (item.price !== realProduct.price) { item.price = realProduct.price; updated = true; }
                 if (item.qty > realProduct.qty) { item.qty = realProduct.qty; updated = true; }
                 return true;
             });
             if (updated) {
+                const token = localStorage.getItem('authToken');
+                const valHeaders = { 'Content-Type': 'application/json' };
+                if (token) valHeaders['Authorization'] = `Bearer ${token}`;
                 fetch(`${API_URL}/carts/${getUserId()}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: valHeaders,
                     body: JSON.stringify(cart)
                 });
+                lastCartUpdate = Date.now();
+                localStorage.setItem(`fido_cart_time_${getUserId()}`, lastCartUpdate.toString());
                 renderSummary();
             }
         }
@@ -377,7 +393,7 @@
         function closeGateway() { document.getElementById('payment-overlay').classList.add('hidden'); }
 
         async function initRazorpayPayment() {
-            if (!globalSettings.razorpayKeyId || globalSettings.razorpayKeyId.includes('placeholder')) {
+            if (!globalSettings.razorpayKeyId || globalSettings.razorpayKeyId.includes('placeholder') || globalSettings.razorpayKeyId === 'YOUR_KEY_ID_HERE') {
                 showToast("⚠️ Payment system not configured. Please contact admin.");
                 const btn = document.getElementById('place-order-btn');
                 btn.disabled = false;
@@ -496,13 +512,17 @@
                 });
 
                 if (res.ok) {
-                    await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([]) });
+                    const token = localStorage.getItem('authToken');
+                    const clearHeaders = { 'Content-Type': 'application/json' };
+                    if (token) clearHeaders['Authorization'] = `Bearer ${token}`;
+                    await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers: clearHeaders, body: JSON.stringify([]) });
+                    // Also clear from localStorage immediately
+                    localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify([]))
                     showToast("Order Placed! ✅");
                     window.location.href = 'orders.html';
                 } else { showToast("Failed to place order."); }
             } catch (err) { showToast("Error placing order."); }
         }
-
         window.onload = async () => {
             const btn = document.getElementById('place-order-btn');
             btn.innerText = "Fetching Data...";

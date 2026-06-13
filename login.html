@@ -572,15 +572,10 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    // Auto-login after registration — email already OTP verified
-                    const loginRes = await fetch(`${API_URL}/auth/login-password`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email, password })
-                    });
-                    const loginData = await loginRes.json();
-                    if (loginData.success) {
-                        completeLogin(email, loginData.token, 'customer');
+                    // Use the token returned directly from register — avoids a second round-trip
+                    // that could fail on serverless due to cold-start cache miss
+                    if (data.token) {
+                        completeLogin(email, data.token, 'customer');
                         showToast(`Welcome to Fido, ${firstName}! 🎉`);
                     } else {
                         // Fallback: ask to login manually
