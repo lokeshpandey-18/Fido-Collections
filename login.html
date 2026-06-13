@@ -67,7 +67,7 @@
                         <label class="text-[10px] font-black uppercase text-gray-500">Password</label>
                         <button type="button" onclick="showStep('email-step')" class="text-[9px] font-bold text-gray-450 uppercase hover:text-black transition-all">Forgot Password?</button>
                     </div>
-                    <input type="password" id="login-password" placeholder="••••••••" required
+                    <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password"
                         class="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
                 </div>
                 <button type="submit" id="login-btn" 
@@ -211,12 +211,12 @@
                         </div>
                         <div>
                             <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Password</label>
-                            <input type="password" id="reg-password" placeholder="Min 6 characters" required minlength="6"
+                            <input type="password" id="reg-password" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password"
                                 class="w-full mt-1.5 px-5 py-3.5 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
                         </div>
                         <div>
                             <label class="text-[10px] font-black uppercase text-gray-500 ml-1">Confirm Password</label>
-                            <input type="password" id="reg-confirm-password" placeholder="Confirm password" required minlength="6"
+                            <input type="password" id="reg-confirm-password" placeholder="Confirm password" required minlength="6" autocomplete="new-password"
                                 class="w-full mt-1.5 px-5 py-3.5 rounded-2xl border border-gray-100 outline-none focus:border-black transition-all font-semibold text-sm bg-gray-50/50">
                         </div>
                     </div>

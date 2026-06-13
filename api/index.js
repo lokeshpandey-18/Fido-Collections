@@ -115,9 +115,18 @@ let syncTimeout = null;
 const SYNC_DEBOUNCE_TIME = 2000; // 2 seconds
 
 let isRevalidating = false;
+let lastWriteTime = 0; // Guard: prevent revalidation from overwriting fresh writes
+const WRITE_PROTECT_DURATION = 30000; // 30 seconds
 
 async function revalidateCache() {
     if (isRevalidating) return;
+    // 🔒 Write-protection guard: do NOT overwrite cache if a write happened recently.
+    // This prevents stale Supabase data from erasing freshly registered users/carts.
+    if (Date.now() - lastWriteTime < WRITE_PROTECT_DURATION) {
+        console.log("⏳ Skipping revalidation — recent write detected, protecting cache.");
+        lastCacheUpdate = Date.now(); // reset timer so it doesn't immediately re-trigger
+        return;
+    }
     isRevalidating = true;
     try {
         const fetchPromise = supabase
@@ -196,6 +205,7 @@ async function writeData(jsonData) {
     // 1. Update Memory Cache
     serverCache = jsonData;
     lastCacheUpdate = Date.now();
+    lastWriteTime = Date.now(); // 🔒 Stamp write time to protect against stale revalidation
 
     // 2. Update Local File (Fast)
     try {
