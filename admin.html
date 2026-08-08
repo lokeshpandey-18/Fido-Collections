@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="canonical" href="https://fidocollection.vercel.app/admin.html">
+    <meta name="application-name" content="Fido Collection">
+    <meta name="apple-mobile-web-app-title" content="Fido Collection">
+    <meta property="og:site_name" content="Fido Collection">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#ffffff">
@@ -26,6 +30,7 @@
     <link rel="manifest" href="manifest.json">
     <!-- Load toast.js early so fetch interceptor is available before any API calls -->
     <script src="toast.js"></script>
+<script src="js/sale-timer.js"></script>
 </head>
 <body class="overflow-x-hidden">
 <script>
@@ -451,18 +456,43 @@
             hideConfirmModal();
         }
 
-        async function processImage(file) {
+        async function processImage(file, type = 'product') {
             return new Promise((resolve) => {
                 const reader = new FileReader();
                 reader.onload = (event) => {
                     const img = new Image();
                     img.onload = () => {
                         const canvas = document.createElement('canvas');
-                        canvas.width = img.width; canvas.height = img.height;
+                        let tW, tH, sX = 0, sY = 0, sW = img.width, sH = img.height;
+                        if (type === 'product') {
+                            tW = 600; tH = 800; // 3:4 aspect ratio
+                            const targetRatio = 3/4;
+                            if (sW / sH > targetRatio) {
+                                sW = sH * targetRatio; sX = (img.width - sW) / 2;
+                            } else {
+                                sH = sW / targetRatio; sY = (img.height - sH) / 2;
+                            }
+                        } else if (type === 'hero') {
+                            tW = 1200; tH = 675; // 16:9 aspect ratio
+                            const targetRatio = 16/9;
+                            if (sW / sH > targetRatio) {
+                                sW = sH * targetRatio; sX = (img.width - sW) / 2;
+                            } else {
+                                sH = sW / targetRatio; sY = (img.height - sH) / 2;
+                            }
+                        } else {
+                            const maxW = 500;
+                            if (img.width > maxW) {
+                                tW = maxW; tH = (maxW / img.width) * img.height;
+                            } else {
+                                tW = img.width; tH = img.height;
+                            }
+                        }
+                        canvas.width = tW; canvas.height = tH;
                         const ctx = canvas.getContext('2d');
                         ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-                        ctx.drawImage(img, 0, 0);
-                        resolve(canvas.toDataURL('image/jpeg', 0.7));
+                        ctx.drawImage(img, sX, sY, sW, sH, 0, 0, tW, tH);
+                        resolve(canvas.toDataURL('image/jpeg', 0.8));
                     };
                     img.src = event.target.result;
                 };
@@ -480,7 +510,7 @@
         async function previewLogo(event) {
             const file = event.target.files[0];
             if (file) {
-                logoPhoto = await processImage(file);
+                logoPhoto = await processImage(file, 'logo');
                 const img = document.getElementById('logo-preview-img');
                 img.src = logoPhoto; img.classList.remove('hidden');
             }
@@ -503,7 +533,7 @@
         async function previewHero(event) {
             const file = event.target.files[0];
             if (file) {
-                heroPhoto = await processImage(file);
+                heroPhoto = await processImage(file, 'hero');
                 const img = document.getElementById('hero-preview-img');
                 img.src = heroPhoto; img.classList.remove('hidden');
             }
@@ -661,6 +691,7 @@
             const colors = [];
             const colorImages = {};
             let mainImage = "";
+            let mainImageSide = "";
 
             const maxVariants = category === 'Pent' ? 1 : 4;
 
@@ -676,6 +707,7 @@
                             back: colorPhotos[i].back 
                         };
                         if(!mainImage && colorPhotos[i].front) mainImage = colorPhotos[i].front;
+                        if(!mainImageSide && colorPhotos[i].back) mainImageSide = colorPhotos[i].back;
                     }
                 }
             }
@@ -696,6 +728,7 @@
                 colors, 
                 colorImages,
                 image: mainImage, 
+                imageSide: mainImageSide,
                 isExclusive: document.getElementById('p-exclusive').checked 
             };
             

@@ -26,6 +26,9 @@ if (!supabaseUrl || !supabaseKey) {
 
 const supabase = createClient(supabaseUrl || 'https://placeholder.supabase.co', supabaseKey || 'placeholder');
 
+// Cloudinary JSON DB config
+const CLOUDINARY_DB_PUBLIC_ID = 'fido_db/global_state';
+
 // Initialize Razorpay
 const razorpay = new Razorpay({
     key_id: process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder',
@@ -37,6 +40,46 @@ if (!process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID.includes('YOUR_K
 }
 if (!process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET.includes('YOUR_KEY_SECRET')) {
     console.warn("⚠️ WARNING: Razorpay Key Secret is missing or using placeholder in .env");
+}
+
+// Initialize Cloudinary
+const cloudinary = require('cloudinary').v2;
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+async function uploadBase64Images(obj, folder) {
+    if (!obj) return;
+    
+    // Products
+    if (obj.image && obj.image.startsWith('data:image')) {
+        const res = await cloudinary.uploader.upload(obj.image, { folder });
+        obj.image = res.secure_url;
+    }
+    if (obj.colorImages) {
+        for (const [colorName, images] of Object.entries(obj.colorImages)) {
+            if (images.front && images.front.startsWith('data:image')) {
+                const res = await cloudinary.uploader.upload(images.front, { folder });
+                images.front = res.secure_url;
+            }
+            if (images.back && images.back.startsWith('data:image')) {
+                const res = await cloudinary.uploader.upload(images.back, { folder });
+                images.back = res.secure_url;
+            }
+        }
+    }
+
+    // Settings
+    if (obj.logo && obj.logo.startsWith('data:image')) {
+        const res = await cloudinary.uploader.upload(obj.logo, { folder });
+        obj.logo = res.secure_url;
+    }
+    if (obj.heroBanner && obj.heroBanner.startsWith('data:image')) {
+        const res = await cloudinary.uploader.upload(obj.heroBanner, { folder });
+        obj.heroBanner = res.secure_url;
+    }
 }
 
 const crypto = require('crypto');
@@ -120,49 +163,40 @@ const WRITE_PROTECT_DURATION = 30000; // 30 seconds
 
 async function revalidateCache() {
     if (isRevalidating) return;
-    // 🔒 Write-protection guard: do NOT overwrite cache if a write happened recently.
-    // This prevents stale Supabase data from erasing freshly registered users/carts.
     if (Date.now() - lastWriteTime < WRITE_PROTECT_DURATION) {
         console.log("⏳ Skipping revalidation — recent write detected, protecting cache.");
-        lastCacheUpdate = Date.now(); // reset timer so it doesn't immediately re-trigger
+        lastCacheUpdate = Date.now();
         return;
     }
     isRevalidating = true;
     try {
-        const fetchPromise = supabase
-            .from('global_state')
-            .select('data')
-            .eq('id', 'main')
-            .single();
-
-        const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error("Supabase Timeout")), 15000)
+        // Fetch state JSON from Cloudinary
+        const publicId = CLOUDINARY_DB_PUBLIC_ID;
+        const url = cloudinary.url(publicId, { resource_type: 'raw', secure: true }) + `?t=${Date.now()}`;
+        
+        const fetchPromise = fetch(url);
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Cloudinary Timeout")), 15000)
         );
 
-        const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);
-        
-        if (error || !data) {
-            if (error && error.code === 'PGRST116') {
-                console.log("No data found in Supabase, using defaults.");
-            } else {
-                console.error("Supabase Error:", error?.message || error);
-            }
-            throw new Error("Supabase Fetch Failed");
+        const response = await Promise.race([fetchPromise, timeoutPromise]);
+        if (!response.ok) {
+            throw new Error(`Cloudinary fetch failed: ${response.status}`);
         }
+        const remoteData = await response.json();
 
-        serverCache = { ...DEFAULT_DATA, ...(data.data || {}) };
+        serverCache = { ...DEFAULT_DATA, ...remoteData };
         lastCacheUpdate = Date.now();
-        
+
         // Update local fallback file
         fs.writeFile(LOCAL_DB, JSON.stringify(serverCache), (err) => {
             if (err) console.error("Local Save Error:", err);
         });
-        console.log("✅ Cache revalidated and saved successfully.");
+        console.log("✅ Cache revalidated from Cloudinary.");
     } catch (err) {
         console.warn("Revalidation failed:", err.message);
-        if (!serverCache) {
-            serverCache = { ...DEFAULT_DATA };
-        }
+        // We MUST NOT set serverCache to DEFAULT_DATA here, otherwise a failed fetch
+        // followed by a write (like track-visit) will overwrite the Cloudinary DB with empty data!
     } finally {
         isRevalidating = false;
     }
@@ -198,14 +232,18 @@ async function readData() {
     // 3. Synchronous Fetch (If no memory or disk cache exists at all)
     console.log("🔄 Cache miss. Fetching from Supabase synchronously...");
     await revalidateCache();
-    return serverCache || { ...DEFAULT_DATA };
+    
+    if (!serverCache) {
+        throw new Error("CRITICAL: Failed to load data from Cloudinary. Refusing to return DEFAULT_DATA to prevent data wiping.");
+    }
+    return serverCache;
 }
 
 async function writeData(jsonData) {
     // 1. Update Memory Cache
     serverCache = jsonData;
     lastCacheUpdate = Date.now();
-    lastWriteTime = Date.now(); // 🔒 Stamp write time to protect against stale revalidation
+    lastWriteTime = Date.now();
 
     // 2. Update Local File (Fast)
     try {
@@ -214,18 +252,29 @@ async function writeData(jsonData) {
         console.error("Local Write Error:", err);
     }
 
-    // 3. Update Supabase
-    // Vercel Serverless requires awaiting the background task before responding
-    console.log("🔄 Syncing to Supabase...");
+    // 3. Upload to Cloudinary as raw JSON
+    console.log("🔄 Syncing to Cloudinary...");
     try {
-        const { error } = await supabase.from('global_state').upsert({ id: 'main', data: jsonData });
-        if (error) {
-            console.error("❌ Supabase Sync Error:", error.message || error);
-        } else {
-            console.log("✅ Supabase Synced Successfully");
-        }
+        const jsonString = JSON.stringify(jsonData);
+        const uploadResult = await new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+                {
+                    public_id: CLOUDINARY_DB_PUBLIC_ID,
+                    resource_type: 'raw',
+                    overwrite: true,
+                    invalidate: true
+                },
+                (error, result) => {
+                    if (error) reject(error);
+                    else resolve(result);
+                }
+            );
+            const { Readable } = require('stream');
+            Readable.from(jsonString).pipe(uploadStream);
+        });
+        console.log("✅ Cloudinary Synced:", uploadResult.secure_url);
     } catch (err) {
-        console.error("⚠️ Supabase Sync Fatal Error:", err);
+        console.error("⚠️ Cloudinary Sync Error:", err.message || err);
     }
 }
 
@@ -275,14 +324,20 @@ app.get('/api/products/:id', async (req, res) => {
 });
 
 app.post('/api/products', isAdmin, async (req, res) => {
-    const data = await readData();
-    const newProduct = {
-        id: Date.now(),
-        ...req.body
-    };
-    data.products.push(newProduct);
-    await writeData(data);
-    res.status(201).json({ message: "Product added successfully", data: [newProduct] });
+    try {
+        const data = await readData();
+        const newProduct = {
+            id: Date.now(),
+            ...req.body
+        };
+        await uploadBase64Images(newProduct, 'fido_products');
+        data.products.push(newProduct);
+        await writeData(data);
+        res.status(201).json({ message: "Product added successfully", data: [newProduct] });
+    } catch (error) {
+        console.error("Product creation error:", error);
+        res.status(500).json({ message: "Failed to add product" });
+    }
 });
 
 app.delete('/api/products/:id', isAdmin, async (req, res) => {
@@ -293,14 +348,21 @@ app.delete('/api/products/:id', isAdmin, async (req, res) => {
 });
 
 app.put('/api/products/:id', isAdmin, async (req, res) => {
-    const data = await readData();
-    const index = data.products.findIndex(p => p.id == req.params.id);
-    if (index > -1) {
-        data.products[index] = { ...data.products[index], ...req.body };
-        await writeData(data);
-        res.json({ message: "Product updated successfully", data: [data.products[index]] });
-    } else {
-        res.status(404).json({ message: "Product not found" });
+    try {
+        const data = await readData();
+        const index = data.products.findIndex(p => p.id == req.params.id);
+        if (index > -1) {
+            const updatedProduct = { ...data.products[index], ...req.body };
+            await uploadBase64Images(updatedProduct, 'fido_products');
+            data.products[index] = updatedProduct;
+            await writeData(data);
+            res.json({ message: "Product updated successfully", data: [data.products[index]] });
+        } else {
+            res.status(404).json({ message: "Product not found" });
+        }
+    } catch (error) {
+        console.error("Product update error:", error);
+        res.status(500).json({ message: "Failed to update product" });
     }
 });
 
@@ -499,10 +561,17 @@ app.post('/api/track-visit', async (req, res) => {
 });
 
 app.post('/api/settings', isAdmin, async (req, res) => {
-    const data = await readData();
-    data.settings = { ...data.settings, ...req.body };
-    await writeData(data);
-    res.json({ message: "Settings updated successfully" });
+    try {
+        const data = await readData();
+        const newSettings = { ...data.settings, ...req.body };
+        await uploadBase64Images(newSettings, 'fido_settings');
+        data.settings = newSettings;
+        await writeData(data);
+        res.json({ message: "Settings updated successfully" });
+    } catch (error) {
+        console.error("Settings update error:", error);
+        res.status(500).json({ message: "Failed to update settings" });
+    }
 });
 
 // =========================
