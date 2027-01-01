@@ -1,8 +1,9 @@
 (function() {
     // 1. Sub-header Running Flash Sale Ticker (never overlaps mobile bottom buttons)
     document.addEventListener('DOMContentLoaded', () => {
-        // Avoid duplicate injection
-        if (document.getElementById('sale-timer-banner')) return;
+        // Avoid duplicate injection or showing on login/admin pages
+        const page = window.location.pathname.toLowerCase();
+        if (page.endsWith('/login.html') || page.endsWith('/admin.html') || document.getElementById('sale-timer-banner')) return;
 
         // Inject marquee styles once
         if (!document.getElementById('sale-timer-styles')) {
