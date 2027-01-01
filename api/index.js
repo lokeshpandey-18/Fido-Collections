@@ -1268,16 +1268,17 @@ app.post('/api/auth/update-profile', async (req, res) => {
 
     const data = await readData();
     if (!data.users) data.users = {};
+    const existing = data.users[email] || {};
     data.users[email] = {
-        ...data.users[email],
-        name: name !== undefined ? name : (data.users[email].name || ''),
-        phone: phone !== undefined ? phone : (data.users[email].phone || ''),
-        address: address !== undefined ? address : (data.users[email].address || ''),
-        pincode: pincode !== undefined ? pincode : (data.users[email].pincode || ''),
-        gender: gender !== undefined ? gender : (data.users[email].gender || ''),
-        dob: dob !== undefined ? dob : (data.users[email].dob || ''),
-        savedAddresses: savedAddresses !== undefined ? savedAddresses : (data.users[email].savedAddresses || []),
-        savedCards: savedCards !== undefined ? savedCards : (data.users[email].savedCards || [])
+        ...existing,
+        name: name !== undefined ? name : (existing.name || ''),
+        phone: phone !== undefined ? phone : (existing.phone || ''),
+        address: address !== undefined ? address : (existing.address || ''),
+        pincode: pincode !== undefined ? pincode : (existing.pincode || ''),
+        gender: gender !== undefined ? gender : (existing.gender || ''),
+        dob: dob !== undefined ? dob : (existing.dob || ''),
+        savedAddresses: savedAddresses !== undefined ? savedAddresses : (existing.savedAddresses || []),
+        savedCards: savedCards !== undefined ? savedCards : (existing.savedCards || [])
     };
     await writeData(data);
     res.json({ success: true, message: 'Profile updated successfully' });
