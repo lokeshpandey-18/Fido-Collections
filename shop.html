@@ -582,17 +582,16 @@
             const titleEl = document.querySelector('main h2');
             
             if (searchQuery) {
-                const query = searchQuery.toLowerCase().trim();
+                const tokens = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
                 filtered = globalProducts.filter(p => {
                     const name = (p.name || '').toLowerCase();
                     const desc = (p.description || '').toLowerCase();
                     const cat = (p.category || '').toLowerCase();
+                    const price = String(p.price || '');
                     const productColors = p.colors || (p.color ? [p.color] : []);
-                    const colorMatches = productColors.some(c => {
-                        const colorName = typeof c === 'object' ? c.name : c;
-                        return String(colorName).toLowerCase().includes(query);
-                    });
-                    return name.includes(query) || desc.includes(query) || cat.includes(query) || colorMatches;
+                    const colorStr = productColors.map(c => (typeof c === 'object' ? (c.name || '') : String(c || ''))).join(' ').toLowerCase();
+                    const haystack = `${name} ${desc} ${cat} ${colorStr} ${price}`;
+                    return tokens.every(tok => haystack.includes(tok));
                 });
                 
                 if (titleEl) {

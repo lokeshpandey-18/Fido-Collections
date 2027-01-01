@@ -54,6 +54,16 @@ window.showToast = function(message) {
     }, 3000);
 };
 
+// Auto-load global live search bar on pages that contain #global-search-input
+window.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('global-search-input') && !document.getElementById('fido-search-script')) {
+        const s = document.createElement('script');
+        s.id = 'fido-search-script';
+        s.src = 'js/search.js';
+        document.body.appendChild(s);
+    }
+});
+
 // PWA Service Worker Registration
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
