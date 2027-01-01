@@ -84,6 +84,9 @@ async function uploadBase64Images(obj, folder) {
 
 const crypto = require('crypto');
 const JWT_SECRET = process.env.JWT_SECRET || 'fido_default_jwt_secret_key_12345';
+if (!process.env.JWT_SECRET) {
+    console.warn("⚠️ SECURITY WARNING: JWT_SECRET is not set in environment variables. Set a strong JWT_SECRET in Vercel!");
+}
 
 function hashPassword(password) {
     if (!password) return '';
@@ -145,6 +148,7 @@ const DEFAULT_DATA = {
     pincodes: {},
     settings: {},
     carts: {},
+    coupons: [],
     visitors: { total: 0, emails: [] }
 };
 
@@ -290,7 +294,16 @@ app.use(express.static(path.join(__dirname, '..')));
 // GET ALL DATA (For initial load)
 // =========================
 app.get('/api/data', isAdmin, async (req, res) => {
-    res.json(await readData());
+    const raw = await readData();
+    // Never expose user password hashes in API responses
+    const safeUsers = {};
+    if (raw.users && typeof raw.users === 'object') {
+        for (const [email, u] of Object.entries(raw.users)) {
+            const { password, ...rest } = u || {};
+            safeUsers[email] = rest;
+        }
+    }
+    res.json({ ...raw, users: safeUsers });
 });
 
 app.get('/api/config', (req, res) => {
@@ -414,6 +427,16 @@ app.post('/api/orders', async (req, res) => {
         ...req.body
     };
     data.orders.push(newOrder);
+
+    // Track coupon usage if a valid coupon was applied
+    if (newOrder.couponCode) {
+        if (!Array.isArray(data.coupons)) data.coupons = [];
+        const codeUpper = String(newOrder.couponCode).trim().toUpperCase();
+        const coupon = data.coupons.find(c => c.code === codeUpper && c.active !== false);
+        if (coupon) {
+            coupon.usedCount = (coupon.usedCount || 0) + 1;
+        }
+    }
     
     // Decrease product quantities and remove selected colors
     if (newOrder.items) {
@@ -518,6 +541,145 @@ app.delete('/api/pincodes/:pin', isAdmin, async (req, res) => {
     delete data.pincodes[req.params.pin];
     await writeData(data);
     res.json({ message: "Pincode deleted successfully" });
+});
+
+// =========================
+// COUPONS ENDPOINTS
+// =========================
+function calculateCouponDiscount(coupon, subtotalAmount) {
+    const sub = Math.max(0, Number(subtotalAmount) || 0);
+    const val = Math.max(0, Number(coupon.value) || 0);
+    let discount = 0;
+    if (coupon.type === 'percent') {
+        discount = Math.round((sub * Math.min(val, 100)) / 100);
+        const cap = Number(coupon.maxDiscount) || 0;
+        if (cap > 0) discount = Math.min(discount, cap);
+    } else {
+        discount = Math.round(val);
+    }
+    return Math.min(discount, sub);
+}
+
+app.get('/api/coupons', isAdmin, async (req, res) => {
+    const data = await readData();
+    res.json(Array.isArray(data.coupons) ? data.coupons : []);
+});
+
+app.post('/api/coupons', isAdmin, async (req, res) => {
+    try {
+        const data = await readData();
+        if (!Array.isArray(data.coupons)) data.coupons = [];
+
+        const code = String(req.body.code || '').trim().toUpperCase().replace(/\s+/g, '');
+        const type = req.body.type === 'flat' ? 'flat' : 'percent';
+        const value = Number(req.body.value);
+        const minOrder = Math.max(0, Number(req.body.minOrder) || 0);
+        const maxDiscount = Math.max(0, Number(req.body.maxDiscount) || 0);
+        const active = req.body.active !== false;
+
+        if (!code || code.length < 2) {
+            return res.status(400).json({ success: false, message: 'Enter a valid coupon code (min 2 chars).' });
+        }
+        if (!Number.isFinite(value) || value <= 0) {
+            return res.status(400).json({ success: false, message: 'Discount value must be greater than 0.' });
+        }
+        if (type === 'percent' && value > 100) {
+            return res.status(400).json({ success: false, message: 'Percentage discount cannot exceed 100%.' });
+        }
+
+        const existingIndex = data.coupons.findIndex(c => c.code === code);
+        if (existingIndex > -1) {
+            data.coupons[existingIndex] = {
+                ...data.coupons[existingIndex],
+                type, value, minOrder, maxDiscount, active,
+                updatedAt: new Date().toISOString()
+            };
+        } else {
+            data.coupons.unshift({
+                code, type, value, minOrder, maxDiscount, active,
+                usedCount: 0,
+                createdAt: new Date().toISOString()
+            });
+        }
+
+        await writeData(data);
+        res.status(201).json({ success: true, message: 'Coupon saved successfully', coupons: data.coupons });
+    } catch (err) {
+        console.error('Coupon save error:', err);
+        res.status(500).json({ success: false, message: 'Failed to save coupon' });
+    }
+});
+
+app.put('/api/coupons/:code', isAdmin, async (req, res) => {
+    const data = await readData();
+    if (!Array.isArray(data.coupons)) data.coupons = [];
+    const code = String(req.params.code || '').trim().toUpperCase();
+    const idx = data.coupons.findIndex(c => c.code === code);
+    if (idx === -1) {
+        return res.status(404).json({ success: false, message: 'Coupon not found' });
+    }
+    data.coupons[idx] = {
+        ...data.coupons[idx],
+        ...req.body,
+        code,
+        updatedAt: new Date().toISOString()
+    };
+    await writeData(data);
+    res.json({ success: true, message: 'Coupon updated', coupon: data.coupons[idx] });
+});
+
+app.delete('/api/coupons/:code', isAdmin, async (req, res) => {
+    const data = await readData();
+    if (!Array.isArray(data.coupons)) data.coupons = [];
+    const code = String(req.params.code || '').trim().toUpperCase();
+    data.coupons = data.coupons.filter(c => c.code !== code);
+    await writeData(data);
+    res.json({ success: true, message: 'Coupon deleted' });
+});
+
+app.post('/api/coupons/validate', async (req, res) => {
+    try {
+        const code = String((req.body && req.body.code) || '').trim().toUpperCase();
+        const subtotal = Number((req.body && req.body.subtotal) || 0);
+        if (!code) {
+            return res.status(400).json({ success: false, message: 'Please enter a coupon code.' });
+        }
+
+        const data = await readData();
+        const coupons = Array.isArray(data.coupons) ? data.coupons : [];
+        const coupon = coupons.find(c => c.code === code);
+
+        if (!coupon) {
+            return res.status(404).json({ success: false, message: 'Invalid coupon code.' });
+        }
+        if (coupon.active === false) {
+            return res.status(400).json({ success: false, message: 'This coupon is currently inactive.' });
+        }
+        const minOrder = Number(coupon.minOrder) || 0;
+        if (subtotal < minOrder) {
+            return res.status(400).json({
+                success: false,
+                message: `Minimum order of Rs. ${minOrder} required for this coupon.`
+            });
+        }
+
+        const discount = calculateCouponDiscount(coupon, subtotal);
+        res.json({
+            success: true,
+            code: coupon.code,
+            type: coupon.type,
+            value: coupon.value,
+            minOrder,
+            maxDiscount: Number(coupon.maxDiscount) || 0,
+            discount,
+            message: coupon.type === 'percent'
+                ? `${coupon.value}% off applied! You save Rs. ${discount}`
+                : `Rs. ${discount} off applied!`
+        });
+    } catch (err) {
+        console.error('Coupon validate error:', err);
+        res.status(500).json({ success: false, message: 'Unable to validate coupon right now.' });
+    }
 });
 
 // =========================
@@ -972,19 +1134,31 @@ app.post('/api/auth/send-otp', async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000);
     otpStorage[email] = { otp, expires: Date.now() + 300000 };
 
+    const brevoApiKey = (process.env.BREVO_API_KEY || '').trim();
+    const senderEmail = (process.env.BREVO_SENDER_EMAIL || 'fidocollections@gmail.com').trim();
+    const senderName = (process.env.BREVO_SENDER_NAME || 'FIDO Collections').trim();
+
+    if (!brevoApiKey) {
+        console.error("BREVO_API_KEY is missing in environment variables.");
+        return res.status(500).json({
+            success: false,
+            message: 'Email service is not configured. Please add a valid BREVO_API_KEY in Vercel Environment Variables.'
+        });
+    }
+
     try {
         const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
             method: 'POST',
             headers: {
                 'accept': 'application/json',
-                'api-key': process.env.BREVO_API_KEY,
+                'api-key': brevoApiKey,
                 'content-type': 'application/json'
             },
             body: JSON.stringify({
-                sender: { name: "FIDO Collections", email: "fidocollections@gmail.com" },
+                sender: { name: senderName, email: senderEmail },
                 to: [{ email: email }],
                 subject: `${otp} is your FIDO Code`,
-                htmlContent: `<div style="text-align:center;font-family:sans-serif;"><h2>FIDO COLLECTIONS</h2><p>Your OTP is:</p><h1 style="letter-spacing:10px;">${otp}</h1></div>`
+                htmlContent: `<div style="text-align:center;font-family:sans-serif;"><h2>FIDO COLLECTIONS</h2><p>Your OTP is:</p><h1 style="letter-spacing:10px;">${otp}</h1><p style="color:#666;font-size:12px;">This code expires in 5 minutes.</p></div>`
             })
         });
 
@@ -994,16 +1168,19 @@ app.post('/api/auth/send-otp', async (req, res) => {
             console.log("Brevo API successfully sent email to:", email, "| MessageId:", data.messageId);
             res.json({ success: true, message: 'OTP Sent' });
         } else {
-            console.error("Brevo API Error:", data);
-            throw new Error(data.message || 'Brevo API rejected the request');
+            console.error("Brevo API Error:", brevoRes.status, data);
+            const errorMsg = data.message || `Brevo API rejected the request (HTTP ${brevoRes.status})`;
+            return res.status(502).json({
+                success: false,
+                message: `Unable to send OTP email: ${errorMsg}`
+            });
         }
     } catch (err) {
         console.error("Error sending OTP via Brevo to:", email, err.message);
-        console.log("\n=========================================");
-        console.log(`[DEVELOPMENT MODE] Email failed.`);
-        console.log(`YOUR OTP FOR ${email} IS: ${otp}`);
-        console.log("=========================================\n");
-        res.json({ success: true, message: `Mail Error: ${err.message}` });
+        return res.status(500).json({
+            success: false,
+            message: `Failed to send OTP email: ${err.message}`
+        });
     }
 });
 

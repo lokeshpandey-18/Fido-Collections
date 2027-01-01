@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fido-cache-v6'; // Incremented version to force refresh
+const CACHE_NAME = 'fido-cache-v7'; // Incremented version to force refresh
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -50,22 +50,25 @@ self.addEventListener('fetch', event => {
   const isImageRequest = url.hostname.includes('res.cloudinary.com') || 
                         url.pathname.match(/\.(png|jpg|jpeg|gif|webp|svg)$/);
 
-  // 1. Stale-While-Revalidate for API requests
+  // 1. Network-First for API requests (always fresh data, offline fallback to cache)
   if (isApiRequest) {
     event.respondWith(
-      caches.open(CACHE_NAME).then(cache => {
-        return cache.match(event.request).then(cachedResponse => {
-          const fetchPromise = fetch(event.request).then(networkResponse => {
-            if (networkResponse && networkResponse.status === 200) {
-              cache.put(event.request, networkResponse.clone());
-            }
-            return networkResponse;
-          }).catch(() => {
-              return cachedResponse || new Response(JSON.stringify({ error: "Offline" }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+      fetch(event.request)
+        .then(networkResponse => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
+          }
+          return networkResponse;
+        })
+        .catch(() => {
+          return caches.match(event.request).then(cachedResponse => {
+            return cachedResponse || new Response(
+              JSON.stringify({ error: "Offline" }),
+              { status: 503, headers: { 'Content-Type': 'application/json' } }
+            );
           });
-          return cachedResponse || fetchPromise;
-        });
-      })
+        })
     );
     return;
   }

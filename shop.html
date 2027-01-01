@@ -221,7 +221,6 @@
             <nav id="desktop-nav" class="hidden md:flex space-x-4 lg:space-x-6 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.15em] items-center shrink-0">
                 <a href="index.html" id="nav-home" class="hover:text-[#ff6b81] transition no-underline text-black">Home</a>
                 <a href="shop.html" id="nav-shop" class="text-[#ff6b81] border-b-2 border-[#ff6b81] pb-1">Shop</a>
-                <a href="pents.html" id="nav-pents" class="hover:text-[#ff6b81] transition no-underline text-black">Pents</a>
                 <a href="style-match.html" id="nav-style" class="hover:text-[#ff6b81] transition no-underline text-black">AI Style Finder</a>
                 <a href="wishlist.html" id="nav-wishlist" class="hover:text-[#ff6b81] transition no-underline text-black">Wishlist</a>
                 <a href="orders.html" id="nav-orders" class="hover:text-[#ff6b81] transition no-underline text-black">My Orders</a>
@@ -266,11 +265,7 @@
 
         <div
             class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 border-b-2 border-black pb-6 gap-4">
-            <h2 class="text-2xl font-light tracking-[0.3em] uppercase">Short Kurtis/<a href="pents.html"
-                    style="background-color: #2B211B;"
-                    class="text-white px-20 py-1 rounded-full text-sm font-black uppercase tracking-[0.25em] hover:opacity-90 transition-all shadow-md hover:shadow-lg hover:scale-105 active:scale-95 no-underline inline-block mt-4 relative z-20 cursor-pointer">
-                    Pents
-                </a></h2>
+            <h2 class="text-2xl font-light tracking-[0.3em] uppercase">Short Kurtis</h2>
 
             <div class="flex flex-wrap items-center gap-6">
                 <div class="flex items-center gap-2">
@@ -338,7 +333,6 @@
                     <ul class="space-y-3 text-[13px] text-gray-300 list-none p-0 text-left">
                         <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
                         <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Short Kurtis</a></li>
-                        <li><a href="pents.html" class="hover:text-white transition no-underline text-gray-300">Pents</a></li>
                         <li><a href="style-match.html" class="hover:text-white transition no-underline text-gray-300">AI Style Finder</a></li>
                     </ul>
                 </div>
@@ -602,12 +596,12 @@
                 });
                 
                 if (titleEl) {
-                    titleEl.innerHTML = `Search: "${searchQuery}" /<a href="pents.html" style="background-color: #2B211B;" class="text-white px-2 py-1.5 rounded-full text-xs font-black uppercase tracking-[0.25em] hover:opacity-90 transition-all shadow-md hover:shadow-lg hover:scale-105 active:scale-95 no-underline inline-block mt-4 relative z-20 cursor-pointer">Pents</a>`;
+                    titleEl.innerHTML = `Search: "${searchQuery}"`;
                 }
             } else {
                 filtered = globalProducts.filter(p => !p.category || p.category === 'Short Kurtis');
                 if (titleEl) {
-                    titleEl.innerHTML = `Short Kurtis/<a href="pents.html" style="background-color: #2B211B;" class="text-white px-2 py-1.5 rounded-full text-xs font-black uppercase tracking-[0.25em] hover:opacity-90 transition-all shadow-md hover:shadow-lg hover:scale-105 active:scale-95 no-underline inline-block mt-4 relative z-20 cursor-pointer">Pents</a>`;
+                    titleEl.innerHTML = `Short Kurtis`;
                 }
             }
 

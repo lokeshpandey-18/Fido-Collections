@@ -1,7 +1,8 @@
 node_modules/
-brain/
+backend/
 apk/
 .git/
 .vercel/
+.env*
 *.apk
 *.log

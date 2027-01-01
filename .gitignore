@@ -4,6 +4,11 @@ node_modules/
 *.log
 .DS_Store
 
+# Database dumps & local caches (prevent leaking customer data/keys)
+api/data.json
+backend/data.json
+backend/data_optimized.json
+
 # Android/Gradle
 apk/.gradle/
 apk/build/

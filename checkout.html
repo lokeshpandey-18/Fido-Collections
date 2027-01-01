@@ -70,7 +70,6 @@
             <nav class="hidden md:flex space-x-4 lg:space-x-10 text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.1em] lg:tracking-[0.2em]">
                 <a href="index.html" class="hover:text-gray-500 transition no-underline text-black">Home</a>
                 <a href="shop.html" class="hover:text-gray-500 transition no-underline text-black">Short Kurtis</a>
-                <a href="pents.html" class="hover:text-gray-500 transition no-underline text-black">Pents</a>
             </nav>
             <div class="flex items-center gap-2">
                 <a href="index.html" class="text-[10px] font-black uppercase tracking-widest text-gray-500 no-underline">HOME/</a>
@@ -148,11 +147,34 @@
             <div class="bg-white/70 backdrop-blur-xl p-8 rounded-3xl shadow-2xl border border-white/30 h-fit sticky top-32 text-left">
                 <h2 class="text-lg font-black uppercase tracking-widest mb-6 text-black border-b pb-2">Order Summary</h2>
                 <div id="summary-items" class="space-y-4 mb-6 max-h-60 overflow-y-auto pr-2"></div>
+
+                <!-- Coupon Code Box -->
+                <div class="mb-5 pt-4 border-t border-black/5">
+                    <label class="text-[10px] font-bold uppercase text-gray-500 ml-1 block mb-2">Have a Coupon Code?</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="coupon-input" placeholder="ENTER CODE"
+                            oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'')"
+                            class="flex-1 border border-gray-200 px-3 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider outline-none focus:border-black bg-white/80">
+                        <button type="button" id="apply-coupon-btn" onclick="applyCoupon()"
+                            class="bg-black text-white px-4 py-2.5 rounded-lg text-[10px] font-black uppercase tracking-widest border-0 cursor-pointer hover:bg-neutral-800 transition whitespace-nowrap">
+                            Apply
+                        </button>
+                        <button type="button" id="remove-coupon-btn" onclick="removeCoupon()"
+                            class="hidden bg-red-500 text-white px-3 py-2.5 rounded-lg text-[10px] font-black uppercase tracking-widest border-0 cursor-pointer hover:bg-red-600 transition whitespace-nowrap">
+                            Remove
+                        </button>
+                    </div>
+                    <p id="coupon-msg" class="text-[10px] mt-1.5 font-bold uppercase tracking-wider"></p>
+                </div>
                 
                 <div class="border-t border-black/5 pt-6 space-y-3 font-bold uppercase text-[11px]">
                     <div class="flex justify-between text-gray-500">
                         <span>Items Subtotal</span>
                         <span id="subtotal">Rs. 0</span>
+                    </div>
+                    <div id="discount-row" class="hidden flex justify-between text-green-600">
+                        <span id="discount-label">Coupon Discount</span>
+                        <span id="discount-amount">- Rs. 0</span>
                     </div>
                     <div class="flex justify-between text-gray-500">
                         <span>Delivery Charges</span>
@@ -186,6 +208,8 @@
         let globalProducts = [];
         let subtotal = 0;
         let deliveryCost = 0;
+        let appliedCoupon = null;
+        let discountAmount = 0;
         let currentOrderData = null;
         let globalSettings = {};
         let isDataLoaded = false;
@@ -369,10 +393,112 @@
             updateTotals();
         }
 
+        function recalcDiscountLocal() {
+            if (!appliedCoupon) { discountAmount = 0; return; }
+            if (subtotal < (Number(appliedCoupon.minOrder) || 0)) {
+                const needed = Number(appliedCoupon.minOrder) || 0;
+                removeCoupon(`Min order Rs. ${needed} required for ${appliedCoupon.code}`);
+                return;
+            }
+            if (appliedCoupon.type === 'percent') {
+                let d = Math.round((subtotal * Math.min(Number(appliedCoupon.value) || 0, 100)) / 100);
+                const cap = Number(appliedCoupon.maxDiscount) || 0;
+                if (cap > 0) d = Math.min(d, cap);
+                discountAmount = Math.min(d, subtotal);
+            } else {
+                discountAmount = Math.min(Math.round(Number(appliedCoupon.value) || 0), subtotal);
+            }
+        }
+
+        async function applyCoupon() {
+            const input = document.getElementById('coupon-input');
+            const msg = document.getElementById('coupon-msg');
+            const btn = document.getElementById('apply-coupon-btn');
+            const removeBtn = document.getElementById('remove-coupon-btn');
+            const code = (input.value || '').trim().toUpperCase();
+
+            if (!code) {
+                msg.innerText = 'Please enter a coupon code.';
+                msg.className = 'text-[10px] mt-1.5 font-bold uppercase tracking-wider text-red-600';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = '...';
+            try {
+                const res = await fetch(`${API_URL}/coupons/validate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code, subtotal })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    appliedCoupon = null;
+                    discountAmount = 0;
+                    msg.innerText = '❌ ' + (data.message || 'Invalid coupon code.');
+                    msg.className = 'text-[10px] mt-1.5 font-bold uppercase tracking-wider text-red-600';
+                    updateTotals();
+                    return;
+                }
+
+                appliedCoupon = {
+                    code: data.code,
+                    type: data.type,
+                    value: data.value,
+                    minOrder: data.minOrder || 0,
+                    maxDiscount: data.maxDiscount || 0
+                };
+                discountAmount = Number(data.discount) || 0;
+                input.disabled = true;
+                btn.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+                msg.innerText = '✅ ' + (data.message || `Coupon ${data.code} applied!`);
+                msg.className = 'text-[10px] mt-1.5 font-bold uppercase tracking-wider text-green-600';
+                showToast(`Coupon ${data.code} applied! Saved Rs. ${discountAmount}`);
+                updateTotals();
+            } catch (err) {
+                msg.innerText = '❌ Unable to validate coupon right now.';
+                msg.className = 'text-[10px] mt-1.5 font-bold uppercase tracking-wider text-red-600';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Apply';
+            }
+        }
+
+        function removeCoupon(reason = '') {
+            appliedCoupon = null;
+            discountAmount = 0;
+            const input = document.getElementById('coupon-input');
+            const msg = document.getElementById('coupon-msg');
+            const btn = document.getElementById('apply-coupon-btn');
+            const removeBtn = document.getElementById('remove-coupon-btn');
+            if (input) { input.disabled = false; if (!reason) input.value = ''; }
+            if (btn) btn.classList.remove('hidden');
+            if (removeBtn) removeBtn.classList.add('hidden');
+            if (msg) {
+                msg.innerText = reason ? '❌ ' + reason : '';
+                msg.className = reason ? 'text-[10px] mt-1.5 font-bold uppercase tracking-wider text-red-600' : 'text-[10px] mt-1.5 font-bold uppercase tracking-wider';
+            }
+            updateTotals();
+        }
+
         function updateTotals() {
+            recalcDiscountLocal();
+            const finalTotal = Math.max(0, subtotal - discountAmount) + deliveryCost;
             document.getElementById('subtotal').innerText = 'Rs. ' + subtotal;
             document.getElementById('delivery-charge').innerText = 'Rs. ' + deliveryCost;
-            document.getElementById('grand-total').innerText = 'Rs. ' + (subtotal + deliveryCost);
+            document.getElementById('grand-total').innerText = 'Rs. ' + finalTotal;
+
+            const discRow = document.getElementById('discount-row');
+            const discLabel = document.getElementById('discount-label');
+            const discAmt = document.getElementById('discount-amount');
+            if (appliedCoupon && discountAmount > 0) {
+                discRow.classList.remove('hidden');
+                discLabel.innerText = `Discount (${appliedCoupon.code})`;
+                discAmt.innerText = `- Rs. ${discountAmount}`;
+            } else {
+                discRow.classList.add('hidden');
+            }
         }
 
         async function placeOrder() {
@@ -385,7 +511,13 @@
             if(!name || !pincode || !phone || !address) { showToast("Fill all details!"); return; }
             const btn = document.getElementById('place-order-btn');
             if (btn) { btn.disabled = true; btn.innerText = "Processing..."; }
-            currentOrderData = { name, pincode, phone, address, total: subtotal + deliveryCost };
+            const payableTotal = Math.max(0, subtotal - discountAmount) + deliveryCost;
+            currentOrderData = {
+                name, pincode, phone, address,
+                total: payableTotal,
+                couponCode: appliedCoupon ? appliedCoupon.code : null,
+                discountAmount: appliedCoupon ? discountAmount : 0
+            };
 
             // Save address if checkbox checked
             await saveAddressIfNew(name, phone, address, pincode);
@@ -503,6 +635,10 @@
                 address: currentOrderData.address,
                 paymentMethod: method,
                 items: cart,
+                subtotal: subtotal,
+                deliveryCharge: deliveryCost,
+                couponCode: currentOrderData.couponCode || null,
+                discountAmount: currentOrderData.discountAmount || 0,
                 total: currentOrderData.total,
                 totalAmount: currentOrderData.total,
                 status: "Pending",
