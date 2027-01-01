@@ -645,9 +645,18 @@ app.post('/api/coupons/validate', async (req, res) => {
             return res.status(400).json({ success: false, message: 'Please enter a coupon code.' });
         }
 
-        const data = await readData();
-        const coupons = Array.isArray(data.coupons) ? data.coupons : [];
-        const coupon = coupons.find(c => c.code === code);
+        let data = await readData();
+        let coupons = Array.isArray(data.coupons) ? data.coupons : [];
+        let coupon = coupons.find(c => c.code === code);
+
+        // On Vercel serverless, another instance may have just saved the coupon.
+        // If not found in cache, refresh once from Cloudinary before failing.
+        if (!coupon && Date.now() - lastWriteTime >= WRITE_PROTECT_DURATION) {
+            await revalidateCache();
+            data = serverCache || data;
+            coupons = Array.isArray(data.coupons) ? data.coupons : [];
+            coupon = coupons.find(c => c.code === code);
+        }
 
         if (!coupon) {
             return res.status(404).json({ success: false, message: 'Invalid coupon code.' });
