@@ -1305,10 +1305,34 @@
 
             <!-- ========================= SECTION 3: ORDERS ========================= -->
             <section id="section-orders" class="section-view">
+                <div class="kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+                    <div class="kpi-card hero">
+                        <div class="kpi-label">Active Orders</div>
+                        <div class="kpi-value" id="ord-kpi-active">0</div>
+                        <div class="kpi-sub">Needs attention</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Pending</div>
+                        <div class="kpi-value" id="ord-kpi-pending" style="color:var(--amber);">0</div>
+                        <div class="kpi-sub">Awaiting packing</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Packed</div>
+                        <div class="kpi-value" id="ord-kpi-packed" style="color:var(--blue);">0</div>
+                        <div class="kpi-sub">Ready for dispatch</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Out for Delivery</div>
+                        <div class="kpi-value" id="ord-kpi-dispatch" style="color:var(--green);">0</div>
+                        <div class="kpi-sub">OTP verification pending</div>
+                    </div>
+                </div>
+
                 <div class="toolbar">
                     <div class="filter-pills">
                         <button class="pill active" data-order-filter="active" onclick="setOrderFilter('active', this)">Active</button>
                         <button class="pill" data-order-filter="Pending" onclick="setOrderFilter('Pending', this)">Pending</button>
+                        <button class="pill" data-order-filter="Packed" onclick="setOrderFilter('Packed', this)">Packed</button>
                         <button class="pill" data-order-filter="Out for Delivery" onclick="setOrderFilter('Out for Delivery', this)">Out for Delivery</button>
                         <button class="pill" data-order-filter="Cancelled" onclick="setOrderFilter('Cancelled', this)">Cancelled</button>
                         <button class="pill" data-order-filter="all" onclick="setOrderFilter('all', this)">All Orders</button>
@@ -1880,6 +1904,17 @@
         const query = (document.getElementById('orders-search')?.value || '').trim().toLowerCase();
         const wrap = document.getElementById('orders-list');
 
+        // Update Orders section KPI strip
+        const pendingCount = orders.filter(o => (o.status || 'Pending') === 'Pending').length;
+        const packedCount = orders.filter(o => o.status === 'Packed').length;
+        const dispatchCount = orders.filter(o => o.status === 'Out for Delivery').length;
+        const activeCount = pendingCount + packedCount + dispatchCount;
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        setTxt('ord-kpi-active', activeCount);
+        setTxt('ord-kpi-pending', pendingCount);
+        setTxt('ord-kpi-packed', packedCount);
+        setTxt('ord-kpi-dispatch', dispatchCount);
+
         const filtered = orders.filter(o => {
             const st = o.status || 'Pending';
             if (currentOrderFilter === 'active' && (st === 'Delivered' || st === 'Cancelled')) return false;
@@ -1943,6 +1978,12 @@
                                 </div>
                             </div>
                         `).join('')}
+                        ${(order.couponCode && Number(order.discountAmount) > 0) ? `
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;margin-top:6px;background:var(--green-bg);border-radius:8px;font-size:11px;font-weight:700;color:var(--green);">
+                                <span><i class="fas fa-tag"></i> Coupon ${safeEscape(order.couponCode)}</span>
+                                <span>- ${formatINR(order.discountAmount)}</span>
+                            </div>
+                        ` : ''}
                         <div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:6px;border-top:1px solid var(--border);font-size:13px;font-weight:900;">
                             <span>Total Payable</span>
                             <span>${formatINR(order.total)}</span>
@@ -1961,7 +2002,7 @@
                         <button onclick="applySelectedStatus('${safeEscape(order.orderId)}', this)" class="btn btn-primary btn-sm">
                             <i class="fas fa-save"></i> Update Status
                         </button>
-                        ${status === 'Out for Delivery' && order.deliveryCode ? `<span style="font-size:11px;color:var(--muted);font-weight:700;">OTP: <strong>${safeEscape(order.deliveryCode)}</strong></span>` : ''}
+                        ${status === 'Out for Delivery' ? `<span class="badge badge-neutral" title="Customer receives the OTP on their account"><i class="fas fa-shield-alt"></i> OTP Protected</span>` : ''}
                     </div>
                     ${!isFinal ? `
                         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
