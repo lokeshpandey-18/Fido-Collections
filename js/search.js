@@ -69,17 +69,19 @@
         style.id = 'fido-search-styles';
         style.textContent = `
             .fido-search-dropdown {
-                position: absolute;
-                top: calc(100% + 8px);
-                left: 0;
-                right: 0;
-                min-width: 260px;
+                position: fixed;
+                top: 0;
+                left: 12px;
+                right: 12px;
+                max-width: calc(100vw - 24px);
+                max-height: 65vh;
+                overflow-y: auto;
+                overflow-x: hidden;
                 background: #ffffff;
                 border: 1px solid #e5e7eb;
                 border-radius: 16px;
-                box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.18);
+                box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.22);
                 z-index: 9998;
-                overflow: hidden;
                 display: none;
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             }
@@ -207,10 +209,40 @@
         clearBtn.innerHTML = '&#10005;';
         wrapper.appendChild(clearBtn);
 
-        // Add Dropdown container
+        // Add Dropdown container on body so parent overflow/transform never clips it
         const dropdown = document.createElement('div');
         dropdown.className = 'fido-search-dropdown';
-        wrapper.appendChild(dropdown);
+        document.body.appendChild(dropdown);
+
+        function positionDropdown() {
+            const rect = input.getBoundingClientRect();
+            const top = Math.max(8, Math.round(rect.bottom + 8));
+            dropdown.style.top = `${top}px`;
+
+            if (window.innerWidth <= 640) {
+                dropdown.style.left = '12px';
+                dropdown.style.right = '12px';
+                dropdown.style.width = 'auto';
+                dropdown.style.maxHeight = `${Math.max(180, window.innerHeight - top - 80)}px`;
+            } else {
+                const desiredWidth = Math.min(Math.max(rect.width, 320), window.innerWidth - 24);
+                let left = rect.left;
+                if (left + desiredWidth > window.innerWidth - 12) {
+                    left = Math.max(12, window.innerWidth - 12 - desiredWidth);
+                }
+                dropdown.style.left = `${Math.round(left)}px`;
+                dropdown.style.right = 'auto';
+                dropdown.style.width = `${Math.round(desiredWidth)}px`;
+                dropdown.style.maxHeight = `${Math.max(220, window.innerHeight - top - 24)}px`;
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (dropdown.classList.contains('open')) positionDropdown();
+        });
+        window.addEventListener('scroll', () => {
+            if (dropdown.classList.contains('open')) positionDropdown();
+        }, { passive: true });
 
         const updateClearBtn = () => {
             clearBtn.classList.toggle('show', input.value.trim().length > 0);
@@ -237,6 +269,7 @@
 
             if (currentMatches.length === 0) {
                 dropdown.innerHTML = `<div class="fido-search-empty">No products found for "<strong>${escapeHtml(trimmed)}</strong>"</div>`;
+                positionDropdown();
                 dropdown.classList.add('open');
                 return;
             }
@@ -252,6 +285,9 @@
                         const dot = code ? `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${escapeHtml(code)};border:1px solid rgba(0,0,0,0.15);"></span>` : '';
                         return dot;
                     }).join('');
+                const oldPriceHtml = (p.oldPrice && p.oldPrice > p.price)
+                    ? `<div class="fido-old-price-cut" style="font-size:10px;">₹${Number(p.oldPrice).toLocaleString('en-IN')}</div>`
+                    : '';
                 return `
                     <a href="product-view.html?id=${encodeURIComponent(p.id)}" class="fido-search-item" data-idx="${idx}">
                         <img src="${escapeHtml(img)}" class="fido-search-thumb" alt="${escapeHtml(p.name)}">
@@ -259,7 +295,10 @@
                             <div class="fido-search-title">${escapeHtml(p.name)}</div>
                             <div class="fido-search-sub">${escapeHtml(cat)} ${colors}</div>
                         </div>
-                        <div class="fido-search-price">₹${Number(p.price || 0).toLocaleString('en-IN')}</div>
+                        <div style="text-align:right;flex-shrink:0;">
+                            <div class="fido-search-price">₹${Number(p.price || 0).toLocaleString('en-IN')}</div>
+                            ${oldPriceHtml}
+                        </div>
                     </a>`;
             }).join('');
 
@@ -269,6 +308,7 @@
                 </a>`;
 
             dropdown.innerHTML = itemsHtml + footerHtml;
+            positionDropdown();
             dropdown.classList.add('open');
         }
 
@@ -348,7 +388,7 @@
         });
 
         document.addEventListener('click', (e) => {
-            if (!wrapper.contains(e.target)) closeDropdown();
+            if (!wrapper.contains(e.target) && !dropdown.contains(e.target)) closeDropdown();
         });
     }
 

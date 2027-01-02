@@ -808,6 +808,24 @@
         table.data-table tbody tr:hover { background: #f8fafc; }
 
         .hidden { display: none !important; }
+        .old-price-cut {
+            position: relative;
+            display: inline-block;
+            color: var(--muted);
+            font-weight: 600;
+            padding: 0 2px;
+        }
+        .old-price-cut::after {
+            content: '';
+            position: absolute;
+            left: -2px;
+            right: -2px;
+            top: 50%;
+            height: 1.5px;
+            background: var(--red);
+            transform: rotate(-14deg);
+            transform-origin: center;
+        }
         .empty-state {
             text-align: center;
             padding: 40px 20px;
@@ -1358,6 +1376,36 @@
 
             <!-- ========================= SECTION 5: INVENTORY ========================= -->
             <section id="section-inventory" class="section-view">
+                <!-- Storewide / Inventory Discount Control -->
+                <div class="card" style="margin-bottom:18px;border-left:4px solid var(--red);">
+                    <div class="card-header">
+                        <h3><i class="fas fa-percent" style="color:var(--red);"></i> Inventory-Wide Discount</h3>
+                        <span id="global-discount-badge" class="badge badge-neutral">No Active Discount</span>
+                    </div>
+                    <div class="card-body" style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:160px;max-width:220px;">
+                            <label class="form-label">Discount Percentage (%)</label>
+                            <input type="number" id="global-discount-input" min="0" max="90" step="1" placeholder="e.g. 10" class="form-input">
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" style="padding:10px 12px;" onclick="applyGlobalDiscount(10)">10% Off</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="padding:10px 12px;" onclick="applyGlobalDiscount(15)">15% Off</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="padding:10px 12px;" onclick="applyGlobalDiscount(20)">20% Off</button>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;">
+                            <button type="button" id="apply-discount-btn" class="btn btn-primary" style="padding:11px 20px;" onclick="applyGlobalDiscount()">
+                                <i class="fas fa-bolt"></i> Apply Discount
+                            </button>
+                            <button type="button" class="btn btn-danger" style="padding:11px 16px;" onclick="applyGlobalDiscount(0)">
+                                Clear (0%)
+                            </button>
+                        </div>
+                    </div>
+                    <div style="padding:0 22px 14px;font-size:11px;color:var(--muted);font-weight:500;">
+                        Applies immediately to every product on the storefront. Original prices are kept safely below so you can change or clear the discount anytime without double-discounting.
+                    </div>
+                </div>
+
                 <div class="toolbar">
                     <div class="filter-pills">
                         <button class="pill active" data-inv-filter="all" onclick="setInventoryFilter('all', this)">All</button>
@@ -2337,6 +2385,57 @@
         toggleCategorySpecifics();
     }
 
+    // ---------------- Inventory-Wide Discount ----------------
+    function renderGlobalDiscountUI() {
+        const pct = Number((globalData.settings && globalData.settings.globalDiscountPercent) || 0);
+        const input = document.getElementById('global-discount-input');
+        const badge = document.getElementById('global-discount-badge');
+        if (input) input.value = pct > 0 ? pct : '';
+        if (badge) {
+            if (pct > 0) {
+                badge.className = 'badge badge-cancelled';
+                badge.innerText = `ACTIVE: ${pct}% OFF ALL PRODUCTS`;
+            } else {
+                badge.className = 'badge badge-neutral';
+                badge.innerText = 'No Active Discount';
+            }
+        }
+    }
+
+    async function applyGlobalDiscount(presetPct) {
+        let pct;
+        if (typeof presetPct === 'number') {
+            pct = presetPct;
+        } else {
+            pct = Number(document.getElementById('global-discount-input').value || 0);
+        }
+        if (!Number.isFinite(pct) || pct < 0 || pct > 90) {
+            return showToast("Enter a discount between 0% and 90%!");
+        }
+        const btn = document.getElementById('apply-discount-btn');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...'; }
+        try {
+            const res = await fetch(`${API_URL}/settings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ globalDiscountPercent: pct })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!globalData.settings) globalData.settings = {};
+            globalData.settings.globalDiscountPercent = pct;
+            renderGlobalDiscountUI();
+            loadInventory();
+            showToast(pct > 0 ? `${pct}% discount applied to all products! ✅` : "Storewide discount cleared! ✅");
+            refreshAll();
+        } catch (err) {
+            console.error(err);
+            showToast("Failed to update discount");
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+    }
+
     // ---------------- Inventory ----------------
     function setInventoryFilter(filter, btn) {
         currentInventoryFilter = filter;
@@ -2360,7 +2459,17 @@
             return;
         }
 
-        body.innerHTML = products.map(p => `
+        const discountPct = Number((globalData.settings && globalData.settings.globalDiscountPercent) || 0);
+        body.innerHTML = products.map(p => {
+            const basePrice = Number(p.price || 0);
+            const discPrice = discountPct > 0 ? Math.max(1, Math.round(basePrice * (1 - discountPct / 100))) : basePrice;
+            const discPreviewHtml = discountPct > 0
+                ? `<div style="margin-top:6px;font-size:11px;white-space:nowrap;">
+                        <span class="old-price-cut">₹${basePrice}</span>
+                        <span style="margin-left:5px;font-weight:900;color:var(--green);">₹${discPrice}</span>
+                   </div>`
+                : '';
+            return `
             <tr>
                 <td>
                     <div style="display:flex;align-items:center;gap:10px;">
@@ -2373,6 +2482,7 @@
                 </td>
                 <td style="text-align:center;">
                     <input type="number" id="price-${p.id}" value="${p.price}" class="form-input" style="width:82px;padding:6px;text-align:center;margin:0 auto;">
+                    ${discPreviewHtml}
                 </td>
                 <td style="text-align:center;">
                     <div style="display:flex;flex-direction:column;gap:5px;">
@@ -2406,7 +2516,8 @@
                     <button onclick="updateStock(${p.id}, this)" class="btn btn-primary btn-sm">Update</button>
                     <button onclick="deleteProduct(${p.id})" class="btn btn-danger btn-sm">Remove</button>
                 </td>
-            </tr>`).join('');
+            </tr>`;
+        }).join('');
     }
     async function updateColorPhoto(id, num, type, input) {
         const file = input.files[0];
@@ -2505,6 +2616,7 @@
             } catch (e) {}
 
             renderDashboard();
+            renderGlobalDiscountUI();
             loadInventory();
             renderCoupons();
             renderPincodes();

@@ -464,7 +464,17 @@
 
         document.getElementById('p-name').innerText = p.name;
         document.getElementById('p-price').innerText = `Rs. ${p.price}`;
-        document.getElementById('p-old-price').innerText = `Rs. ${p.oldPrice || (p.price + 500)}`;
+        const oldPriceEl = document.getElementById('p-old-price');
+        if (oldPriceEl) {
+            if (p.oldPrice && p.oldPrice > p.price) {
+                oldPriceEl.innerText = `Rs. ${p.oldPrice}`;
+                oldPriceEl.classList.add('fido-old-price-cut');
+                oldPriceEl.classList.remove('hidden', 'line-through');
+            } else {
+                oldPriceEl.innerText = '';
+                oldPriceEl.classList.add('hidden');
+            }
+        }
         document.getElementById('p-desc').innerText = p.description || "Premium cotton short kurti.";
 
         const colorSec = document.getElementById('color-section');

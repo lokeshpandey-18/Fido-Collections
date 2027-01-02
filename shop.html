@@ -636,7 +636,7 @@
                     </button>
                     <div class="text-center px-2">
                         <h3 class="text-[11px] font-bold uppercase truncate tracking-wider text-black">${p.name}</h3>
-                        <p class="text-sm font-black mt-1 text-black">Rs.${p.price} <span class="text-gray-500 line-through font-normal text-[10px] ml-2">Rs.${p.price + 500}</span></p>
+                        <p class="text-sm font-black mt-1 text-black">Rs.${p.price} ${p.oldPrice && p.oldPrice > p.price ? `<span class="fido-old-price-cut text-[10px] ml-2">Rs.${p.oldPrice}</span><span class="fido-discount-badge">${p.discountPercent ? p.discountPercent + '% OFF' : 'SALE'}</span>` : ''}</p>
                     </div>
                     <a href="product-view.html?id=${p.id}" class="mt-4 w-full border border-black py-2 text-[10px] font-bold uppercase transition duration-300 no-underline inline-block text-center hover:bg-black hover:text-white cursor-pointer">
                         SHOW DETAILS
