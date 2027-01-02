@@ -84,9 +84,9 @@ function showFidoInstallModal() {
                 style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:#f1f5f9;color:#475569;font-size:14px;cursor:pointer;">&times;</button>
             <img src="assets/app_icon.png" alt="Fido Collection" style="width:60px;height:60px;border-radius:16px;object-fit:cover;margin:0 auto 14px;box-shadow:0 6px 18px rgba(0,0,0,0.12);">
             <h3 style="margin:0 0 6px;font-size:18px;font-weight:900;color:#0f172a;text-transform:uppercase;letter-spacing:-0.01em;">Install Fido Collection</h3>
-            <p style="margin:0 0 20px;font-size:12px;color:#64748b;line-height:1.5;">
+            <p style="margin:0 0 18px;font-size:12px;color:#64748b;line-height:1.5;">
                 ${isIOS
-                    ? 'Tap the <strong>Share</strong> button in Safari, then choose <strong>Add to Home Screen</strong>.'
+                    ? 'Add <strong>Fido Collection</strong> to your iPhone Home Screen in 3 quick taps:'
                     : 'Get fast shopping, order tracking, and exclusive alerts right on your phone.'}
             </p>
             ${!isIOS ? `
@@ -96,6 +96,11 @@ function showFidoInstallModal() {
                 </a>
                 <p style="margin:8px 0 0;font-size:10px;color:#94a3b8;">Or open browser menu (&#8942;) &rarr; Install App</p>
             ` : `
+                <div style="text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:16px;font-size:12px;color:#0f172a;display:flex;flex-direction:column;gap:10px;">
+                    <div style="display:flex;align-items:center;gap:10px;"><span style="width:22px;height:22px;border-radius:50%;background:#0b0f19;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">1</span><span>Open this site in <strong>Safari</strong>.</span></div>
+                    <div style="display:flex;align-items:center;gap:10px;"><span style="width:22px;height:22px;border-radius:50%;background:#0b0f19;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">2</span><span>Tap the <strong>Share</strong> icon (square with arrow &uarr;).</span></div>
+                    <div style="display:flex;align-items:center;gap:10px;"><span style="width:22px;height:22px;border-radius:50%;background:#0b0f19;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">3</span><span>Tap <strong>Add to Home Screen</strong> &rarr; <strong>Add</strong>.</span></div>
+                </div>
                 <button type="button" onclick="document.getElementById('fido-install-modal').style.display='none'"
                     style="width:100%;background:#0b0f19;color:#fff;padding:13px 18px;border-radius:14px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;border:0;cursor:pointer;">
                     Got It
