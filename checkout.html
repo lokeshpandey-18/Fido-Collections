@@ -550,8 +550,8 @@
                 discountAmount: appliedCoupon ? discountAmount : 0
             };
 
-            // Save address if checkbox checked
-            await saveAddressIfNew(name, phone, address, pincode);
+            // Save address in background so it never blocks Razorpay or COD
+            saveAddressIfNew(name, phone, address, pincode).catch(e => console.error('Save address bg error:', e));
 
             if(paymentMethod === "Online") {
                 initRazorpayPayment();
@@ -687,13 +687,26 @@
                     const token = localStorage.getItem('authToken');
                     const clearHeaders = { 'Content-Type': 'application/json' };
                     if (token) clearHeaders['Authorization'] = `Bearer ${token}`;
-                    await fetch(`${API_URL}/carts/${getUserId()}`, { method: 'POST', headers: clearHeaders, body: JSON.stringify([]) });
-                    // Also clear from localStorage immediately
-                    localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify([]))
+                    // Clear local cart immediately and sync server clear in background
+                    localStorage.setItem(`fido_cart_${getUserId()}`, JSON.stringify([]));
+                    fetch(`${API_URL}/carts/${getUserId()}`, {
+                        method: 'POST',
+                        headers: clearHeaders,
+                        body: JSON.stringify([]),
+                        keepalive: true
+                    }).catch(() => {});
                     showToast("Order Placed! ✅");
                     window.location.href = 'orders.html';
-                } else { showToast("Failed to place order."); }
-            } catch (err) { showToast("Error placing order."); }
+                } else {
+                    showToast("Failed to place order.");
+                    const btn = document.getElementById('place-order-btn');
+                    if (btn) { btn.disabled = false; btn.innerText = "Complete Purchase"; }
+                }
+            } catch (err) {
+                showToast("Error placing order.");
+                const btn = document.getElementById('place-order-btn');
+                if (btn) { btn.disabled = false; btn.innerText = "Complete Purchase"; }
+            }
         }
         window.onload = async () => {
             const btn = document.getElementById('place-order-btn');
