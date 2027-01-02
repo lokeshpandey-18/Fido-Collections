@@ -320,9 +320,25 @@ app.get('/api/config', (req, res) => {
 // =========================
 // PRODUCTS ENDPOINTS
 // =========================
+function applyGlobalDiscount(product, settings) {
+    if (!product) return product;
+    const pct = Number(settings && settings.globalDiscountPercent ? settings.globalDiscountPercent : 0);
+    if (!Number.isFinite(pct) || pct <= 0) return product;
+    const d = Math.min(90, pct);
+    const basePrice = Number(product.price || 0);
+    if (!Number.isFinite(basePrice) || basePrice <= 0) return product;
+    return {
+        ...product,
+        oldPrice: basePrice,
+        discountPercent: d,
+        price: Math.max(1, Math.round(basePrice * (1 - d / 100)))
+    };
+}
+
 app.get('/api/products', async (req, res) => {
     const data = await readData();
-    const products = data.products || [];
+    const products = (data.products || []).map(p => applyGlobalDiscount(p, data.settings));
+    res.set('Cache-Control', 'no-store');
     res.json([...products].reverse());
 });
 
@@ -330,7 +346,8 @@ app.get('/api/products/:id', async (req, res) => {
     const data = await readData();
     const product = data.products.find(p => p.id == req.params.id);
     if (product) {
-        res.json(product);
+        res.set('Cache-Control', 'no-store');
+        res.json(applyGlobalDiscount(product, data.settings));
     } else {
         res.status(404).json({ message: "Product not found" });
     }
@@ -696,6 +713,7 @@ app.post('/api/coupons/validate', async (req, res) => {
 // =========================
 app.get('/api/settings', async (req, res) => {
     const data = await readData();
+    res.set('Cache-Control', 'no-store');
     res.json(data.settings || {});
 });
 
@@ -734,11 +752,16 @@ app.post('/api/track-visit', async (req, res) => {
 app.post('/api/settings', isAdmin, async (req, res) => {
     try {
         const data = await readData();
-        const newSettings = { ...data.settings, ...req.body };
+        const incoming = { ...req.body };
+        if (incoming.globalDiscountPercent !== undefined) {
+            const pct = Number(incoming.globalDiscountPercent);
+            incoming.globalDiscountPercent = Number.isFinite(pct) && pct > 0 ? Math.min(90, Math.round(pct)) : 0;
+        }
+        const newSettings = { ...data.settings, ...incoming };
         await uploadBase64Images(newSettings, 'fido_settings');
         data.settings = newSettings;
         await writeData(data);
-        res.json({ message: "Settings updated successfully" });
+        res.json({ message: "Settings updated successfully", settings: newSettings });
     } catch (error) {
         console.error("Settings update error:", error);
         res.status(500).json({ message: "Failed to update settings" });
