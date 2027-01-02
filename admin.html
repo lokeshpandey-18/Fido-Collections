@@ -1170,7 +1170,6 @@
                                     <label class="form-label">Category</label>
                                     <select id="p-category-input" onchange="toggleCategorySpecifics()" class="form-select">
                                         <option value="Short Kurtis">Short Kurtis</option>
-                                        <option value="Pent">Pent</option>
                                     </select>
                                 </div>
                                 <div style="grid-column:1 / -1;">
@@ -1425,7 +1424,6 @@
                     <div class="filter-pills">
                         <button class="pill active" data-inv-filter="all" onclick="setInventoryFilter('all', this)">All</button>
                         <button class="pill" data-inv-filter="Short Kurtis" onclick="setInventoryFilter('Short Kurtis', this)">Short Kurtis</button>
-                        <button class="pill" data-inv-filter="Pent" onclick="setInventoryFilter('Pent', this)">Pent</button>
                         <button class="pill" data-inv-filter="low" onclick="setInventoryFilter('low', this)">Low Stock</button>
                     </div>
                     <div class="search-box">
@@ -2338,21 +2336,13 @@
         }
     }
     function toggleCategorySpecifics() {
-        const category = document.getElementById('p-category-input').value;
         const colorNameContainer = document.getElementById('color-name-container-1');
-        const pentImageLabel = document.getElementById('pent-image-label');
         const variants = [2, 3, 4];
-        if (category === 'Pent') {
-            colorNameContainer.classList.add('hidden');
-            pentImageLabel.classList.remove('hidden');
-            variants.forEach(v => document.getElementById(`color-variant-${v}`).classList.add('hidden'));
-            document.getElementById('p-color-1').value = "Standard";
-        } else {
-            colorNameContainer.classList.remove('hidden');
-            pentImageLabel.classList.add('hidden');
-            variants.forEach(v => document.getElementById(`color-variant-${v}`).classList.remove('hidden'));
-            if (document.getElementById('p-color-1').value === "Standard") document.getElementById('p-color-1').value = "";
-        }
+        if (colorNameContainer) colorNameContainer.classList.remove('hidden');
+        variants.forEach(v => {
+            const el = document.getElementById(`color-variant-${v}`);
+            if (el) el.classList.remove('hidden');
+        });
     }
     async function publishProduct(btn) {
         const name = document.getElementById('p-name-input').value.trim();
@@ -2365,7 +2355,7 @@
         const colorImages = {};
         let mainImage = "";
         let mainImageSide = "";
-        const maxVariants = category === 'Pent' ? 1 : 4;
+        const maxVariants = 4;
 
         for (let i = 1; i <= maxVariants; i++) {
             const cName = document.getElementById(`p-color-${i}`).value.trim();
@@ -2492,7 +2482,6 @@
         const query = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
         const products = [...(globalData.products || [])].reverse().filter(p => {
             if (currentInventoryFilter === 'Short Kurtis' && (p.category && p.category !== 'Short Kurtis')) return false;
-            if (currentInventoryFilter === 'Pent' && p.category !== 'Pent') return false;
             if (currentInventoryFilter === 'low' && Number(p.qty || 0) > 3) return false;
             if (query && !(p.name || '').toLowerCase().includes(query)) return false;
             return true;

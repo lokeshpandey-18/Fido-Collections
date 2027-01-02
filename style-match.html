@@ -158,7 +158,7 @@
             <!-- Search Bar -->
             <div class="flex-1 max-w-xs md:max-w-md relative">
                 <div class="relative flex items-center">
-                    <input type="text" id="global-search-input" placeholder="Search Kurti, Pent..." onkeydown="if(event.key === 'Enter') triggerGlobalSearch()"
+                    <input type="text" id="global-search-input" placeholder="Search Kurtis, colors..." onkeydown="if(event.key === 'Enter') triggerGlobalSearch()"
                         class="w-full bg-white/60 border border-gray-200 rounded-full py-2 text-xs font-semibold outline-none transition focus:border-[#ff6b81] focus:bg-white shadow-sm placeholder:text-gray-400 text-black" style="padding-left: 2.25rem; padding-right: 1rem;">
                     <button onclick="triggerGlobalSearch()" class="absolute text-gray-400 hover:text-[#ff6b81] transition bg-transparent border-0 cursor-pointer text-xs" style="left: 0.75rem;">
                         <i class="fas fa-search"></i>
@@ -221,7 +221,7 @@
         <div class="bg-black text-white px-6 py-2 text-sm md:text-xl font-bold uppercase tracking-widest mb-4">
             Instant Face & Outfit Matcher
         </div>
-        <p class="font-bold text-lg md:text-xl italic mb-6 text-black tracking-widest">Find your perfect cotton short kurtis & pents using AI analysis</p>
+        <p class="font-bold text-lg md:text-xl italic mb-6 text-black tracking-widest">Find your perfect cotton short kurtis using AI analysis</p>
         <a href="#ai-engine-section"
             style="background-color: #ff6b81;"
             class="text-white px-10 py-4 rounded-full text-sm font-black uppercase tracking-[0.2em] hover:opacity-90 transition-all shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 no-underline inline-block mt-4 relative z-20 cursor-pointer">
@@ -238,7 +238,7 @@
             </span>
             <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight text-black">AI Style Recommender</h2>
             <p class="text-[10px] md:text-xs tracking-[0.3em] uppercase text-gray-400 max-w-lg mx-auto leading-relaxed">
-                Take a live photo or upload an image to find the perfect Short Kurtis or Pents to match your style.
+                Take a live photo or upload an image to find the perfect Short Kurtis to match your style.
             </p>
         </div>
 
@@ -362,9 +362,6 @@
                         </button>
                         <button onclick="setTargetCategory('Kurti')" id="cat-kurti" class="flex-1 py-2 rounded-md text-gray-500 hover:text-black transition border-0 bg-transparent cursor-pointer text-center">
                             Kurtis 👗
-                        </button>
-                        <button onclick="setTargetCategory('Pent')" id="cat-pent" class="flex-1 py-2 rounded-md text-gray-500 hover:text-black transition border-0 bg-transparent cursor-pointer text-center">
-                            Pents 👖
                         </button>
                     </div>
                 </div>
@@ -1223,20 +1220,17 @@
             targetCategory = cat;
             const btnAll = document.getElementById('cat-all');
             const btnKurti = document.getElementById('cat-kurti');
-            const btnPent = document.getElementById('cat-pent');
             
             // Reset styles
-            [btnAll, btnKurti, btnPent].forEach(btn => {
+            [btnAll, btnKurti].filter(Boolean).forEach(btn => {
                 btn.className = "flex-1 py-2 rounded-md text-gray-500 hover:text-black transition border-0 bg-transparent cursor-pointer text-center";
             });
             
             // Highlight active button
-            if (cat === 'all') {
+            if (cat === 'all' && btnAll) {
                 btnAll.className = "flex-1 py-2 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer text-center";
-            } else if (cat === 'Kurti') {
+            } else if (cat === 'Kurti' && btnKurti) {
                 btnKurti.className = "flex-1 py-2 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer text-center";
-            } else if (cat === 'Pent') {
-                btnPent.className = "flex-1 py-2 rounded-md bg-white text-black shadow-sm transition border-0 cursor-pointer text-center";
             }
         }
 

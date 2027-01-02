@@ -829,14 +829,8 @@ app.post('/api/recommend-style', async (req, res) => {
         const data = await readData();
         let catalogProducts = data.products || [];
         
-        // Filter catalog based on target category if specified
-        if (category && category !== 'all') {
-            if (category === 'Kurti') {
-                catalogProducts = catalogProducts.filter(p => !p.category || p.category === 'Short Kurtis');
-            } else if (category === 'Pent') {
-                catalogProducts = catalogProducts.filter(p => p.category === 'Pent');
-            }
-        }
+        // Kurti-only storefront: exclude any legacy Pent items from recommendations
+        catalogProducts = catalogProducts.filter(p => !p.category || p.category !== 'Pent');
         
         if (catalogProducts.length === 0) {
             return res.json({ success: true, aiPowered: false, recommendations: [] });
