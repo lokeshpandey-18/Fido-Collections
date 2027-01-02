@@ -107,8 +107,9 @@ function verifyPassword(password, storedPassword) {
 }
 
 function generateToken(email, role = 'customer') {
+    const cleanEmail = String(email || '').trim().toLowerCase();
     const expires = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
-    const payload = `${email}:${role}:${expires}`;
+    const payload = `${cleanEmail}:${role}:${expires}`;
     const signature = crypto.createHmac('sha256', JWT_SECRET).update(payload).digest('hex');
     return `${payload}:${signature}`;
 }
@@ -126,7 +127,7 @@ function verifyToken(token) {
     const sigBuf = Buffer.from(signature, 'hex');
     const expBuf = Buffer.from(expectedSignature, 'hex');
     if (sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf)) {
-        return { email, role };
+        return { email: String(email || '').trim().toLowerCase(), role };
     }
     return null;
 }
@@ -180,7 +181,7 @@ async function revalidateCache() {
         
         const fetchPromise = fetch(url);
         const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("Cloudinary Timeout")), 15000)
+            setTimeout(() => reject(new Error("Cloudinary Timeout")), 6000)
         );
 
         const response = await Promise.race([fetchPromise, timeoutPromise]);
@@ -717,7 +718,8 @@ app.get('/api/settings', async (req, res) => {
     res.json(data.settings || {});
 });
 
-// Visitor Tracking
+// Visitor Tracking (non-blocking & throttled so page loads stay fast)
+let lastVisitorSyncTime = 0;
 app.post('/api/track-visit', async (req, res) => {
     try {
         const { email } = req.body || {};
@@ -725,7 +727,6 @@ app.post('/api/track-visit', async (req, res) => {
         if (!data.visitors) data.visitors = { total: 0, emails: [] };
         
         data.visitors.total = (data.visitors.total || 0) + 1;
-        let isNewVisitor = false;
         
         if (email && email.includes('@')) {
             const trimmedEmail = email.trim().toLowerCase();
@@ -735,15 +736,20 @@ app.post('/api/track-visit', async (req, res) => {
                 existing.count = (existing.count || 1) + 1;
             } else {
                 data.visitors.emails.unshift({ email: trimmedEmail, lastVisit: new Date().toISOString(), count: 1 });
-                isNewVisitor = true;
             }
             if (data.visitors.emails.length > 1000) data.visitors.emails.pop();
         }
         
-        // Save to Database on every visit to ensure total visits persist correctly across serverless restarts
-        await writeData(data);
-        
+        // Update memory + local immediately and respond fast
+        serverCache = data;
+        lastCacheUpdate = Date.now();
         res.json({ success: true });
+
+        // Throttle Cloudinary upload to at most once every 60 seconds in background
+        if (Date.now() - lastVisitorSyncTime > 60000) {
+            lastVisitorSyncTime = Date.now();
+            writeData(data).catch(err => console.error('Visitor sync error:', err.message));
+        }
     } catch (err) {
         res.status(500).json({ success: false });
     }
@@ -769,10 +775,11 @@ app.post('/api/settings', isAdmin, async (req, res) => {
 });
 
 // =========================
-// CARTS ENDPOINTS
+// CARTS ENDPOINTS (Fast & Case-Insensitive)
 // =========================
 app.get('/api/carts/:userId', async (req, res) => {
-    const userId = req.params.userId;
+    const rawUserId = String(req.params.userId || '').trim();
+    const userId = rawUserId.toLowerCase();
     if (!userId.startsWith('guest')) {
         const authHeader = req.headers.authorization;
         const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
@@ -783,11 +790,12 @@ app.get('/api/carts/:userId', async (req, res) => {
     }
     const data = await readData();
     if (!data.carts) data.carts = {};
-    res.json(data.carts[req.params.userId] || []);
+    res.json(data.carts[userId] || data.carts[rawUserId] || []);
 });
 
 app.post('/api/carts/:userId', async (req, res) => {
-    const userId = req.params.userId;
+    const rawUserId = String(req.params.userId || '').trim();
+    const userId = rawUserId.toLowerCase();
     if (!userId.startsWith('guest')) {
         const authHeader = req.headers.authorization;
         const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
@@ -798,9 +806,17 @@ app.post('/api/carts/:userId', async (req, res) => {
     }
     const data = await readData();
     if (!data.carts) data.carts = {};
-    data.carts[req.params.userId] = req.body || [];
-    await writeData(data);
-    res.json({ message: "Cart updated", cart: data.carts[req.params.userId] });
+    data.carts[userId] = req.body || [];
+    serverCache = data;
+    lastCacheUpdate = Date.now();
+    lastWriteTime = Date.now();
+    try { fs.writeFileSync(LOCAL_DB, JSON.stringify(data)); } catch (e) {}
+
+    // Respond immediately so Add-to-Cart / Checkout feels instant
+    res.json({ message: "Cart updated", cart: data.carts[userId] });
+
+    // Sync to Cloudinary in background
+    writeData(data).catch(err => console.error('Cart sync error:', err.message));
 });
 
 // =========================
@@ -1332,10 +1348,22 @@ app.post('/api/auth/register', async (req, res) => {
 });
 
 app.post('/api/auth/login-password', async (req, res) => {
-    let { email, password } = req.body;
+    let { email, password } = req.body || {};
     if (email) email = email.trim().toLowerCase();
-    const data = await readData();
-    const user = data.users && data.users[email];
+    if (!email || !password) {
+        return res.status(400).json({ success: false, message: 'Email and password are required' });
+    }
+    let data = await readData();
+    let user = data.users && data.users[email];
+
+    // On Vercel serverless, a password just created on another instance may not be in cache yet.
+    // Refresh once from Cloudinary before rejecting login!
+    if ((!user || !verifyPassword(password, user.password)) && Date.now() - lastWriteTime >= WRITE_PROTECT_DURATION) {
+        await revalidateCache();
+        data = serverCache || data;
+        user = data.users && data.users[email];
+    }
+
     if (user && verifyPassword(password, user.password)) {
         // Automatically upgrade password to hash if it was plaintext
         if (user.password === password) {

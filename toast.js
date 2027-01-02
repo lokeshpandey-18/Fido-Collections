@@ -105,9 +105,14 @@ window.fetch = function(url, options) {
     }
     
     return originalFetch.call(this, url, options).then((response) => {
-        // Automatically handle token expiration / unauthorized responses
-        if (response.status === 403) {
-            // Check if user is actually logged in and we received 403
+        // Only auto-logout on 403 from core authenticated session endpoints
+        // (avoids accidental logout from unrelated/cached cart requests)
+        const isSessionEndpoint = (typeof url === 'string') && (
+            url.includes('/api/auth/profile') ||
+            url.includes('/api/auth/update-profile') ||
+            url.includes('/api/data')
+        );
+        if (response.status === 403 && isSessionEndpoint) {
             if (localStorage.getItem('isLoggedIn') === 'true') {
                 localStorage.removeItem('isLoggedIn');
                 localStorage.removeItem('userRole');

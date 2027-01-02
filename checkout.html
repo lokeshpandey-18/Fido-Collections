@@ -326,48 +326,79 @@
             }
         }
 
+        const PIN_CACHE_KEY = 'fido_pin_cache_v1';
+        const PIN_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+        function applyPincodeUI(val, pinInfo, msg, btn) {
+            if (pinInfo.blocked) {
+                msg.innerText = "❌ Not Deliverable.";
+                msg.className = "text-[9px] mt-1 font-bold uppercase text-red-600";
+                btn.disabled = true;
+            } else {
+                deliveryCost = parseInt(pinInfo.charge) || 0;
+                msg.innerText = `✅ Deliverable! Shipping: Rs. ${deliveryCost}`;
+                msg.className = "text-[9px] mt-1 font-bold uppercase text-green-600";
+                btn.disabled = false;
+
+                const codC = document.getElementById('cod-container');
+                const codM = document.getElementById('cod-block-msg');
+                const onC = document.getElementById('online-container');
+                const onM = document.getElementById('online-block-msg');
+
+                if (pinInfo.codBlocked) { codC.classList.add('hidden'); codM.classList.remove('hidden'); document.getElementById('pay-online').checked = true; }
+                else { codC.classList.remove('hidden'); codM.classList.add('hidden'); }
+
+                if (pinInfo.onlineBlocked) { onC.classList.add('hidden'); onM.classList.remove('hidden'); document.getElementById('pay-cod').checked = true; }
+                else { onC.classList.remove('hidden'); onM.classList.add('hidden'); }
+            }
+            updateTotals();
+        }
+
         async function validatePincode(val) {
             val = val.replace(/[^0-9]/g, ''); 
             document.getElementById('cust-pincode').value = val;
             const msg = document.getElementById('pincode-msg');
             const btn = document.getElementById('place-order-btn');
             
-            if(val.length === 6) {
+            if (val.length === 6) {
+                // 1. Instant hit from local cache
+                try {
+                    const cache = JSON.parse(localStorage.getItem(PIN_CACHE_KEY) || '{}');
+                    const entry = cache[val];
+                    if (entry && Date.now() - entry.t < PIN_CACHE_TTL) {
+                        applyPincodeUI(val, entry.data, msg, btn);
+                        return;
+                    }
+                } catch (e) {}
+
                 msg.innerText = "Checking availability...";
                 msg.className = "text-[9px] mt-1 font-bold uppercase text-gray-500 animate-pulse";
+
+                // 2. Fast fetch with 4s timeout + safe default fallback
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 4000);
                 try {
-                    const res = await fetch(`${API_URL}/pincodes/${val}`);
+                    const res = await fetch(`${API_URL}/pincodes/${val}`, { signal: controller.signal });
+                    clearTimeout(timer);
                     if (!res.ok) throw new Error();
                     const pinInfo = await res.json();
-                    
-                    if(pinInfo.blocked) {
-                        msg.innerText = "❌ Not Deliverable.";
-                        msg.className = "text-[9px] mt-1 font-bold uppercase text-red-600";
-                        btn.disabled = true;
-                    } else {
-                        deliveryCost = parseInt(pinInfo.charge) || 0;
-                        msg.innerText = `✅ Deliverable! Shipping: Rs. ${deliveryCost}`;
-                        msg.className = "text-[9px] mt-1 font-bold uppercase text-green-600";
-                        btn.disabled = false;
-                        
-                        const codC = document.getElementById('cod-container');
-                        const codM = document.getElementById('cod-block-msg');
-                        const onC = document.getElementById('online-container');
-                        const onM = document.getElementById('online-block-msg');
-
-                        if(pinInfo.codBlocked) { codC.classList.add('hidden'); codM.classList.remove('hidden'); document.getElementById('pay-online').checked = true; }
-                        else { codC.classList.remove('hidden'); codM.classList.add('hidden'); }
-
-                        if(pinInfo.onlineBlocked) { onC.classList.add('hidden'); onM.classList.remove('hidden'); document.getElementById('pay-cod').checked = true; }
-                        else { onC.classList.remove('hidden'); onM.classList.add('hidden'); }
-                    }
+                    try {
+                        const cache = JSON.parse(localStorage.getItem(PIN_CACHE_KEY) || '{}');
+                        cache[val] = { t: Date.now(), data: pinInfo };
+                        localStorage.setItem(PIN_CACHE_KEY, JSON.stringify(cache));
+                    } catch (e) {}
+                    applyPincodeUI(val, pinInfo, msg, btn);
                 } catch (err) {
-                    msg.innerText = "❌ Not Deliverable here.";
-                    msg.className = "text-[9px] mt-1 font-bold uppercase text-red-600";
-                    btn.disabled = true;
+                    clearTimeout(timer);
+                    const defaultCharge = Number((globalSettings && globalSettings.defaultDeliveryCharge) || 99);
+                    const isLocal = (val === '262402');
+                    applyPincodeUI(val, { charge: defaultCharge, blocked: false, codBlocked: !isLocal, onlineBlocked: false }, msg, btn);
                 }
-            } else { btn.disabled = true; msg.innerText = ""; }
-            updateTotals();
+            } else {
+                btn.disabled = true;
+                msg.innerText = "";
+                updateTotals();
+            }
         }
 
         function renderSummary() {
