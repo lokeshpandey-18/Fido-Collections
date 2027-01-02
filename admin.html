@@ -1322,12 +1322,12 @@
                 <div id="orders-list" class="orders-stack"></div>
             </section>
 
-            <!-- ========================= SECTION 4: DELIVERED PRODUCTS ========================= -->
+            <!-- ========================= SECTION 4: DELIVERED PRODUCTS / ORDER HISTORY ========================= -->
             <section id="section-delivered" class="section-view">
-                <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-                    <div class="kpi-card">
+                <div class="kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+                    <div class="kpi-card hero">
                         <div class="kpi-label">Delivered Orders</div>
-                        <div class="kpi-value" id="del-total-orders" style="color:var(--green);">0</div>
+                        <div class="kpi-value" id="del-total-orders" style="color:#6ee7b7;">0</div>
                         <div class="kpi-sub">Successfully completed</div>
                     </div>
                     <div class="kpi-card">
@@ -1337,23 +1337,37 @@
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-label">Delivered Revenue</div>
-                        <div class="kpi-value" id="del-total-revenue">₹0</div>
-                        <div class="kpi-sub">Total value delivered</div>
+                        <div class="kpi-value" id="del-total-revenue" style="color:var(--green);">₹0</div>
+                        <div class="kpi-sub">Completed sales value</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Cancelled Orders</div>
+                        <div class="kpi-value" id="del-total-cancelled" style="color:var(--red);">0</div>
+                        <div class="kpi-sub">Stock auto-restored</div>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="filter-pills">
+                        <button class="pill active" data-history-filter="Delivered" onclick="setHistoryFilter('Delivered', this)">Delivered</button>
+                        <button class="pill" data-history-filter="Cancelled" onclick="setHistoryFilter('Cancelled', this)">Cancelled</button>
+                        <button class="pill" data-history-filter="all" onclick="setHistoryFilter('all', this)">All History</button>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                        <div class="search-box" style="min-width:220px;">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="delivered-search" placeholder="Search product, order, customer..." oninput="renderDeliveredList()">
+                        </div>
+                        <button class="btn btn-outline btn-sm" style="padding:9px 14px;" onclick="exportDeliveredCSV()">
+                            <i class="fas fa-file-csv"></i> Export CSV
+                        </button>
                     </div>
                 </div>
 
                 <div class="card">
                     <div class="card-header">
-                        <h3><i class="fas fa-check-circle" style="color:var(--green);"></i> Delivered Product List</h3>
-                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                            <div class="search-box" style="min-width:200px;">
-                                <i class="fas fa-search"></i>
-                                <input type="text" id="delivered-search" placeholder="Search product, order, customer..." oninput="renderDeliveredList()">
-                            </div>
-                            <button class="btn btn-outline btn-sm" onclick="exportDeliveredCSV()">
-                                <i class="fas fa-file-csv"></i> Export CSV
-                            </button>
-                        </div>
+                        <h3><i class="fas fa-history" style="color:var(--green);"></i> Order History & Delivered Products</h3>
+                        <span id="history-showing-count" class="badge badge-neutral">0 records</span>
                     </div>
                     <div class="table-wrap">
                         <table class="data-table">
@@ -1361,10 +1375,11 @@
                                 <tr>
                                     <th>Order ID</th>
                                     <th>Date</th>
+                                    <th>Status</th>
                                     <th>Product(s)</th>
                                     <th>Qty</th>
                                     <th>Customer</th>
-                                    <th>Payment</th>
+                                    <th>Payment & Coupon</th>
                                     <th style="text-align:right;">Total</th>
                                 </tr>
                             </thead>
@@ -1983,9 +1998,20 @@
         }, "Cancel Order");
     }
 
-    // ---------------- Delivered Products ----------------
+    // ---------------- Delivered Products / Order History ----------------
+    let currentHistoryFilter = 'Delivered';
+    function setHistoryFilter(filter, btn) {
+        currentHistoryFilter = filter;
+        document.querySelectorAll('[data-history-filter]').forEach(p => p.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderDeliveredList();
+    }
+
     function renderDeliveredList() {
-        const delivered = [...(globalData.orders || [])].reverse().filter(o => o.status === 'Delivered');
+        const allOrders = [...(globalData.orders || [])].reverse();
+        const delivered = allOrders.filter(o => o.status === 'Delivered');
+        const cancelled = allOrders.filter(o => o.status === 'Cancelled');
+        const historyAll = allOrders.filter(o => o.status === 'Delivered' || o.status === 'Cancelled');
         const query = (document.getElementById('delivered-search')?.value || '').trim().toLowerCase();
 
         const totalUnits = delivered.reduce((s, o) => s + (o.items || []).reduce((a, i) => a + Number(i.qty || 1), 0), 0);
@@ -1994,42 +2020,60 @@
         document.getElementById('del-total-orders').innerText = delivered.length;
         document.getElementById('del-total-units').innerText = totalUnits;
         document.getElementById('del-total-revenue').innerText = formatINR(totalRev);
+        const cEl = document.getElementById('del-total-cancelled');
+        if (cEl) cEl.innerText = cancelled.length;
 
-        const filtered = delivered.filter(o => {
+        const base = currentHistoryFilter === 'Delivered' ? delivered
+            : currentHistoryFilter === 'Cancelled' ? cancelled
+            : historyAll;
+
+        const filtered = base.filter(o => {
             if (!query) return true;
             const itemsTxt = (o.items || []).map(i => `${i.name} ${i.color || ''}`).join(' ');
-            const hay = `${o.orderId} ${o.customerName} ${o.phone} ${o.pincode} ${itemsTxt}`.toLowerCase();
+            const hay = `${o.orderId} ${o.customerName} ${o.phone} ${o.pincode} ${o.couponCode || ''} ${itemsTxt}`.toLowerCase();
             return hay.includes(query);
         });
 
+        const countEl = document.getElementById('history-showing-count');
+        if (countEl) countEl.innerText = `${filtered.length} record${filtered.length === 1 ? '' : 's'}`;
+
         const tbody = document.getElementById('delivered-table-body');
         if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-box-open"></i><p>No delivered products found yet.</p></div></td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-box-open"></i><p>No order history records match this filter.</p></div></td></tr>';
             return;
         }
 
         tbody.innerHTML = filtered.map(o => {
             const qty = (o.items || []).reduce((s, i) => s + Number(i.qty || 1), 0);
+            const isDelivered = o.status === 'Delivered';
+            const badgeCls = isDelivered ? 'badge-delivered' : 'badge-cancelled';
             const itemsHtml = (o.items || []).map(i => `
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                    <img src="${safeEscape(i.image)}" style="width:30px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" alt="">
+                    <img src="${safeEscape(i.image)}" style="width:32px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" alt="">
                     <div>
                         <div style="font-weight:700;font-size:12px;">${safeEscape(i.name)}</div>
                         <div style="font-size:10px;color:var(--muted);">Qty ${i.qty}${i.color ? ` • ${safeEscape(i.color)}` : ''}</div>
                     </div>
                 </div>
             `).join('');
+            const couponHtml = (o.couponCode && Number(o.discountAmount) > 0)
+                ? `<div style="margin-top:4px;"><span class="badge badge-delivered"><i class="fas fa-tag"></i> ${safeEscape(o.couponCode)} (-₹${Number(o.discountAmount)})</span></div>`
+                : '';
             return `<tr>
                 <td><span class="order-id">${safeEscape(o.orderId)}</span></td>
                 <td style="white-space:nowrap;color:var(--muted);font-weight:600;">${safeEscape(o.date || '')}</td>
+                <td><span class="badge ${badgeCls}">${safeEscape(o.status)}</span></td>
                 <td>${itemsHtml}</td>
                 <td><strong>${qty}</strong></td>
                 <td>
                     <strong>${safeEscape(o.customerName)}</strong><br>
                     <span style="font-size:11px;color:var(--muted);">${safeEscape(o.phone)} • ${safeEscape(o.pincode)}</span>
                 </td>
-                <td><span class="badge badge-neutral">${safeEscape(o.paymentMethod || 'N/A')}</span></td>
-                <td style="text-align:right;font-weight:900;color:var(--green);">${formatINR(o.total)}</td>
+                <td>
+                    <span class="badge badge-neutral">${safeEscape(o.paymentMethod || 'N/A')}</span>
+                    ${couponHtml}
+                </td>
+                <td style="text-align:right;font-weight:900;color:${isDelivered ? 'var(--green)' : 'var(--red)'};">${formatINR(o.total)}</td>
             </tr>`;
         }).join('');
     }
