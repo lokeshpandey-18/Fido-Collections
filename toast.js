@@ -54,6 +54,86 @@ window.showToast = function(message) {
     }, 3000);
 };
 
+// Global App Install & GitHub Releases APK Download Handler
+const FIDO_APK_URL = 'https://github.com/lokeshpandey-18/Fido-Collections/releases/latest/download/fido-collection.apk';
+
+window._fidoDeferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    window._fidoDeferredPrompt = e;
+});
+
+function showFidoInstallModal() {
+    let modal = document.getElementById('fido-install-modal');
+    if (modal) {
+        modal.style.display = 'flex';
+        return;
+    }
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    modal = document.createElement('div');
+    modal.id = 'fido-install-modal';
+    Object.assign(modal.style, {
+        position: 'fixed', inset: '0', zIndex: '10000',
+        background: 'rgba(11,15,25,0.65)', backdropFilter: 'blur(6px)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: '16px', fontFamily: 'Inter, system-ui, sans-serif'
+    });
+    modal.innerHTML = `
+        <div style="background:#fff;border-radius:24px;padding:28px 24px;max-width:360px;width:100%;text-align:center;box-shadow:0 25px 50px -12px rgba(0,0,0,0.28);position:relative;">
+            <button type="button" aria-label="Close" onclick="document.getElementById('fido-install-modal').style.display='none'"
+                style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:#f1f5f9;color:#475569;font-size:14px;cursor:pointer;">&times;</button>
+            <img src="assets/app_icon.png" alt="Fido Collection" style="width:60px;height:60px;border-radius:16px;object-fit:cover;margin:0 auto 14px;box-shadow:0 6px 18px rgba(0,0,0,0.12);">
+            <h3 style="margin:0 0 6px;font-size:18px;font-weight:900;color:#0f172a;text-transform:uppercase;letter-spacing:-0.01em;">Install Fido Collection</h3>
+            <p style="margin:0 0 20px;font-size:12px;color:#64748b;line-height:1.5;">
+                ${isIOS
+                    ? 'Tap the <strong>Share</strong> button in Safari, then choose <strong>Add to Home Screen</strong>.'
+                    : 'Get fast shopping, order tracking, and exclusive alerts right on your phone.'}
+            </p>
+            ${!isIOS ? `
+                <a href="${FIDO_APK_URL}" download="fido-collection.apk"
+                    style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#0b0f19;color:#fff;padding:13px 18px;border-radius:14px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;text-decoration:none;margin-bottom:10px;">
+                    <i class="fab fa-android" style="font-size:15px;"></i> Download Android APK
+                </a>
+                <p style="margin:8px 0 0;font-size:10px;color:#94a3b8;">Or open browser menu (&#8942;) &rarr; Install App</p>
+            ` : `
+                <button type="button" onclick="document.getElementById('fido-install-modal').style.display='none'"
+                    style="width:100%;background:#0b0f19;color:#fff;padding:13px 18px;border-radius:14px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;border:0;cursor:pointer;">
+                    Got It
+                </button>
+            `}
+        </div>`;
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+    document.body.appendChild(modal);
+}
+
+// Override page-level installApp() after DOM loads so every page uses the real download/modal
+window.addEventListener('DOMContentLoaded', () => {
+    window.installApp = function() {
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const promptEvent = window._fidoDeferredPrompt || (typeof deferredPrompt !== 'undefined' ? deferredPrompt : null);
+        if (promptEvent) {
+            promptEvent.prompt();
+            promptEvent.userChoice.then(() => { window._fidoDeferredPrompt = null; });
+            return;
+        }
+        if (isIOS) {
+            showFidoInstallModal();
+            return;
+        }
+        // Trigger direct APK download on Android and show sleek modal
+        showFidoInstallModal();
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        if (isAndroid) {
+            const a = document.createElement('a');
+            a.href = FIDO_APK_URL;
+            a.download = 'fido-collection.apk';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+    };
+});
+
 // Auto-load global live search bar on pages that contain #global-search-input
 window.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('global-search-input') && !document.getElementById('fido-search-script')) {
