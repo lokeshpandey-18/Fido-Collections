@@ -7,27 +7,134 @@
     <meta property="og:site_name" content="Fido Collection">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <link rel="icon" type="image/x-icon" href="assets/app_icon.png">
+    <link rel="apple-touch-icon" href="assets/app_icon.png">
     <title>Track Your Order | FIDO Collections</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <link href="css/tailwind.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        body { font-family: 'Outfit', sans-serif; background: #faf9f6; color: #1a1a1a; }
-        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); }
-        .step-active { color: #000; font-weight: 900; }
-        .step-inactive { color: #cbd5e1; }
-        .line-active { background: #000; transition: all 1s ease; }
-        .line-active.delivered { background: #16a34a; }
-        .line-active.cancelled { background: #ef4444; }
-        .line-inactive { background: #e2e8f0; }
-        .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f6f6f4; color: #0f172a; }
+        .premium-blur { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); }
+        .track-card {
+            background: #fff;
+            border: 1px solid #eaeaea;
+            border-radius: 24px;
+            box-shadow: 0 12px 30px -16px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .track-hero {
+            background: linear-gradient(135deg, #0b0f19 0%, #1e293b 100%);
+            color: #fff;
+            border-radius: 24px;
+            padding: 26px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        /* Responsive Timeline: Vertical on mobile, Horizontal on desktop */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+        .tl-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            position: relative;
+            z-index: 2;
+        }
+        .tl-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            color: #94a3b8;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .tl-dot.done { background: #0b0f19; border-color: #0b0f19; color: #fff; }
+        .tl-dot.done.delivered { background: #10b981; border-color: #10b981; color: #fff; }
+        .tl-dot.done.cancelled { background: #ef4444; border-color: #ef4444; color: #fff; }
+        .tl-dot.current { box-shadow: 0 0 0 5px rgba(15, 23, 42, 0.1); }
+        .tl-dot.current.delivered { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.18); }
+        .tl-dot.current.cancelled { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.18); }
+        .tl-title { font-size: 13px; font-weight: 800; color: #0f172a; }
+        .tl-title.muted { color: #94a3b8; }
+        .tl-sub { font-size: 11px; color: #64748b; font-weight: 500; margin-top: 2px; }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            background: #e2e8f0;
+            z-index: 1;
+        }
+        @media (min-width: 680px) {
+            .timeline {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+            .timeline::before {
+                left: 12%;
+                right: 12%;
+                top: 19px;
+                bottom: auto;
+                width: auto;
+                height: 2px;
+            }
+            .tl-step {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                flex: 1;
+            }
+        }
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 1px solid transparent;
+        }
+        .btn-dark { background: #0b0f19; color: #fff; }
+        .btn-dark:hover { background: #1e293b; }
+        .btn-light { background: #fff; color: #0b0f19; border-color: #d1d5db; }
+        .btn-light:hover { border-color: #0b0f19; background: #f8fafc; }
+        @media print {
+            header, footer, .no-print { display: none !important; }
+            body { background: #fff; }
+            .track-card, .track-hero { box-shadow: none !important; border: 1px solid #ddd !important; }
+        }
     </style>
-<script src="js/sale-timer.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <script src="js/sale-timer.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Header -->
     <!-- Header -->
     <header class="sticky top-0 z-[60] transition-all duration-300 premium-blur border-b border-gray-100">
         <div class="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between gap-4">
@@ -43,7 +150,7 @@
             <!-- Search Bar -->
             <div class="flex-1 max-w-xs md:max-w-md relative">
                 <div class="relative flex items-center">
-                    <input type="text" id="global-search-input" placeholder="Search Kurti, Pent..." onkeydown="if(event.key === 'Enter') triggerGlobalSearch()"
+                    <input type="text" id="global-search-input" placeholder="Search Kurtis, colors..." onkeydown="if(event.key === 'Enter') triggerGlobalSearch()"
                         class="w-full bg-white/60 border border-gray-200 rounded-full py-2 text-xs font-semibold outline-none transition focus:border-[#ff6b81] focus:bg-white shadow-sm placeholder:text-gray-400 text-black" style="padding-left: 2.25rem; padding-right: 1rem;">
                     <button onclick="triggerGlobalSearch()" class="absolute text-gray-400 hover:text-[#ff6b81] transition bg-transparent border-0 cursor-pointer text-xs" style="left: 0.75rem;">
                         <i class="fas fa-search"></i>
@@ -61,14 +168,12 @@
                 <a href="account.html" id="nav-account" class="hover:text-[#ff6b81] transition no-underline text-black">Account</a>
             </nav>
 
-            <!-- Quick Icons (Cart/Wishlist for mobile/desktop quick access) -->
+            <!-- Quick Icons -->
             <div class="flex items-center gap-4 shrink-0">
-                <!-- Wishlist Quick Icon -->
                 <a href="wishlist.html" class="relative hover:text-[#ff6b81] transition text-black no-underline">
                     <i class="far fa-heart text-lg"></i>
                     <span id="wishlist-count" class="absolute -top-2 -right-2 bg-[#ff6b81] text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
                 </a>
-                <!-- Cart Quick Icon -->
                 <a href="#" onclick="toggleCart(); return false;" class="relative hover:text-[#ff6b81] transition text-black no-underline">
                     <i class="fas fa-shopping-bag text-lg"></i>
                     <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
@@ -77,7 +182,12 @@
         </div>
     </header>
 
-    <main class="max-w-3xl mx-auto py-16 px-6 flex-grow w-full">
+    <main class="max-w-3xl mx-auto py-10 px-4 md:px-6 flex-grow w-full">
+        <div class="no-print" style="margin-bottom:14px;">
+            <a href="orders.html" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;text-decoration:none;">
+                <i class="fas fa-arrow-left"></i> Back to My Orders
+            </a>
+        </div>
         <div id="tracking-content">
             <div class="flex justify-center py-20">
                 <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-black"></div>
@@ -85,8 +195,7 @@
         </div>
     </main>
 
-    <footer class="pb-24 mt-20 bg-black text-white">
-        <!-- First Footer Section: Navigation & Links -->
+    <footer class="pb-24 mt-16 bg-black text-white">
         <div class="pt-16 pb-16 px-6 md:px-20">
             <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
                 <div class="space-y-6">
@@ -94,6 +203,7 @@
                     <ul class="space-y-3 text-[13px] text-gray-300 list-none p-0 text-left">
                         <li><a href="index.html" class="hover:text-white transition no-underline text-gray-300">Home</a></li>
                         <li><a href="shop.html" class="hover:text-white transition no-underline text-gray-300">Short Kurtis</a></li>
+                        <li><a href="orders.html" class="hover:text-white transition no-underline text-gray-300">My Orders</a></li>
                     </ul>
                 </div>
                 <div class="space-y-6">
@@ -107,56 +217,64 @@
                     </ul>
                 </div>
                 <div class="space-y-6">
-                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Get Our App</h4>
-                    <div id="apk-download-container">
-                        <button onclick="installApp()" class="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/20 p-3 rounded-xl transition-all mt-2 w-full text-left cursor-pointer border-0">
-                            <div class="bg-white text-black p-2 rounded-lg group-hover:scale-110 transition-transform">📲</div>
-                            <div>
-                            <p class="text-[10px] font-bold m-0 leading-tight uppercase text-white">INSTALL APP</p>
-                            <p class="text-[8px] opacity-60 m-0 uppercase text-white">For Android & iOS</p>
-                        </div>
-                    </button>
-                    <p class="text-[7px] text-gray-500 mt-2 uppercase tracking-tighter">Fast, Secure & Takes No Space</p>
-                    </div>
+                    <h4 class="text-sm font-bold uppercase tracking-widest border-b border-gray-500 pb-2 inline-block">Support</h4>
+                    <a href="https://wa.me/917533912631" target="_blank" class="btn-action" style="background:#16a34a;color:#fff;width:100%;">
+                        <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+                    </a>
                 </div>
             </div>
         </div>
-
-        <!-- Second Footer Section: Newsletter & Socials -->
-        <div class="py-12 px-6 md:px-20 border-t border-white/10">
-            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
-                <div class="w-full md:w-1/2">
-                    <h4 class="text-sm font-bold uppercase mb-4 tracking-widest">Subscribe for Updates</h4>
-                    <div id="newsletter-form" class="flex border border-white/20 p-1 bg-white/5 rounded-lg">
-                        <input type="email" id="newsletter-email" placeholder="Enter your email"
-                            class="bg-transparent flex-1 px-4 py-2 outline-none text-sm placeholder:text-gray-500 text-white border-0">
-                        <button onclick="subscribeNewsletter()"
-                            class="px-6 py-2 bg-white text-black rounded-md font-bold text-xs uppercase tracking-widest hover:bg-gray-200 transition border-0 cursor-pointer">Join</button>
-                    </div>
-                    <p id="subscribe-msg" class="text-[10px] mt-2 font-bold uppercase tracking-widest hidden"></p>
-                </div>
-
-                <div class="flex flex-col items-start md:items-end gap-4">
-                    <div class="flex space-x-6 text-xl">
-                        <a href="https://fidocollection.vercel.app" class="text-white/60 hover:text-white transition" title="Website"><i class="fas fa-globe"></i></a>
-                        <a href="https://www.instagram.com/fido__collections?igsh=MThpaGZmaWoyNTdmcw==" target="_blank"
-                            class="text-white/60 hover:text-white transition" title="Instagram">
-                            <i class="fab fa-instagram"></i>
-                        </a>
-                        <a href="https://wa.me/917533912631" target="_blank" class="text-white/60 hover:text-white transition" title="WhatsApp">
-                            <i class="fab fa-whatsapp"></i>
-                        </a>
-                    </div>
-                    <div class="text-[10px] text-gray-500 tracking-[0.2em] uppercase">
-                        &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
-                    </div>
-                </div>
-            </div>
+        <div class="py-10 px-6 md:px-20 border-t border-white/10 text-center text-[10px] text-gray-500 tracking-[0.2em] uppercase">
+            &copy; 2026 FIDO Collections. ALL RIGHTS RESERVED.
         </div>
     </footer>
 
     <script>
         const API_URL = '/api';
+
+        function esc(str) {
+            return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        }
+
+        function copyText(text, label) {
+            navigator.clipboard?.writeText(String(text)).then(() => {
+                showToast(`${label} copied! ✅`);
+            }).catch(() => showToast(`${label}: ${text}`));
+        }
+
+        function lookupOrder(e) {
+            e.preventDefault();
+            const val = (document.getElementById('lookup-order-id')?.value || '').trim().toUpperCase();
+            if (!val) return showToast('Enter an Order ID (e.g. ORD-123456)');
+            window.location.href = `track-order.html?id=${encodeURIComponent(val)}`;
+        }
+
+        function getStageIcon(stage) {
+            switch (stage) {
+                case 'Pending': return 'fa-clock';
+                case 'Packed': return 'fa-box';
+                case 'Out for Delivery': return 'fa-truck-fast';
+                case 'Delivered': return 'fa-check';
+                case 'Cancelled': return 'fa-times';
+                default: return 'fa-circle';
+            }
+        }
+
+        function renderLookupForm(message) {
+            const container = document.getElementById('tracking-content');
+            container.innerHTML = `
+                <div class="track-card" style="padding:40px 26px;text-align:center;">
+                    <div style="width:56px;height:56px;border-radius:16px;background:#0b0f19;color:#d4af37;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 16px;">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h1 style="font-size:24px;font-weight:900;letter-spacing:-0.02em;margin:0 0 6px;">Track Your Order</h1>
+                    <p style="font-size:13px;color:#64748b;margin:0 0 22px;">${message || 'Enter your Order ID from My Orders to view live status.'}</p>
+                    <form onsubmit="lookupOrder(event)" style="display:flex;gap:8px;max-width:420px;margin:0 auto;flex-wrap:wrap;">
+                        <input id="lookup-order-id" type="text" placeholder="ORD-123456" style="flex:1;min-width:180px;padding:12px 16px;border:1px solid #cbd5e1;border-radius:12px;font-size:13px;font-weight:800;text-transform:uppercase;outline:none;">
+                        <button type="submit" class="btn-action btn-dark" style="padding:12px 22px;">Track</button>
+                    </form>
+                </div>`;
+        }
 
         async function loadTracking() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -164,221 +282,209 @@
             const container = document.getElementById('tracking-content');
 
             if (!orderId) {
-                container.innerHTML = '<p class="text-center py-20">Order ID missing.</p>';
+                renderLookupForm();
                 return;
             }
 
             try {
                 const authToken = localStorage.getItem('authToken');
-                const res = await fetch(`${API_URL}/orders/${orderId}`, {
+                const res = await fetch(`${API_URL}/orders/${encodeURIComponent(orderId)}`, {
                     headers: authToken ? { 'Authorization': `Bearer ${authToken}` } : {}
                 });
-                if (!res.ok) throw new Error("Order not found");
+                if (res.status === 403) {
+                    renderLookupForm('Please sign in with the account that placed this order to view tracking details.');
+                    return;
+                }
+                if (!res.ok) throw new Error('Order not found');
                 const order = await res.json();
 
                 const status = order.status || 'Pending';
-                let stages = ['Pending', 'Packed', 'Out for Delivery', 'Delivered'];
-                
-                if (status === 'Cancelled') {
-                    stages = ['Pending', 'Cancelled'];
-                }
-                
-                const currentIndex = stages.indexOf(status);
+                const isDelivered = status === 'Delivered';
+                const isCancelled = status === 'Cancelled';
+                const stages = isCancelled
+                    ? ['Pending', 'Cancelled']
+                    : ['Pending', 'Packed', 'Out for Delivery', 'Delivered'];
+                const currentIndex = Math.max(0, stages.indexOf(status));
 
-                // Date logic
                 const orderDate = new Date(order.createdAt || order.date);
-                const packedDate = new Date(orderDate);
-                packedDate.setDate(orderDate.getDate() + 1);
+                const estDate = new Date(orderDate);
+                estDate.setDate(orderDate.getDate() + 5);
+                const formatDate = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
-                const formatDate = (date) => date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                const totalPaid = Number(order.totalAmount || order.total || 0);
+                const deliveryCharge = Number(order.deliveryCharge || 0);
+                const discountAmount = Number(order.discountAmount || 0);
+                const itemsSubtotal = Number(order.subtotal || (order.items || []).reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || i.quantity || 1), 0));
+                const stageCls = isDelivered ? 'delivered' : (isCancelled ? 'cancelled' : '');
 
                 container.innerHTML = `
-                    <div class="text-center mb-12">
-                        <h1 class="text-4xl font-black uppercase tracking-tighter mb-2">Track Order</h1>
-                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em]">Order #${order.orderId}</p>
+                    <!-- Hero Header -->
+                    <div class="track-hero">
+                        <div>
+                            <p style="font-size:10px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#d4af37;margin-bottom:4px;">Live Order Tracking</p>
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <h1 style="font-size:24px;font-weight:900;margin:0;letter-spacing:-0.02em;">#${esc(order.orderId)}</h1>
+                                <button type="button" onclick="copyText('${esc(order.orderId)}','Order ID')" class="no-print" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:4px 9px;border-radius:8px;font-size:10px;font-weight:700;cursor:pointer;">
+                                    <i class="far fa-copy"></i> Copy
+                                </button>
+                            </div>
+                            <p style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:6px;">
+                                Placed ${formatDate(orderDate)} ${!isCancelled && !isDelivered ? `&bull; Est. Delivery: <strong style="color:#fff;">${formatDate(estDate)}</strong>` : ''}
+                            </p>
+                        </div>
+                        <div style="text-align:right;">
+                            <span style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;background:${isDelivered ? '#10b981' : (isCancelled ? '#ef4444' : '#f59e0b')};color:#fff;">
+                                <i class="fas ${getStageIcon(status)}"></i> ${status === 'Out for Delivery' ? 'Dispatched' : esc(status)}
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Visual Progress Bar -->
-                    <div class="bg-white rounded-[32px] p-10 shadow-xl border border-gray-100 mb-8">
-                        <div class="flex items-center justify-between relative mb-4">
-                            ${stages.map((stage, i) => `
-                                <div class="flex flex-col items-center relative z-10 w-1/4">
-                                    <div class="w-10 h-10 rounded-full flex items-center justify-center border-2 ${i <= currentIndex ? (status === 'Delivered' ? 'bg-green-600 border-green-600 text-white' : (status === 'Cancelled' ? 'bg-red-600 border-red-600 text-white' : 'bg-black border-black text-white')) : 'bg-white border-gray-200 text-gray-200'} transition-all duration-500 ${i === currentIndex ? 'ring-4 ring-offset-2 ' + (status === 'Delivered' ? 'ring-green-100' : (status === 'Cancelled' ? 'ring-red-100' : 'ring-gray-100')) : ''}">
-                                        <i class="fas ${getStageIcon(stage)} text-xs"></i>
+                    <!-- Responsive Timeline -->
+                    <div class="track-card" style="padding:28px 24px;">
+                        <div class="timeline">
+                            ${stages.map((stage, i) => {
+                                const done = i <= currentIndex;
+                                const isCurrent = i === currentIndex;
+                                const label = stage === 'Out for Delivery' ? 'Dispatched' : stage;
+                                const sub = stage === 'Pending' ? formatDate(orderDate)
+                                    : (stage === 'Delivered' && order.deliveredAt ? formatDate(new Date(order.deliveredAt))
+                                    : (isCurrent && !isDelivered && !isCancelled ? 'In progress' : ''));
+                                return `
+                                <div class="tl-step">
+                                    <div class="tl-dot ${done ? 'done ' + stageCls : ''} ${isCurrent ? 'current ' + stageCls : ''}">
+                                        <i class="fas ${getStageIcon(stage)}" style="font-size:13px;"></i>
                                     </div>
-                                    <p class="text-[8px] font-black uppercase tracking-widest mt-3 ${i <= currentIndex ? (status === 'Delivered' ? 'text-green-600' : (status === 'Cancelled' ? 'text-red-600' : 'text-black')) : 'text-gray-300'}">${stage === 'Out for Delivery' ? 'Dispatched' : stage}</p>
-                                    <p class="text-[7px] font-bold text-gray-400 mt-1">
-                                        ${stage === 'Pending' ? formatDate(orderDate) : (stage === 'Packed' ? formatDate(packedDate) : '')}
-                                    </p>
-                                    ${i <= currentIndex && i < stages.length - 1 && i === currentIndex && status !== 'Delivered' ? '<span class="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-ping"></span>' : ''}
-                                </div>
-                            `).join('')}
-                            
-                            <!-- Connecting Lines -->
-                            <div class="absolute top-5 left-[12.5%] right-[12.5%] h-[2px] flex">
-                                <div class="h-full line-active ${status === 'Delivered' ? 'delivered' : (status === 'Cancelled' ? 'cancelled' : '')}" style="width: ${(currentIndex / (stages.length - 1)) * 100}%"></div>
-                                <div class="h-full line-inactive flex-1"></div>
-                            </div>
+                                    <div>
+                                        <div class="tl-title ${done ? '' : 'muted'}">${esc(label)}</div>
+                                        ${sub ? `<div class="tl-sub">${esc(sub)}</div>` : ''}
+                                    </div>
+                                </div>`;
+                            }).join('')}
                         </div>
+
+                        ${(order.deliveryCode && !isDelivered && !isCancelled) ? `
+                            <div style="margin-top:24px;background:#0b0f19;border:1px solid rgba(212,175,55,0.45);border-radius:16px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                                <div>
+                                    <div style="font-size:9px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.6);">Delivery Verification OTP</div>
+                                    <div style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:2px;">Provide this code to our delivery executive</div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                    <span style="font-size:24px;font-weight:900;letter-spacing:0.3em;color:#f5d061;">${esc(order.deliveryCode)}</span>
+                                    <button type="button" onclick="copyText('${esc(order.deliveryCode)}','OTP')" class="no-print btn-action" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.2);padding:6px 10px;">
+                                        <i class="far fa-copy"></i> Copy
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
 
                         ${status === 'Out for Delivery' ? `
-                            <div class="mt-10 bg-yellow-50 text-yellow-800 p-6 rounded-2xl border border-yellow-100 text-center">
-                                <p class="text-[11px] font-black uppercase tracking-widest leading-relaxed">
-                                    The order is dispatched from store will reach to you shortly
-                                </p>
+                            <div style="margin-top:18px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:14px 16px;border-radius:14px;font-size:12px;font-weight:700;text-align:center;">
+                                <i class="fas fa-truck-fast"></i> Your order is dispatched and will reach you shortly!
                             </div>
                         ` : ''}
-
-                        ${status === 'Delivered' ? `
-                            <div class="mt-10 bg-green-50 text-green-800 p-6 rounded-2xl border border-green-100 text-center">
-                                <p class="text-[11px] font-black uppercase tracking-widest">
-                                    Order Delivered Successfully!
-                                </p>
+                        ${isDelivered ? `
+                            <div style="margin-top:18px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:14px 16px;border-radius:14px;font-size:12px;font-weight:700;text-align:center;">
+                                <i class="fas fa-check-circle"></i> Delivered successfully! Thank you for shopping with FIDO Collections.
                             </div>
                         ` : ''}
-                        
-                        ${status === 'Cancelled' ? `
-                            <div class="mt-10 bg-red-50 text-red-800 p-6 rounded-2xl border border-red-100 text-center">
-                                <p class="text-[11px] font-black uppercase tracking-widest">
-                                    This order has been cancelled.
-                                </p>
+                        ${isCancelled ? `
+                            <div style="margin-top:18px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:14px 16px;border-radius:14px;font-size:12px;font-weight:700;text-align:center;">
+                                <i class="fas fa-times-circle"></i> This order has been cancelled.
                             </div>
                         ` : ''}
                     </div>
 
-
-
-                    <!-- Proper Bill Section -->
-                    <div class="bg-white rounded-[32px] border border-gray-100 shadow-xl overflow-hidden mb-12">
-                        <div class="bg-gray-50 px-8 py-6 border-b border-gray-100 flex justify-between items-center">
-                            <h4 class="text-[10px] font-black uppercase tracking-[0.2em]">Order Bill Summary</h4>
-                            <span class="text-[10px] font-bold text-gray-400">${formatDate(orderDate)}</span>
+                    <!-- Order Receipt / Bill Summary -->
+                    <div class="track-card">
+                        <div style="padding:16px 22px;background:#fafafa;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <h3 style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:0.08em;margin:0;">Order Summary</h3>
+                            <div class="no-print" style="display:flex;gap:8px;">
+                                <button type="button" onclick="window.print()" class="btn-action btn-light" style="padding:6px 12px;">
+                                    <i class="fas fa-print"></i> Receipt
+                                </button>
+                                <a href="https://wa.me/917533912631?text=${encodeURIComponent('Hi FIDO Collections, I need help with Order #' + order.orderId)}" target="_blank" class="btn-action btn-light" style="padding:6px 12px;">
+                                    <i class="fab fa-whatsapp" style="color:#16a34a;"></i> Support
+                                </a>
+                            </div>
                         </div>
-                        
-                        <div class="p-8 space-y-8">
-                            <!-- Items -->
-                            <div class="space-y-4">
-                                ${order.items.map(item => `
-                                    <div class="flex justify-between items-center">
-                                        <div class="flex gap-4 items-center">
-                                            <img src="${item.image || (function(){try{const c=localStorage.getItem('fido_data_cache');if(c){const p=JSON.parse(c).products||[];const pr=p.find(x=>x.id==item.id);if(pr)return pr.image;}}catch(e){}return 'assets/app_icon.png';})()}" class="w-10 h-12 object-cover rounded-lg">
-                                            <div>
-                                                <p class="text-[10px] font-black uppercase tracking-wider">${item.name}</p>
-                                                <p class="text-[8px] text-gray-400 font-bold uppercase mt-0.5">QTY: ${item.qty || item.quantity} | ${item.color || 'Default'}</p>
-                                            </div>
+
+                        <div style="padding:20px 22px;">
+                            ${(order.items || []).map(item => {
+                                const qty = Number(item.qty || item.quantity || 1);
+                                const img = item.image || (function(){try{const c=localStorage.getItem('fido_data_cache');if(c){const pr=(JSON.parse(c).products||[]).find(x=>x.id==item.id);if(pr)return pr.image;}}catch(e){}return 'assets/app_icon.png';})();
+                                return `
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9;">
+                                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                                        <img src="${esc(img)}" style="width:48px;height:60px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;flex-shrink:0;" alt="">
+                                        <div style="min-width:0;">
+                                            <div style="font-size:13px;font-weight:800;color:#0f172a;">${esc(item.name)}</div>
+                                            <div style="font-size:11px;color:#64748b;font-weight:600;margin-top:2px;">Qty: ${qty}${item.color ? ` &bull; Color: ${esc(item.color)}` : ''}</div>
                                         </div>
-                                        <span class="text-[11px] font-black">₹${item.price}</span>
                                     </div>
-                                `).join('')}
-                            </div>
+                                    <div style="font-size:13px;font-weight:900;">₹${Number(item.price || 0) * qty}</div>
+                                </div>`;
+                            }).join('')}
 
-                            <div class="border-t border-dashed border-gray-200 pt-6 space-y-3">
-                                <div class="flex justify-between text-[10px] font-bold text-gray-500 uppercase tracking-widest">
-                                    <span>Subtotal</span>
-                                    <span>₹${order.totalAmount || order.total}</span>
-                                </div>
-                                <div class="flex justify-between text-[10px] font-bold text-green-600 uppercase tracking-widest">
-                                    <span>Shipping</span>
-                                    <span>FREE</span>
-                                </div>
-                                <div class="flex justify-between text-sm font-black pt-3 border-t border-gray-100">
-                                    <span class="uppercase tracking-tighter">Total Paid</span>
-                                    <span>₹${order.totalAmount || order.total}</span>
+                            <div style="margin-top:16px;padding-top:14px;border-top:1px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:700;color:#475569;">
+                                <div style="display:flex;justify-content:space-between;"><span>Items Subtotal</span><span>₹${itemsSubtotal.toLocaleString('en-IN')}</span></div>
+                                ${discountAmount > 0 ? `<div style="display:flex;justify-content:space-between;color:#059669;"><span>Coupon Discount ${order.couponCode ? `(${esc(order.couponCode)})` : ''}</span><span>- ₹${discountAmount.toLocaleString('en-IN')}</span></div>` : ''}
+                                <div style="display:flex;justify-content:space-between;"><span>Delivery</span><span>${deliveryCharge > 0 ? '₹' + deliveryCharge : 'FREE'}</span></div>
+                                <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:900;color:#0b0f19;padding-top:10px;border-top:1px solid #e2e8f0;">
+                                    <span>Total Payable</span><span>₹${totalPaid.toLocaleString('en-IN')}</span>
                                 </div>
                             </div>
 
-                            <!-- Customer Info -->
-                            <div class="bg-gray-50 rounded-2xl p-6 grid grid-cols-2 gap-8 mt-6">
+                            <div style="margin-top:20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
                                 <div>
-                                    <h5 class="text-[8px] font-black uppercase text-gray-400 tracking-widest mb-3">Billed To</h5>
-                                    <p class="text-[10px] font-black uppercase mb-1">${order.customerName}</p>
-                                    <p class="text-[9px] text-gray-500 font-bold leading-relaxed uppercase">${order.address}</p>
-                                    <p class="text-[9px] text-gray-500 font-bold uppercase mt-1">PIN: ${order.pincode}</p>
+                                    <div style="font-size:9px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Shipping Address</div>
+                                    <div style="font-size:12px;font-weight:800;color:#0f172a;">${esc(order.customerName)}</div>
+                                    <div style="font-size:11px;color:#475569;margin-top:3px;line-height:1.45;">${esc(order.address)}</div>
+                                    <div style="font-size:11px;color:#475569;font-weight:700;margin-top:3px;">PIN: ${esc(order.pincode)}</div>
                                 </div>
                                 <div>
-                                    <h5 class="text-[8px] font-black uppercase text-gray-400 tracking-widest mb-3">Contact</h5>
-                                    <p class="text-[9px] text-gray-500 font-bold uppercase">${order.phone}</p>
-                                    <p class="text-[9px] text-gray-500 font-bold lowercase mt-1">${order.userEmail || ''}</p>
+                                    <div style="font-size:9px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Contact & Payment</div>
+                                    <div style="font-size:12px;font-weight:700;color:#0f172a;"><i class="fas fa-phone-alt" style="width:14px;color:#64748b;"></i> ${esc(order.phone)}</div>
+                                    ${order.userEmail ? `<div style="font-size:11px;color:#475569;margin-top:4px;word-break:break-all;">${esc(order.userEmail)}</div>` : ''}
+                                    <div style="margin-top:8px;display:inline-block;background:#e2e8f0;color:#0f172a;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:800;text-transform:uppercase;">${esc(order.paymentMethod || 'N/A')}</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 `;
-
             } catch (err) {
                 console.error(err);
-                container.innerHTML = '<p class="text-center py-20 text-red-500 font-bold uppercase tracking-widest">Failed to load order tracking details.</p>';
+                renderLookupForm('Order not found. Please check your Order ID and try again.');
             }
         }
 
-        function getStageIcon(stage) {
-            switch(stage) {
-                case 'Pending': return 'fa-clock';
-                case 'Packed': return 'fa-box';
-                case 'Out for Delivery': return 'fa-truck-fast';
-                case 'Delivered': return 'fa-house-circle-check';
-                case 'Cancelled': return 'fa-circle-xmark';
-                default: return 'fa-circle';
-            }
-        }
-
-        // Global search logic
         function triggerGlobalSearch() {
             const input = document.getElementById('global-search-input');
-            if (!input) return;
-            const query = input.value.trim();
-            if (query) {
-                window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
-            } else {
-                window.location.href = `shop.html`;
-            }
+            const q = input ? input.value.trim() : '';
+            window.location.href = q ? `shop.html?search=${encodeURIComponent(q)}` : 'shop.html';
         }
-
-        function getWishlistUserId() {
-            return localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId') || 'guest';
-        }
+        function getWishlistUserId() { return localStorage.getItem('currentUserEmail') || localStorage.getItem('guestId') || 'guest'; }
         function updateWishlistBadge() {
             const badge = document.getElementById('wishlist-count');
-            if (badge) {
-                try {
-                    const wishlist = JSON.parse(localStorage.getItem(`fido_wishlist_${getWishlistUserId()}`)) || [];
-                    badge.innerText = wishlist.length;
-                } catch(e) {}
-            }
+            if (badge) { try { badge.innerText = (JSON.parse(localStorage.getItem(`fido_wishlist_${getWishlistUserId()}`)) || []).length; } catch(e) {} }
         }
         function updateCartBadge() {
-            const userId = getWishlistUserId();
-            const localCart = localStorage.getItem(`fido_cart_${userId}`);
+            const localCart = localStorage.getItem(`fido_cart_${getWishlistUserId()}`);
             if (localCart) {
                 try {
-                    const cart = JSON.parse(localCart);
-                    const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+                    const count = (JSON.parse(localCart) || []).reduce((sum, item) => sum + (item.qty || 1), 0);
                     const badge = document.getElementById('cart-count');
                     if (badge) badge.innerText = count;
                 } catch(e) {}
             }
         }
-        function toggleCart() {
-            window.location.href = 'shop.html?cart=true';
-        }
+        function toggleCart() { window.location.href = 'shop.html?cart=true'; }
 
         window.addEventListener('DOMContentLoaded', () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const searchQuery = urlParams.get('search');
-            if (searchQuery && document.getElementById('global-search-input')) {
-                document.getElementById('global-search-input').value = searchQuery;
-            }
             updateWishlistBadge();
             updateCartBadge();
         });
-        window.addEventListener('pageshow', () => {
-            updateWishlistBadge();
-            updateCartBadge();
-        });
-
-        window.onload = () => {
-            loadTracking();
-        };
+        window.addEventListener('pageshow', () => { updateWishlistBadge(); updateCartBadge(); });
+        window.onload = loadTracking;
     </script>
     <script src="toast.js"></script>
 </body>
