@@ -1945,8 +1945,18 @@
                     </div>
                 </div>
                 <div class="order-foot">
-                    <div style="font-size:11px;color:var(--muted);font-weight:600;">
-                        ${status === 'Out for Delivery' && order.deliveryCode ? `Delivery OTP generated &bull; Ready to verify` : (isFinal ? `Order ${status.toLowerCase()}` : `Pending dispatch`)}
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <select id="status-select-${safeEscape(order.orderId)}" class="form-select" style="width:auto;padding:6px 10px;font-size:11px;font-weight:700;">
+                            <option value="Pending" ${status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="Packed" ${status === 'Packed' ? 'selected' : ''}>Packed</option>
+                            <option value="Out for Delivery" ${status === 'Out for Delivery' ? 'selected' : ''}>Out for Delivery</option>
+                            <option value="Delivered" ${status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                            <option value="Cancelled" ${status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                        </select>
+                        <button onclick="applySelectedStatus('${safeEscape(order.orderId)}', this)" class="btn btn-primary btn-sm">
+                            <i class="fas fa-save"></i> Update Status
+                        </button>
+                        ${status === 'Out for Delivery' && order.deliveryCode ? `<span style="font-size:11px;color:var(--muted);font-weight:700;">OTP: <strong>${safeEscape(order.deliveryCode)}</strong></span>` : ''}
                     </div>
                     ${!isFinal ? `
                         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1967,12 +1977,45 @@
         }).join('');
     }
 
+    async function applySelectedStatus(id, btn) {
+        const sel = document.getElementById(`status-select-${id}`);
+        if (!sel) return;
+        const newStatus = sel.value;
+        const o = (globalData.orders || []).find(x => x.orderId === id);
+        if (!o) return;
+
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...'; }
+        try {
+            const payload = { status: newStatus, updatedAt: new Date().toISOString() };
+            if (newStatus === 'Out for Delivery' && !o.deliveryCode) {
+                payload.deliveryCode = Math.floor(1000 + Math.random() * 9000).toString();
+            }
+            if (newStatus === 'Delivered' && !o.deliveredAt) {
+                payload.deliveredAt = new Date().toISOString();
+            }
+            const res = await fetch(`${API_URL}/orders/${encodeURIComponent(id)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            showToast(`Order #${id} updated to ${newStatus}! ✅`);
+            await refreshAll();
+        } catch (err) {
+            console.error(err);
+            showToast("Failed to update order status");
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+    }
+
     async function updateStatus(id, s) {
         const o = globalData.orders.find(x => x.orderId === id);
         if (!o) return;
         const code = o.deliveryCode || Math.floor(1000 + Math.random() * 9000).toString();
-        await fetch(`${API_URL}/orders/${id}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ status: s, deliveryCode: code }) });
-        showToast("Dispatched! ✅");
+        await fetch(`${API_URL}/orders/${encodeURIComponent(id)}`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ status: s, deliveryCode: code, updatedAt: new Date().toISOString() }) });
+        showToast(`Order status updated to ${s}! ✅`);
         refreshAll();
     }
 

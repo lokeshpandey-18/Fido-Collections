@@ -412,14 +412,24 @@ app.get('/api/orders/user/:userEmail', async (req, res) => {
         return res.status(403).json({ success: false, message: 'Unauthorized' });
     }
 
-    const data = await readData();
-    const myOrders = data.orders.filter(o => o.userEmail && o.userEmail.trim().toLowerCase() === email);
+    let data = await readData();
+    // Always fetch latest order statuses across Vercel serverless instances
+    if (Date.now() - lastWriteTime >= WRITE_PROTECT_DURATION) {
+        await revalidateCache();
+        data = serverCache || data;
+    }
+    const myOrders = (data.orders || []).filter(o => o.userEmail && o.userEmail.trim().toLowerCase() === email);
+    res.set('Cache-Control', 'no-store');
     res.json(myOrders);
 });
 
 app.get('/api/orders/:id', async (req, res) => {
-    const data = await readData();
-    const order = data.orders.find(o => o.orderId === req.params.id);
+    let data = await readData();
+    if (Date.now() - lastWriteTime >= WRITE_PROTECT_DURATION) {
+        await revalidateCache();
+        data = serverCache || data;
+    }
+    const order = (data.orders || []).find(o => o.orderId === req.params.id);
     if (!order) {
         return res.status(404).json({ message: "Order not found" });
     }
@@ -433,6 +443,7 @@ app.get('/api/orders/:id', async (req, res) => {
         return res.status(403).json({ success: false, message: 'Unauthorized' });
     }
 
+    res.set('Cache-Control', 'no-store');
     res.json(order);
 });
 
